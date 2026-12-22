@@ -1,7 +1,13 @@
 {
   "settings": {
     "live_video_url": "",
-    "next_program": ""
+    "next_program": "Test technique — quatre vidéos en boucle",
+    "test_playlist": [
+      "0Y7SQdezDuA",
+      "2gHrOPV9mXc",
+      "LTx_3Q0ybWw",
+      "lHS4qoH0Kjg"
+    ]
   },
   "programmes": [],
   "videos": []
