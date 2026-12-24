@@ -11,9 +11,10 @@ body.immersive-tv{overflow:hidden}
 .viewer-frame:is(:fullscreen,:-webkit-full-screen) .viewer-fullscreen,.fullscreen-fallback .viewer-fullscreen{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
 @media(max-width:620px){.viewer-shell{width:calc(100% - 12px)}.viewer-frame:not(:fullscreen):not(.fullscreen-fallback){aspect-ratio:16/10;border-radius:6px}.viewer-fullscreen{min-height:32px;padding:6px 8px;font-size:.72rem;top:6px;right:6px}.viewer-header{padding:9px 0}}
 .viewer-footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px}.viewer-share{color:#a1b3c5;background:none;border:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;min-height:44px;padding:7px 10px}.viewer-share:focus-visible{outline:2px solid #65e8ff;outline-offset:2px}.viewer-share-feedback{flex-basis:100%;color:#65e8ff;min-height:1em}.viewer-share-fallback{flex-basis:100%;width:min(360px,90%);max-width:90%;margin:auto;background:#0b182a;color:#efffff;border:1px solid #4f657c;padding:8px;border-radius:6px;font:inherit}
+.viewer-screen-actions{position:absolute;z-index:10;right:10px;top:10px;display:flex;align-items:center;gap:6px}.viewer-screen-actions .viewer-fullscreen{position:static}.viewer-screen-share{display:inline-flex;align-items:center;gap:5px;border:1px solid #65e8ff80;border-radius:8px;background:#06101de8;color:#f4f8ff;font-size:.86rem;font-weight:700;min-height:44px;padding:8px 11px;cursor:pointer}.viewer-screen-share:hover,.viewer-screen-share:focus-visible{border-color:var(--cyan);background:#102c40}.viewer-screen-share:focus-visible{outline:2px solid #65e8ff}.viewer-screen-feedback{position:absolute;right:10px;top:64px;z-index:11;background:#06101de8;color:#65e8ff;padding:7px 10px;border-radius:6px;font-size:.8rem;pointer-events:none}.viewer-screen-fallback{position:absolute;z-index:11;right:10px;top:100px;width:min(310px,calc(100% - 20px));padding:8px;border-radius:6px;background:#0b182a;color:#fff;border:1px solid #65e8ff80;font-size:.8rem}.viewer-frame:is(:fullscreen,:-webkit-full-screen) .viewer-screen-actions,.fullscreen-fallback .viewer-screen-actions{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}@media(max-width:620px){.viewer-screen-actions{right:6px;top:6px}.viewer-screen-share{font-size:.72rem;min-height:32px;padding:6px 8px}.viewer-screen-feedback{top:45px}.viewer-screen-fallback{top:79px}}
 </style></head><body>
 <header class="viewer-header viewer-shell"><p class="viewer-logo" aria-label="YS.TV">YS.<em>TV</em></p></header>
-<main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div class="viewer-frame" id="viewer-frame"><iframe title="YS.TV — diffusion en boucle" src="embed.html?v=13" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><button class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div></section></main>
+<main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div class="viewer-frame" id="viewer-frame"><iframe title="YS.TV — diffusion en boucle" src="embed.html?v=13" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-screen-share" id="share-screen" type="button" aria-label="Partager YS.TV"><span aria-hidden="true">↗</span> Partager</button><button class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><span id="screen-share-feedback" role="status" class="viewer-screen-feedback" hidden></span><input id="screen-share-fallback" class="viewer-screen-fallback" aria-label="Lien de partage de YS.TV" readonly hidden></div></section></main>
 <footer class="viewer-footer"><button id="share-channel" class="viewer-share" type="button">Partager YS.TV</button><a href="https://bible-officielle-you-space.neighborlygem16.chatgpt.site/">Voir les autres œuvres</a><span id="share-feedback" role="status" class="viewer-share-feedback" hidden></span><input id="share-fallback" class="viewer-share-fallback" aria-label="Lien de partage de YS.TV" readonly hidden></footer>
 <script>
 (function(){
@@ -29,16 +30,19 @@ document.addEventListener('fullscreenchange',updateFullscreen);document.addEvent
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&frame.classList.contains('fullscreen-fallback'))exitFullscreen();});
 
 const shareUrl='https://lmaghrebin83.github.io/Film/ys-tv/';
-const share=document.getElementById('share-channel'),feedback=document.getElementById('share-feedback'),field=document.getElementById('share-fallback');
-let feedbackTimer=null;
-function announceShare(message){clearTimeout(feedbackTimer);feedback.textContent=message;feedback.hidden=false;feedbackTimer=setTimeout(()=>{feedback.hidden=true},5000)}
-async function shareChannel(){
- field.hidden=true;feedback.hidden=true;
- if(navigator.share){try{await navigator.share({title:'YS.TV',text:'Regarder YS.TV — la télévision de YOU Space',url:shareUrl});return}catch(err){if(err?.name==='AbortError')return}}
- try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(shareUrl);announceShare('Lien copié !');return}catch{}
- field.value=shareUrl;field.hidden=false;field.focus();field.select();announceShare('Copie ce lien pour le partager.');
+function bindShare(buttonId,feedbackId,fieldId){
+ const share=document.getElementById(buttonId),feedback=document.getElementById(feedbackId),field=document.getElementById(fieldId);
+ let feedbackTimer=null;
+ function announceShare(message){clearTimeout(feedbackTimer);feedback.textContent=message;feedback.hidden=false;feedbackTimer=setTimeout(()=>{feedback.hidden=true},5000)}
+ share.addEventListener('click',async()=>{
+  field.hidden=true;feedback.hidden=true;
+  if(navigator.share){try{await navigator.share({title:'YS.TV',text:'Regarder YS.TV — la télévision de YOU Space',url:shareUrl});return}catch(err){if(err?.name==='AbortError')return}}
+  try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(shareUrl);announceShare('Lien copié !');return}catch{}
+  field.value=shareUrl;field.hidden=false;field.focus();field.select();announceShare('Copie ce lien pour le partager.');
+ });
 }
-share.addEventListener('click',shareChannel);
+bindShare('share-channel','share-feedback','share-fallback');
+bindShare('share-screen','screen-share-feedback','screen-share-fallback');
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
 </script></body></html>
