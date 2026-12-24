@@ -10,6 +10,7 @@ body{min-height:100vh;background:radial-gradient(ellipse at 75% 15%,#12445b 0,tr
 .viewer-frame.fullscreen-fallback{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
 body.immersive-tv{overflow:hidden}
 .viewer-frame:is(:fullscreen,:-webkit-full-screen) .viewer-fullscreen,.fullscreen-fallback .viewer-fullscreen{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+@media(max-width:620px){.viewer-frame:not(:fullscreen):not(.fullscreen-fallback){aspect-ratio:1/1.14}}
 </style></head>
 <body>
 <header class="viewer-header viewer-shell"><p class="viewer-logo" aria-label="YS.TV">YS.<em>TV</em></p></header>
