@@ -14,10 +14,14 @@ function cached(year,month){const key=monthKey(year,month);if(months.has(key))re
 async function load(year,month){const key=monthKey(year,month),now=local(),cache=cached(year,month);if(cache?.fetchedDay===now.dayKey||fetching.has(key)||(Date.now()-(attempts.get(key)||0)<60000))return;fetching.add(key);attempts.set(key,Date.now());
 try{const url=new URL('https://api.aladhan.com/v1/calendar/'+year+'/'+month);url.search=new URLSearchParams({latitude:'43.078',longitude:'5.929',method:'12',school:'0',timezonestring:timeZone}).toString();const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);let data;try{const response=await fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-store'});if(!response.ok)throw Error('Horaires indisponibles');data=await response.json();}finally{clearTimeout(timeout)}const days=normalise(data?.data,year,month),count=new Date(Date.UTC(year,month,0)).getUTCDate();if(Object.keys(days).length!==count)throw Error('Calendrier incomplet');const result={fetchedDay:now.dayKey,days};months.set(key,result);try{localStorage.setItem(cacheKey+key,JSON.stringify(result));}catch{}}
 catch(error){console.warn('YS.TV : horaires de prière indisponibles.',error?.message||'');}finally{fetching.delete(key);render();}}
-function tomorrow(now){const d=new Date(Date.UTC(now.year,now.month-1,now.day+1));return {year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}
-function message(now,times,nextDayTimes){const current=times.find(t=>now.minute>=t.minute&&now.minute<t.minute+3);const next=times.find(t=>t.minute>now.minute)||nextDayTimes?.[0];const prefix=current?'Il est l’heure de la prière de '+current.label+' ('+current.time+')':next?'Prochaine prière : '+next.label+' '+next.time+(next.minute<=now.minute?' demain':''):'Prochaine prière : Fajr demain';return {active:!!current,copy:prefix+'  •  '+times.map(t=>t.label+' '+t.time).join('  ·  ')+'  •  Saint-Mandrier-sur-Mer — heure de Paris'};}
+// Affichage uniquement pendant la minute exacte de chaque prière.
+function currentPrayer(now,times){return times?.find(t=>now.minute===t.minute)||null;}
 function render(){const now=local(),day=cached(now.year,now.month)?.days?.[now.day];load(now.year,now.month);
-if(!day){banner.classList.remove('prayer-now');const copy='Saint-Mandrier-sur-Mer — '+(fetching.has(now.monthKey)?'Actualisation des horaires…':'Horaires momentanément indisponibles');if(text.textContent!==copy)text.textContent=copy;return;}
-const nextDate=tomorrow(now);const nextDay=cached(nextDate.year,nextDate.month)?.days?.[nextDate.day];if(!nextDay&&nextDate.month!==now.month)load(nextDate.year,nextDate.month);const result=message(now,day,nextDay);banner.classList.toggle('prayer-now',result.active);if(text.textContent!==result.copy)text.textContent=result.copy;}
-render();setInterval(render,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+const prayer=currentPrayer(now,day);
+if(!prayer){banner.hidden=true;banner.classList.remove('prayer-now');return;}
+const copy='Il est l’heure de la prière de '+prayer.label+' — '+prayer.time+'  •  Saint-Mandrier-sur-Mer';
+if(text.textContent!==copy)text.textContent=copy;
+banner.classList.add('prayer-now');banner.hidden=false;}
+
+render();setInterval(render,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 })();
