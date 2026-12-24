@@ -1,8 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071426"><meta name="robots" content="index,follow"><link rel="stylesheet" href="style.css"><title>YS.TV — La télévision de YOU Space</title><meta name="description" content="YS.TV : chaîne de l’univers de fiction YOU Space. Regarder YS.TV en direct ou découvrir les autres œuvres de YOU Space."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes">
 <style>
-body{min-height:100vh;background:radial-gradient(ellipse at 75% 15%,#12445b 0,transparent 50%),#060b17}
-[hidden]{display:none!important}.viewer-shell{width:min(1000px,calc(100% - 36px));margin:auto}.viewer-header{padding:30px 0 24px;text-align:center}.viewer-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(2.4rem,7vw,4.4rem);line-height:1;letter-spacing:.08em;margin:0;color:#f4f8ff}.viewer-logo em{font-style:normal;color:var(--cyan)}.viewer-home{padding:clamp(24px,6vw,65px) 0}.viewer-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.viewer-choice{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:230px;padding:clamp(24px,4vw,42px);border:1px solid #31516a;border-radius:20px;background:linear-gradient(145deg,#132b42,#0b1427);box-shadow:0 12px 36px #0005;transition:background .2s,border .2s,transform .2s}.viewer-choice:hover,.viewer-choice:focus-visible{border-color:var(--cyan);background:linear-gradient(145deg,#1d3e56,#101f35);transform:translateY(-3px)}.viewer-choice .choice-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:13px;border:1px solid #65e8ff55;background:#65e8ff12;color:var(--cyan);font-size:30px;line-height:1;margin-bottom:26px}.viewer-choice h2{font-size:clamp(1.45rem,3vw,2.1rem);margin:0 0 10px}.viewer-choice p{color:var(--muted);margin:0;font-size:1rem}.viewer-choice .arrow{margin-top:24px;color:var(--cyan);font-size:1.6rem;line-height:1}.viewer-live{padding:12px 0 48px}.viewer-live-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px}.viewer-live-top h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:0;letter-spacing:-.03em}.viewer-back{font-size:.9rem;color:var(--cyan);padding:10px 0}.viewer-frame{width:100%;aspect-ratio:16/9;border:1px solid #31516a;border-radius:15px;overflow:hidden;background:#071527}.viewer-frame iframe{display:block;width:100%;height:100%;border:0}.viewer-footer{font-size:.82rem;text-align:center;color:var(--muted);padding:22px 0 35px}@media(max-width:600px){.viewer-choices{grid-template-columns:1fr;gap:14px}.viewer-choice{min-height:180px;padding:23px}.viewer-choice .choice-icon{margin-bottom:16px}.viewer-choice .arrow{margin-top:14px}.viewer-header{padding:28px 0 10px}.viewer-home{padding-top:24px}.viewer-frame{border-radius:8px}.viewer-live{padding-top:0}}@media(prefers-reduced-motion:reduce){.viewer-choice{transition:none}}
-
+body{min-height:100vh;margin:0;background:#060b17}
+[hidden]{display:none!important}.viewer-shell{width:min(1400px,calc(100% - 24px));margin:auto}.viewer-header{padding:12px 0;text-align:center}.viewer-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.7rem,4vw,2.6rem);line-height:1;letter-spacing:.08em;margin:0;color:#f4f8ff}.viewer-logo em{font-style:normal;color:var(--cyan)}.viewer-live{padding:0}.viewer-frame{width:100%;height:auto;aspect-ratio:16/9;min-height:180px;border:1px solid #31516a;border-radius:10px;overflow:hidden;background:#071527}.viewer-frame iframe{display:block;width:100%;height:100%;border:0}.viewer-footer{font-size:.72rem;text-align:center;padding:18px 0 14px;margin-top:auto}.viewer-footer a{color:#a1b3c5;text-decoration:underline;text-underline-offset:3px;padding:7px 10px}.viewer-footer a:focus-visible{outline:2px solid #65e8ff}body{display:flex;flex-direction:column}.viewer-shell{flex:none}
 .viewer-frame{position:relative}
 .viewer-fullscreen{position:absolute;z-index:10;right:10px;top:10px;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border:1px solid #65e8ff80;border-radius:8px;background:#06101de8;color:#f4f8ff;font-size:.86rem;font-weight:700;cursor:pointer;box-shadow:0 2px 10px #0005}
 .viewer-fullscreen:hover{border-color:var(--cyan);background:#102c40}
@@ -10,21 +9,14 @@ body{min-height:100vh;background:radial-gradient(ellipse at 75% 15%,#12445b 0,tr
 .viewer-frame.fullscreen-fallback{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
 body.immersive-tv{overflow:hidden}
 .viewer-frame:is(:fullscreen,:-webkit-full-screen) .viewer-fullscreen,.fullscreen-fallback .viewer-fullscreen{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
-@media(max-width:620px){.viewer-frame:not(:fullscreen):not(.fullscreen-fallback){aspect-ratio:1/1.25}}
-</style></head>
-<body>
+@media(max-width:620px){.viewer-shell{width:calc(100% - 12px)}.viewer-frame:not(:fullscreen):not(.fullscreen-fallback){aspect-ratio:16/10;border-radius:6px}.viewer-fullscreen{min-height:32px;padding:6px 8px;font-size:.72rem;top:6px;right:6px}.viewer-header{padding:9px 0}}
+</style></head><body>
 <header class="viewer-header viewer-shell"><p class="viewer-logo" aria-label="YS.TV">YS.<em>TV</em></p></header>
-<main class="viewer-shell">
-<section id="accueil" class="viewer-home" aria-label="Accueil YS.TV">
-<nav class="viewer-choices" aria-label="Choisir un accès">
-<a class="viewer-choice" href="#direct"><span class="choice-icon" aria-hidden="true">▶</span><h2>Regarder la TV</h2><p>YS.TV en direct, diffusion en boucle.</p><span class="arrow" aria-hidden="true">→</span></a>
-<a class="viewer-choice" href="https://bible-officielle-you-space.neighborlygem16.chatgpt.site/"><span class="choice-icon" aria-hidden="true">✦</span><h2>Voir les autres œuvres</h2><p>Retrouver l’univers YOU Space : série, films, BD et roman.</p><span class="arrow" aria-hidden="true">→</span></a>
-</nav></section>
-<section id="direct" class="viewer-live" aria-label="Diffusion YS.TV" hidden><div class="viewer-live-top"><h1>YS.TV en direct</h1><a class="viewer-back" href="#accueil">← Retour</a></div><div class="viewer-frame" id="viewer-frame"><button class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div></section>
-</main><footer class="viewer-footer">© YS.TV · Univers de fiction YOU Space</footer>
+<main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div class="viewer-frame" id="viewer-frame"><iframe title="YS.TV — diffusion en boucle" src="embed.html?v=9" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><button class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div></section></main>
+<footer class="viewer-footer"><a href="https://bible-officielle-you-space.neighborlygem16.chatgpt.site/">Voir les autres œuvres</a></footer>
 <script>
 (function(){
-const home=document.getElementById('accueil'),live=document.getElementById('direct'),frame=document.getElementById('viewer-frame'),fullButton=document.getElementById('viewer-fullscreen'),fullLabel=document.getElementById('fullscreen-label');
+const live=document.getElementById('direct'),frame=document.getElementById('viewer-frame'),fullButton=document.getElementById('viewer-fullscreen'),fullLabel=document.getElementById('fullscreen-label');
 function nativeFullscreen(){return document.fullscreenElement||document.webkitFullscreenElement;}
 function isFullscreen(){return nativeFullscreen()===frame||frame.classList.contains('fullscreen-fallback');}
 function updateFullscreen(){const on=isFullscreen();const label=on?'Quitter le plein écran':'Plein écran';fullLabel.textContent=label;fullButton.setAttribute('aria-label',label);fullButton.setAttribute('aria-pressed',String(on));}
@@ -34,8 +26,7 @@ async function enterFullscreen(){const request=frame.requestFullscreen||frame.we
 fullButton.addEventListener('click',()=>{isFullscreen()?exitFullscreen():enterFullscreen();});
 document.addEventListener('fullscreenchange',updateFullscreen);document.addEventListener('webkitfullscreenchange',updateFullscreen);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&frame.classList.contains('fullscreen-fallback'))exitFullscreen();});
-function route(){const on=location.hash==='#direct';home.hidden=on;live.hidden=!on;const current=frame.querySelector('iframe');if(on&&!current){const player=document.createElement('iframe');player.title='YS.TV — diffusion en boucle';player.src='embed.html?v=8';player.allow='autoplay; encrypted-media; fullscreen';player.allowFullscreen=true;frame.prepend(player);}else if(!on){exitFullscreen();current?.remove();}window.scrollTo(0,0);}
-window.addEventListener('hashchange',route);route();
+
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
 </script></body></html>
