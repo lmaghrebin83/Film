@@ -4,7 +4,7 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin)return;
- if(request.mode==='navigate'||/\/(?:embed\.html|app\.js|manifest\.webmanifest|style\.css)$/.test(url.pathname)){
+ if(request.mode==='navigate'||/\/(?:embed\.html|app\.js|replay\.js|manifest\.webmanifest|style\.css)$/.test(url.pathname)){
   event.respondWith(fetch(request,{cache:'no-store'}));return;
  }
  event.respondWith(fetch(request));
