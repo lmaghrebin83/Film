@@ -7,8 +7,10 @@
 const zone='Europe/Paris';
 const dateFmt=new Intl.DateTimeFormat('fr-FR',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
 const hebFmt=new Intl.DateTimeFormat('en-u-ca-hebrew',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
-const box=document.getElementById('holiday-notice'),head=document.getElementById('holiday-heading'),title=document.getElementById('holiday-title');
-if(!box||!head||!title)return;
+const box=document.getElementById('holiday-ticker'),rail=document.getElementById('holiday-rail'),title=document.getElementById('holiday-text');
+if(!box||!rail||!title)return;
+const islamOptions={timeZone:'UTC',month:'numeric',day:'numeric',year:'numeric'};
+let islamFmt;try{islamFmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',islamOptions)}catch{islamFmt=new Intl.DateTimeFormat('en-u-ca-islamic-civil',islamOptions)};
 const toKey=d=>d.toISOString().slice(0,10);
 function localKey(now=new Date()){const p=Object.fromEntries(dateFmt.formatToParts(now).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
 function day(y,m,d){return new Date(Date.UTC(y,m-1,d,12));}
@@ -40,22 +42,54 @@ function jewishFallback(d){const {m,n}=heb(d),out=[];const addIf=(yes,s)=>{if(ye
  addIf(m==='Elul'&&n===29,'Veille de Roch Hachana');addIf(m==='Tishri'&&n>=1&&n<=2,'Roch Hachana');addIf(m==='Tishri'&&n===9,'Veille de Yom Kippour');addIf(m==='Tishri'&&n===10,'Yom Kippour');addIf(m==='Tishri'&&n===14,'Veille de Soukkot');addIf(m==='Tishri'&&n>=15&&n<=21,'Soukkot');addIf(m==='Tishri'&&n===22,'Chemini Atséret');addIf(m==='Tishri'&&n===23,'Simhat Torah');
  for(let i=0;i<8;i++){const h=heb(add(d,-i));if(h.m==='Kislev'&&h.n===25){out.push('Hanoucca — jour '+(i+1));break;}}
  addIf(m==='Kislev'&&n===24,'Veille de Hanoucca');addIf(m==='Shevat'&&n===15,'Tou Bichvat');addIf((m==='Adar'||m==='Adar II')&&n===14,'Pourim');addIf((m==='Adar'||m==='Adar II')&&n===15,'Chouchan Pourim');addIf(m==='Nisan'&&n===14,'Veille de Pessa’h');addIf(m==='Nisan'&&n>=15&&n<=22,'Pessa’h');addIf(m==='Iyar'&&n===18,'Lag BaOmer');addIf(m==='Sivan'&&n===5,'Veille de Chavouot');addIf(m==='Sivan'&&n>=6&&n<=7,'Chavouot');addIf(m==='Av'&&n===15,'Tou BeAv');return out;}
-const memory=new Map(),inflight=new Set(),attempts=new Map(),shown=new Set();
+// Ramadan et Aïd 2027 : dates annoncées par le CFCM le 16/12/2026.
+// Pour les autres dates, calendrier hégirien calculé indicatif (observation locale possible).
+function islamic(d){const k=toKey(d),v=Object.fromEntries(islamFmt.formatToParts(d).map(x=>[x.type,x.value]));const month=+v.month,n=+v.day;
+if(k==='2027-02-07')return ['Demain commence le Ramadan — bon Ramadan à toutes et à tous !'];
+if(k>='2027-02-08'&&k<='2027-03-08')return ['Ramadan — bon Ramadan à toutes et à tous !'+(k==='2027-03-08'?' Demain, Aïd el-Fitr.':'')];
+if(k==='2027-03-09')return ['Aïd el-Fitr — joyeuse fête à toutes les personnes qui la célèbrent !'];
+const indicative=' (date indicative selon l’observation lunaire)';
+const tomorrow=Object.fromEntries(islamFmt.formatToParts(add(d,1)).map(x=>[x.type,x.value]));
+if(month===8&&+tomorrow.month===9)return ['Demain, début prévu du Ramadan — bon Ramadan !'+indicative];
+if(month===9)return ['Ramadan — bon Ramadan à toutes et à tous !'+indicative+(+tomorrow.month===10?' Demain, Aïd el-Fitr attendu.':'')];
+if(month===10&&n===1)return ['Aïd el-Fitr — joyeuse fête à toutes les personnes qui la célèbrent !'+indicative];
+if(month===12&&n===9)return ['Jour d’Arafat'+indicative];
+if(month===12&&n===10)return ['Aïd el-Adha — joyeuse fête à toutes les personnes qui la célèbrent !'+indicative];
+if(month===1&&n===1)return ['Nouvel An hégirien'+indicative];
+if(month===1&&n===10)return ['Achoura'+indicative];
+if(month===3&&n===12)return ['Mawlid — commémoration de la naissance du Prophète'+indicative];
+if(month===7&&n===27)return ['Al-Isra et Al-Mi’raj — commémoration du voyage nocturne'+indicative];
+return [];}
+const memory=new Map(),inflight=new Set(),attempts=new Map();
 function saved(y){if(memory.has(y))return memory.get(y);try{const v=JSON.parse(localStorage.getItem('ystv-holidays-hebcal-v1-'+y)||'null');if(v?.days&&Number.isFinite(v.saved)){memory.set(y,v);return v}}catch{}return null;}
 async function load(y){const cached=saved(y);if(inflight.has(y)||Date.now()-(attempts.get(y)||0)<600000||cached&&Date.now()-cached.saved<7*86400000)return;inflight.add(y);attempts.set(y,Date.now());
 try{const url=new URL('https://www.hebcal.com/hebcal');url.search=new URLSearchParams({v:'1',cfg:'json',year:String(y),month:'x',maj:'on',min:'on',mf:'on',nx:'on',ss:'on',i:'off',lg:'fr'}).toString();const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);let data;try{const res=await fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-store'});if(!res.ok)throw Error('Calendrier indisponible');data=await res.json()}finally{clearTimeout(timeout)}
 if(!Array.isArray(data?.items)||data.items.length<20)throw Error('Calendrier incomplet');const days={};for(const item of data.items){const date=item.date,name=item.title;if(typeof date!=='string'||!date.startsWith(y+'-')||!/^\d{4}-\d{2}-\d{2}$/.test(date)||typeof name!=='string'||!name.trim()||name.length>200)continue;(days[date]??=[]).push(name.trim());}if(Object.keys(days).length<20)throw Error('Calendrier incomplet');const rec={saved:Date.now(),days};memory.set(y,rec);try{localStorage.setItem('ystv-holidays-hebcal-v1-'+y,JSON.stringify(rec))}catch{}
 }catch(e){console.warn('YS.TV calendrier juif : calendrier principal de secours utilisé.');}finally{inflight.delete(y);tick();}}
-let visibleUntil=0,started=Date.now(),cachedYear=0,christianDays={};
-function wasShown(key){try{return shown.has(key)||localStorage.getItem(key)==='1'}catch{return shown.has(key)}}
-function markShown(key){shown.add(key);try{localStorage.setItem(key,'1')}catch{}}
+const every=2*60*60*1000;
+let visibleUntil=0,started=Date.now(),cachedYear=0,christianDays={},lastShown=0;
+function priorDisplay(){try{return Math.max(lastShown,Number(localStorage.getItem('ystv-holidays-last-v2'))||0)}catch{return lastShown}}
+function markShown(now){lastShown=now;try{localStorage.setItem('ystv-holidays-last-v2',String(now))}catch{}}
+function eligible(now,last){return !last||now-last>=every||now<last;}
+function hide(){box.hidden=true;rail.classList.remove('walking');}
 function tick(){if(document.hidden)return;const now=Date.now(),key=localKey(),y=+key.slice(0,4);if(cachedYear!==y){christianDays=christian(y);cachedYear=y}const cache=saved(y);load(y);
-if(!box.hidden){if(now>=visibleUntil)box.hidden=true;return;}if(now-started<8000)return;
-if(['broadcast-flash','broadcast-next','prayer-ticker'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden}))return;
-const jewish=cache?cache.days[key]||[]:inflight.has(y)?[]:jewishFallback(new Date(key+'T12:00:00Z'));
-for(const [group,caption,items] of [['christian','Calendrier chrétien',christianDays[key]||[]],['jewish','Calendrier juif',jewish]]){
- const token='ystv-holiday-seen-'+key+'-'+group;if(!items.length||wasShown(token))continue;
- head.textContent=caption;title.textContent=[...new Set(items)].join(' · ');box.hidden=false;visibleUntil=now+20000;markShown(token);break;
-}}
+const prayer=document.getElementById('prayer-ticker');
+if(!box.hidden){if(now>=visibleUntil||prayer&&!prayer.hidden)hide();return;}
+if(now-started<8000||!eligible(now,priorDisplay())||prayer&&!prayer.hidden)return;
+if(['broadcast-flash','broadcast-next'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden}))return;
+const d=new Date(key+'T12:00:00Z');
+const jewish=cache?cache.days[key]||[]:inflight.has(y)?[]:jewishFallback(d);
+const christ=(christianDays[key]||[]).map(t=>t==='Noël'||t==='Veillée de Noël'?t+' — joyeux Noël à toutes et à tous !':t);
+const jewishGreetings=jewish.map(t=>/hanou[ck]/i.test(t)?t+' — joyeuse Hanoucca !':t);
+const segments=[['Calendrier chrétien',christ],['Calendrier juif',jewishGreetings],['Calendrier musulman',islamic(d)]].filter(([,items])=>items.length);
+if(!segments.length)return;
+title.textContent=segments.map(([label,items])=>label.toUpperCase()+' : '+[...new Set(items)].join(' · ')).join('  •  ');
+box.hidden=false;rail.classList.remove('walking');
+// Calcule la durée de passage selon la largeur réelle du texte. Un seul défilement.
+const distance=box.clientWidth+rail.scrollWidth;
+const duration=Math.max(15,Math.ceil(distance/72));
+rail.style.setProperty('--holiday-duration',duration+'s');rail.getBoundingClientRect();
+rail.classList.add('walking');visibleUntil=now+duration*1000+100;markShown(now);
+}
 tick();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();
