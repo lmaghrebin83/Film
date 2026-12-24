@@ -10,7 +10,7 @@ body{min-height:100vh;background:radial-gradient(ellipse at 75% 15%,#12445b 0,tr
 .viewer-frame.fullscreen-fallback{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
 body.immersive-tv{overflow:hidden}
 .viewer-frame:is(:fullscreen,:-webkit-full-screen) .viewer-fullscreen,.fullscreen-fallback .viewer-fullscreen{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
-@media(max-width:620px){.viewer-frame:not(:fullscreen):not(.fullscreen-fallback){aspect-ratio:1/1.14}}
+@media(max-width:620px){.viewer-frame:not(:fullscreen):not(.fullscreen-fallback){aspect-ratio:1/1.25}}
 </style></head>
 <body>
 <header class="viewer-header viewer-shell"><p class="viewer-logo" aria-label="YS.TV">YS.<em>TV</em></p></header>
@@ -34,7 +34,7 @@ async function enterFullscreen(){const request=frame.requestFullscreen||frame.we
 fullButton.addEventListener('click',()=>{isFullscreen()?exitFullscreen():enterFullscreen();});
 document.addEventListener('fullscreenchange',updateFullscreen);document.addEventListener('webkitfullscreenchange',updateFullscreen);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&frame.classList.contains('fullscreen-fallback'))exitFullscreen();});
-function route(){const on=location.hash==='#direct';home.hidden=on;live.hidden=!on;const current=frame.querySelector('iframe');if(on&&!current){const player=document.createElement('iframe');player.title='YS.TV — diffusion en boucle';player.src='embed.html?v=7';player.allow='autoplay; encrypted-media; fullscreen';player.allowFullscreen=true;frame.prepend(player);}else if(!on){exitFullscreen();current?.remove();}window.scrollTo(0,0);}
+function route(){const on=location.hash==='#direct';home.hidden=on;live.hidden=!on;const current=frame.querySelector('iframe');if(on&&!current){const player=document.createElement('iframe');player.title='YS.TV — diffusion en boucle';player.src='embed.html?v=8';player.allow='autoplay; encrypted-media; fullscreen';player.allowFullscreen=true;frame.prepend(player);}else if(!on){exitFullscreen();current?.remove();}window.scrollTo(0,0);}
 window.addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
