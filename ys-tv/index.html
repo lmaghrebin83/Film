@@ -10,10 +10,11 @@ body{min-height:100vh;margin:0;background:#060b17}
 body.immersive-tv{overflow:hidden}
 .viewer-frame:is(:fullscreen,:-webkit-full-screen) .viewer-fullscreen,.fullscreen-fallback .viewer-fullscreen{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
 @media(max-width:620px){.viewer-shell{width:calc(100% - 12px)}.viewer-frame:not(:fullscreen):not(.fullscreen-fallback){aspect-ratio:16/10;border-radius:6px}.viewer-fullscreen{min-height:32px;padding:6px 8px;font-size:.72rem;top:6px;right:6px}.viewer-header{padding:9px 0}}
+.viewer-footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px}.viewer-share{color:#a1b3c5;background:none;border:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;min-height:44px;padding:7px 10px}.viewer-share:focus-visible{outline:2px solid #65e8ff;outline-offset:2px}.viewer-share-feedback{flex-basis:100%;color:#65e8ff;min-height:1em}.viewer-share-fallback{flex-basis:100%;width:min(360px,90%);max-width:90%;margin:auto;background:#0b182a;color:#efffff;border:1px solid #4f657c;padding:8px;border-radius:6px;font:inherit}
 </style></head><body>
 <header class="viewer-header viewer-shell"><p class="viewer-logo" aria-label="YS.TV">YS.<em>TV</em></p></header>
 <main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div class="viewer-frame" id="viewer-frame"><iframe title="YS.TV — diffusion en boucle" src="embed.html?v=13" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><button class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div></section></main>
-<footer class="viewer-footer"><a href="https://bible-officielle-you-space.neighborlygem16.chatgpt.site/">Voir les autres œuvres</a></footer>
+<footer class="viewer-footer"><button id="share-channel" class="viewer-share" type="button">Partager YS.TV</button><a href="https://bible-officielle-you-space.neighborlygem16.chatgpt.site/">Voir les autres œuvres</a><span id="share-feedback" role="status" class="viewer-share-feedback" hidden></span><input id="share-fallback" class="viewer-share-fallback" aria-label="Lien de partage de YS.TV" readonly hidden></footer>
 <script>
 (function(){
 const live=document.getElementById('direct'),frame=document.getElementById('viewer-frame'),fullButton=document.getElementById('viewer-fullscreen'),fullLabel=document.getElementById('fullscreen-label');
@@ -27,6 +28,17 @@ fullButton.addEventListener('click',()=>{isFullscreen()?exitFullscreen():enterFu
 document.addEventListener('fullscreenchange',updateFullscreen);document.addEventListener('webkitfullscreenchange',updateFullscreen);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&frame.classList.contains('fullscreen-fallback'))exitFullscreen();});
 
+const shareUrl='https://lmaghrebin83.github.io/Film/ys-tv/';
+const share=document.getElementById('share-channel'),feedback=document.getElementById('share-feedback'),field=document.getElementById('share-fallback');
+let feedbackTimer=null;
+function announceShare(message){clearTimeout(feedbackTimer);feedback.textContent=message;feedback.hidden=false;feedbackTimer=setTimeout(()=>{feedback.hidden=true},5000)}
+async function shareChannel(){
+ field.hidden=true;feedback.hidden=true;
+ if(navigator.share){try{await navigator.share({title:'YS.TV',text:'Regarder YS.TV — la télévision de YOU Space',url:shareUrl});return}catch(err){if(err?.name==='AbortError')return}}
+ try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(shareUrl);announceShare('Lien copié !');return}catch{}
+ field.value=shareUrl;field.hidden=false;field.focus();field.select();announceShare('Copie ce lien pour le partager.');
+}
+share.addEventListener('click',shareChannel);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
 </script></body></html>
