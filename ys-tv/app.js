@@ -5,7 +5,7 @@ const nextProgram=document.getElementById('next-program');
 const schedule=document.getElementById('schedule');
 const note=playerBox?.parentElement.querySelector('.hint');
 const badge=document.querySelector('#direct .section-header .tag');
-const labels={info:'Journal TV',documentaires:'Documentaire',sciences:'Sciences',meteo:'Météo',archives:'Archives',jeunesse:'Jeunesse',publicite:'Publicité',autre:'Programme'};
+const labels={info:'Journal TV',documentaires:'Documentaire',sciences:'Sciences',meteo:'Météo',archives:'Archives',jeunesse:'Jeunesse',musique:'Musique',publicite:'Publicité',autre:'Programme'};
 let playlist=[],activeId=null,media=null,yt=null,muted=true,serial=0,ytReady=null,hasLoaded=false,failures=0,timer=null,lastProgramme=null,lastAd=null,activeCategory=null;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 const button=el('button','btn ghost','Activer le son');button.type='button';
