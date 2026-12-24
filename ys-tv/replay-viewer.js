@@ -42,6 +42,7 @@ function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string'||!cat
 }
 async function refresh(){if(request)return request;request=(async()=>{const r=await fetch(host+'/api/ystv/replays',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('Catalogue inaccessible');const data=await r.json();if(!Array.isArray(data.items))throw Error('Catalogue invalide');items=data.items.filter(valid);loaded=true})().finally(()=>{request=null});return request}
 async function select(id,card){const version=++selectionVersion;queue=[];selection=id;if(activeCard)activeCard.setAttribute('aria-pressed','false');activeCard=card;card.setAttribute('aria-pressed','true');heading.textContent=cats.find(c=>c[0]===id)[1];panel.hidden=false;list.replaceChildren(el('p','muted','Chargement des replays…'));
+ if(id==='meteo'){panel.hidden=true;queue=[{id:'weather-test-20261224',category:'meteo',source:'weatherArchive',title:'Météo PACA — 24 décembre 2026 (test)'}];queueIndex=0;openVideo(queue[0]);return}
  try{await refresh();if(selection===id&&version===selectionVersion)render()}catch{if(selection===id){list.replaceChildren(el('p','muted','Catalogue momentanément indisponible.'));const retry=el('button','replay-action','Réessayer');retry.onclick=()=>select(id,card);list.append(retry)}}
  if(panel.getBoundingClientRect().bottom>window.innerHeight)panel.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -76,6 +77,7 @@ async function openVideo(item){
  $('replay-video-title').textContent=item.title;const label=$('replay-age');label.textContent=['TP','10','12','16','18'].includes(item.ageRating)?(item.ageRating==='TP'?'Tous publics':'Déconseillé aux moins de '+item.ageRating+' ans'):'';
  top.hidden=false;screen.hidden=false;frame.classList.add('replay-active');live.setAttribute('aria-hidden','true');live.setAttribute('tabindex','-1');muteLive(true);
  $('direct').scrollIntoView({block:'start',behavior:'smooth'});
+ if(item.source==='weatherArchive'){const f=el('iframe');f.title=item.title;f.src='embed.html?v=17&weatherArchive=1';f.style.cssText='width:100%;height:100%;border:0';mount.append(f);captionTimer=setTimeout(()=>finish(token),60000);return}
  if(item.source==='youtube'){
   const node=el('div');node.id='replay-youtube-'+token;mount.append(node);
   try{const YT=await ytApi();if(token!==serial)return;
