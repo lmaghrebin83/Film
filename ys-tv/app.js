@@ -47,7 +47,7 @@ function programmes(){return playlist.filter(i=>i.category!=='publicite')}
 const ZONE='Europe/Paris';
 const SLOT_ROWS=[
 [0,'Nuit',['musique','archives','spectacles','serie']],
-[330,'Religieux / Religion',[...religion.ids]],
+[330,religion.title,[...religion.ids]],
 [360,'Météo PACA',['meteo']],
 [365,'Réveil musical',['musique']],
 [420,'JT du matin',['info'], 'matin'],

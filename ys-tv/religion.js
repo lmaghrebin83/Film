@@ -36,5 +36,5 @@ function orderItems(items){
  })
 }
 function isImageSource(category){return isBucket(category)&&category!==ids[0]}
-window.YSTVReligion=Object.freeze({title:'Religieux / Religion',buckets:Object.freeze(buckets),ids:Object.freeze(ids),isBucket,normalize,accepts,orderItems,isImageSource});
+window.YSTVReligion=Object.freeze({title:'Religion',buckets:Object.freeze(buckets),ids:Object.freeze(ids),isBucket,normalize,accepts,orderItems,isImageSource});
 })();

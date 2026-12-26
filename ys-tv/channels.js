@@ -65,7 +65,7 @@ function showReligionChoices(){
 }
 function makeChannelCard(channel){
  const b=el('button','channel-card');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
- const picture=channel.id==='general'?el('span','replay-card-art channel-main-art',''):channel.id==='religion'?religionArt(el('span','replay-card-art'),'religion'):categoryArt(channel.id);
+ const picture=channel.id==='general'?el('span','replay-card-art channel-main-art',''):channel.id==='religion'?el('span','replay-card-art channel-religion-art'):categoryArt(channel.id);
  picture.setAttribute('aria-hidden','true');b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
  b.addEventListener('click',()=>channel.id==='religion'?showReligionChoices():tuneChannel(channel));channelButtons.set(channel.id,b);return b
 }
@@ -92,7 +92,7 @@ function tuneChannel(channel,bouquet=null){
  channelToggle.title=channelLabel(channel)+' · '+title;
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','25');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','26');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
