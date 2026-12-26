@@ -70,9 +70,22 @@ body>.viewer-header.viewer-shell{position:absolute;z-index:11;top:max(8px,env(sa
 .viewer-footer{padding:9px 0 max(12px,env(safe-area-inset-bottom));background:#060b17}
 @media(max-width:620px){.viewer-screen-actions .viewer-fullscreen,.viewer-replays-link{font-size:.72rem;padding:5px 8px;min-height:36px}.viewer-logo{font-size:.92rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Menu Replay : bandeau escamotable superposé au lecteur, jamais dans la page. */
+#viewer-frame>#replays.replay-section{position:absolute;z-index:15;top:max(52px,calc(env(safe-area-inset-top) + 52px));left:0;right:0;width:100%;min-height:0;max-height:calc(100% - 64px);margin:0;padding:8px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:rgba(6,11,23,.95);border-block:1px solid #31516a;box-shadow:0 12px 30px #0008;animation:ystv-replay-drop .26s ease-out both}
+#replays .replay-head{gap:7px;flex-wrap:nowrap}
+#replays .replay-head h2{flex:1}
+#replays .replay-home{font:inherit;font-size:.75rem;cursor:pointer}
+#replays .replay-rail{padding-bottom:5px}
+#replays .replay-card{flex-basis:clamp(128px,16vw,210px)}
+#viewer-replays[aria-expanded=true]{border-color:#65e8ff;color:#65e8ff}
+@media(max-width:620px){#replays .replay-card{flex-basis:46%}}
+@media(max-height:500px) and (orientation:landscape){#replays .replay-card{flex-basis:145px}#viewer-frame>#replays.replay-section{max-height:calc(100% - 60px)}}
+@keyframes ystv-replay-drop{from{transform:translateY(-13px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#viewer-frame>#replays.replay-section{animation:none}}
 </style></head><body>
 <header class="viewer-header viewer-shell"><p class="viewer-logo" aria-label="YS.TV">YS.<em>TV</em></p></header>
-<main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div id="replay-top" class="viewer-replay-bar" hidden><button class="replay-action" type="button" id="replay-close">‹ Retour à la TV</button><div class="viewer-replay-info"><h2 id="replay-video-title">Replay</h2><p class="replay-age" id="replay-age"></p></div></div><div class="viewer-frame" id="viewer-frame"><iframe id="live-iframe" title="YS.TV — diffusion en boucle" src="embed.html?v=19" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-replays-link" id="viewer-replays" type="button" aria-label="Ouvrir les replays">Replay</button><button class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><div id="replay-screen" hidden><div class="replay-player" id="replay-player"></div><section class="replay-end" id="replay-end" hidden aria-labelledby="replay-end-title"><h2 id="replay-end-title">Replay terminé</h2><p id="replay-end-message"></p><div class="replay-end-buttons"><button class="replay-action" id="replay-again" type="button">Revoir le replay</button><button class="replay-action" id="replay-other" type="button">Autre replay</button><button class="replay-action" id="replay-back-live" type="button">Retour à la TV</button></div></section></div></div></section><section class="replay-section" id="replays" tabindex="-1" aria-labelledby="replay-heading"><div class="replay-head"><a class="replay-home" href="#direct">Retour TV</a><h2 id="replay-heading">Replays</h2><div class="replay-arrows"><button type="button" class="replay-arrow" id="replay-prev" aria-label="Rubriques précédentes">‹</button><button type="button" class="replay-arrow" id="replay-next" aria-label="Rubriques suivantes">›</button></div></div><div class="replay-rail" id="replay-rail" aria-label="Rubriques de replay"></div><section id="replay-catalog" class="replay-catalog" hidden><div class="replay-head"><h3 id="replay-title"></h3><button class="replay-action" type="button" id="replay-catalog-close">Fermer</button></div><div class="replay-list" id="replay-list" aria-live="polite"></div></section></section></main>
+<main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div class="viewer-frame" id="viewer-frame"><div id="replay-top" class="viewer-replay-bar" hidden><button class="replay-action" type="button" id="replay-close">‹ Retour à la TV</button><div class="viewer-replay-info"><h2 id="replay-video-title">Replay</h2><p class="replay-age" id="replay-age"></p></div></div><iframe id="live-iframe" title="YS.TV — diffusion en boucle" src="embed.html?v=19" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-replays-link" id="viewer-replays" type="button" aria-label="Ouvrir les replays" aria-controls="replays" aria-expanded="false">Replay</button><button class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><div id="replay-screen" hidden><div class="replay-player" id="replay-player"></div><section class="replay-end" id="replay-end" hidden aria-labelledby="replay-end-title"><h2 id="replay-end-title">Replay terminé</h2><p id="replay-end-message"></p><div class="replay-end-buttons"><button class="replay-action" id="replay-again" type="button">Revoir le replay</button><button class="replay-action" id="replay-other" type="button">Autre replay</button><button class="replay-action" id="replay-back-live" type="button">Retour à la TV</button></div></section></div><section class="replay-section" id="replays" tabindex="-1" hidden aria-labelledby="replay-heading"><div class="replay-head"><button class="replay-home" type="button" id="replay-menu-close">Fermer</button><h2 id="replay-heading">Replays</h2><div class="replay-arrows"><button type="button" class="replay-arrow" id="replay-prev" aria-label="Rubriques précédentes">‹</button><button type="button" class="replay-arrow" id="replay-next" aria-label="Rubriques suivantes">›</button></div></div><div class="replay-rail" id="replay-rail" aria-label="Rubriques de replay"></div><section id="replay-catalog" class="replay-catalog" hidden><div class="replay-head"><h3 id="replay-title"></h3><button class="replay-action" type="button" id="replay-catalog-close">Fermer</button></div><div class="replay-list" id="replay-list" aria-live="polite"></div></section></section></div></section></main>
 <footer class="viewer-footer"><button id="share-channel" class="viewer-share" type="button">Partager YS.TV</button><span id="share-feedback" role="status" class="viewer-share-feedback" hidden></span><input id="share-fallback" class="viewer-share-fallback" aria-label="Lien de partage de YS.TV" readonly hidden></footer>
 <script>
 (function(){
@@ -84,7 +97,17 @@ function fallback(on){frame.classList.toggle('fullscreen-fallback',on);document.
 async function exitFullscreen(){if(frame.classList.contains('fullscreen-fallback'))fallback(false);if(nativeFullscreen()===frame){try{const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document);}catch{} }updateFullscreen();}
 async function enterFullscreen(){const request=frame.requestFullscreen||frame.webkitRequestFullscreen;if(request){try{await request.call(frame);updateFullscreen();if(nativeFullscreen()===frame)return;}catch{}}if(!live.hidden)fallback(true);}
 fullButton.addEventListener('click',()=>{isFullscreen()?exitFullscreen():enterFullscreen();});
-document.getElementById('viewer-replays').addEventListener('click',async()=>{if(isFullscreen())await exitFullscreen();const replays=document.getElementById('replays');replays.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});replays.focus({preventScroll:true});});
+const replayToggle=document.getElementById('viewer-replays'),replays=document.getElementById('replays'),replayClose=document.getElementById('replay-menu-close');
+function setReplayMenu(open,focus=false){
+ replays.hidden=!open;replayToggle.setAttribute('aria-expanded',String(open));replayToggle.setAttribute('aria-label',open?'Fermer les replays':'Ouvrir les replays');
+ if(open){requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));if(focus)replays.focus({preventScroll:true});}
+ else if(focus)replayToggle.focus({preventScroll:true});
+}
+replayToggle.addEventListener('click',()=>setReplayMenu(replays.hidden,true));
+replayClose.addEventListener('click',()=>setReplayMenu(false,true));
+window.addEventListener('ystv:hide-replay-menu',()=>setReplayMenu(false));
+window.addEventListener('ystv:show-replay-menu',()=>setReplayMenu(true,true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!replays.hidden){e.preventDefault();e.stopImmediatePropagation();setReplayMenu(false,true);}},true);
 document.addEventListener('fullscreenchange',updateFullscreen);document.addEventListener('webkitfullscreenchange',updateFullscreen);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&frame.classList.contains('fullscreen-fallback'))exitFullscreen();});
 
@@ -103,4 +126,4 @@ function bindShare(buttonId,feedbackId,fieldId){
 bindShare('share-channel','share-feedback','share-fallback');
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
-</script><script src="replay-viewer.js?v=3" defer></script></body></html>
+</script><script src="replay-viewer.js?v=4" defer></script></body></html>
