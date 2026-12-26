@@ -43,7 +43,7 @@ function categoryArt(id){
  return picture
 }
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
-const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion',number:36}]);
+const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'}]);
 const channelLabel=c=>String(c.number).padStart(2,'0');
 let activeChannel=channels[0],activeBouquet=null,channelTimer;
 const channelButtons=new Map();
@@ -61,7 +61,7 @@ religionBack.addEventListener('click',()=>showChannelList(true));
 religionAll.addEventListener('click',()=>tuneChannel(channels[channels.length-1]));
 function showChannelList(focus=false){channelGrid.hidden=false;religionMenu.hidden=true;channelHeading.textContent='Choisir une chaîne';if(focus){const card=channelButtons.get('religion');card?.focus({preventScroll:true});card?.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function showReligionChoices(){
- channelGrid.hidden=true;religionMenu.hidden=false;channelHeading.textContent='36 · '+religion.title;
+ channelGrid.hidden=true;religionMenu.hidden=false;channelHeading.textContent=channelLabel(channels[channels.length-1])+' · '+religion.title;
  for(const [id,b] of bouquetButtons)b.setAttribute('aria-pressed',String(activeBouquet?.id===id));
  channelMenu.scrollTop=0;religionBack.focus({preventScroll:true})
 }
@@ -95,7 +95,7 @@ function tuneChannel(channel,bouquet=null){
  channelToggle.title=channelLabel(channel)+' · '+title;
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','27');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','28');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
