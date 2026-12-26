@@ -55,8 +55,55 @@ function durationOf(i){const n=Number(i.durationSeconds??i.duration_seconds??i.d
 function publicSafe(i){return !['16','18','-16','-18'].includes(String(i.ageRating??i.age_rating??''))}
 function ordered(items,seed){const a=[...items].sort((a,b)=>a.id.localeCompare(b.id,'en'));if(!a.length)return a;const n=((seed%a.length)+a.length)%a.length;return a.slice(n).concat(a.slice(0,n))}
 function newsMatch(i,part){const s=[i.title,i.showTitle,i.broadcastSlot,...(Array.isArray(i.showIds)?i.showIds:[])].join(' ').toLowerCase();return part==='matin'?/matin|7\s*h\b|07:00/.test(s):part==='midi'?/midi|13\s*h\s*30|13:30/.test(s):/soir|19\s*h\b|19:00/.test(s)}
+/* Cartes météo de secours datées, dans le lecteur existant. Une vidéo du propriétaire correspondant à la date et au créneau reste prioritaire.
+   Manifestes JSON : weather/YYYY-MM-DD.json ; maps: morning, afternoon, evening ; presenters facultatifs. */
+const weatherManifests=new Map();
+const weatherDate=n=>new Date(n*86400000).toISOString().slice(0,10);
+const weatherImage=v=>typeof v==='string'&&v.length<1500000&&/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v);
+function weatherPart(s){return s.row[0]===360?'morning':s.row[0]===805?'afternoon':'evening'}
+function weatherFallbackFor(s){
+ if(!s?.row?.[2]?.includes('meteo'))return null;
+ const date=weatherDate(s.day),part=weatherPart(s),d=weatherManifests.get(date);
+ const next=part==='morning'?d?.maps?.afternoon:part==='afternoon'?d?.maps?.evening:weatherManifests.get(weatherDate(s.day+1))?.maps?.morning;
+ const current=d?.maps?.[part];if(!weatherImage(current))return null;
+ const slides=[d?.presenters?.[part],current,next].filter(weatherImage);
+ return {id:'meteo-secours-'+date+'-'+part,category:'meteo',title:'Météo PACA — '+({morning:'matin',afternoon:'après-midi',evening:'soir'}[part]),source:'weather-slides',slides};
+}
+function weatherVideoMatches(i,s){
+ const date=weatherDate(s.day),[y,m,d]=date.split('-'),p=weatherPart(s);
+ const title=[i.title,i.showTitle,i.broadcastSlot,i.edition].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const official=[i.broadcastDate,i.forecastDate,i.scheduledDate,i.scheduledAt,i.publishAt,i.publishedAt,i.date].filter(Boolean).join(' ');
+ const dated=official.includes(date)||title.includes(date)||title.includes(d+'/'+m+'/'+y)||title.includes(d+'-'+m+'-'+y);
+ if(!dated)return false;
+ const morning=/\bmatin\b|\b06[:h]\s?00\b|\b08[:h]\s?00\b/.test(title);
+ const afternoon=/\bmidi\b|apres[- ]midi|\b13[:h]\s?25\b|\b15[:h]\s?00\b/.test(title);
+ const evening=/\bsoir\b|\b18[:h]\s?55\b|\b19[:h]\s?00\b|\b21[:h]\s?00\b/.test(title);
+ return !(morning||afternoon||evening)||(p==='morning'&&morning)||(p==='afternoon'&&afternoon)||(p==='evening'&&evening);
+}
+async function loadWeatherFallback(){
+ const day=timeSlot(Date.now()).day;
+ await Promise.all([day,day+1].map(async n=>{
+   const date=weatherDate(n);
+   try{const r=await fetch('weather/'+date+'.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d?.date===date&&d.maps&&typeof d.maps==='object')weatherManifests.set(date,d)}catch{}
+ }));
+ for(const key of weatherManifests.keys())if(key!==weatherDate(day)&&key!==weatherDate(day+1))weatherManifests.delete(key);
+ const archive=document.getElementById('ys-weather-archive');if(archive){
+   const current=weatherManifests.get(weatherDate(day))||weatherManifests.get(weatherDate(day+1));
+   if(current&&archive.dataset.cardsDate!==current.date){
+     const existing=archive.querySelector('[data-weather-cards]');existing?.remove();
+     const section=el('section');section.dataset.weatherCards='1';section.append(el('h2','','Cartes météo — '+current.date.split('-').reverse().join('/')));
+     for(const [part,label] of [['morning','Matin'],['afternoon','Après-midi'],['evening','Soir']]){
+       if(!weatherImage(current.maps[part]))continue;
+       const pic=el('img');pic.alt='Carte météo — '+label;pic.style.cssText='display:block;width:100%;height:auto;margin:8px 0 16px';pic.src=current.maps[part];section.append(el('h3','',label),pic);
+     }
+     archive.append(section);archive.dataset.cardsDate=current.date;
+   }
+ }
+ clockTick();
+}
 function planAt(t,all){const s=timeSlot(t),[,label,categories,part]=s.row;const seed=s.day+s.i;const safe=all.filter(publicSafe);
 const normal=safe.filter(i=>!['publicite','info','flash_info','edition_speciale','meteo','live'].includes(i.category));let chosen=safe.filter(i=>categories.includes(i.category));
+if(categories.includes('meteo')){const fallback=weatherFallbackFor(s);if(fallback){chosen=chosen.filter(i=>weatherVideoMatches(i,s));if(!chosen.length)return {item:fallback,start:s.start,end:s.end,label,slot:s,repeat:true};}}
 if(part){const explicit=chosen.filter(i=>newsMatch(i,part));if(explicit.length)chosen=explicit;else {const generic=chosen.filter(i=>!['matin','midi','soir'].some(p=>newsMatch(i,p)));const idx=['matin','midi','soir'].indexOf(part);chosen=generic.length>=3?[ordered(generic,s.day)[idx]]:[];}}
 if(!chosen.length&&!part&&!categories.includes('meteo'))chosen=normal;
 if(!chosen.length)return {item:null,start:s.start,end:s.end,label,slot:s};
@@ -77,12 +124,12 @@ function segmentKey(p){return p&&p.item?p.item.id+'@'+p.start+'-'+p.end:null}
 function scheduledNow(){return planAt(Date.now(),playlist)}
 function offsetFor(p,d){if(!p||!Number.isFinite(d)||d<=0)return 0;const offset=Math.max(0,(Date.now()-p.start)/1000);return p.repeat?offset%d:Math.min(offset,Math.max(0,d-.2))}
 function alignMedia(){if(!activeSegment)return;try{if(media&&media.readyState>0&&Number.isFinite(media.duration)){const target=offsetFor(activeSegment,media.duration);if(Math.abs(media.currentTime-target)>2)media.currentTime=target}else if(yt?.getDuration&&yt.getDuration()>0){const target=offsetFor(activeSegment,yt.getDuration());if(Math.abs(yt.getCurrentTime()-target)>3)yt.seekTo(target,true)}}catch{}}
-function clockTick(force=false){if(!hasLoaded)return;const p=scheduledNow(),key=segmentKey(p);if(!key){if(activeId||!activeSegment){activeSegment=p;standby('Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment)return;if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(Date.now()-lastSync>10000){lastSync=Date.now();alignMedia()}}
+function clockTick(force=false){if(!hasLoaded&&!weatherFallbackFor(timeSlot(Date.now())))return;const p=scheduledNow(),key=segmentKey(p);if(!key){if(activeId||!activeSegment){activeSegment=p;standby('Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(Date.now()-lastSync>10000){lastSync=Date.now();alignMedia()}}
 function followingScheduled(){const p=activeSegment||scheduledNow();return planAt(p.end+5,playlist).item}
 function openingProgram(){return scheduledNow().item}
 function next(){if(activeSegment&&!activeSegment.repeat&&Date.now()+1500<activeSegment.end){failedSegment=segmentKey(activeSegment);standby('Reprise au prochain programme.');return}clockTick(true)}
 
-function failure(token){if(token!==serial)return;failedSegment=segmentKey(activeSegment);standby('Ce programme est momentanément indisponible. Reprise au prochain créneau.')}
+function failure(token){if(token!==serial)return;failedSegment=segmentKey(activeSegment);if(activeCategory==='meteo'){const fallback=weatherFallbackFor(activeSegment?.slot);if(fallback&&activeId!==fallback.id){activeSegment={...activeSegment,item:fallback,repeat:true};play(fallback);return}}standby('Ce programme est momentanément indisponible. Reprise au prochain créneau.')}
 const ratingBadge=document.getElementById('age-rating');let ratingTimer=null,ratingShown=-1;
 function hideRating(){clearTimeout(ratingTimer);ratingTimer=null;if(ratingBadge)ratingBadge.hidden=true;ratingShown=-1}
 function showRating(item,token){if(!ratingBadge||token!==serial||ratingShown===token||['info','flash_info','edition_speciale','publicite'].includes(item.category))return;const age=item.ageRating;if(!['TP','10','12','16','18'].includes(age))return;ratingShown=token;ratingBadge.textContent=age==='TP'?'Tous publics':'−'+age;ratingBadge.setAttribute('aria-label',age==='TP'?'Tous publics':'Déconseillé aux moins de '+age+' ans');ratingBadge.hidden=false;ratingTimer=setTimeout(()=>{ratingBadge.hidden=true},12000)}
@@ -107,6 +154,14 @@ function api(){if(window.YT?.Player)return Promise.resolve(window.YT);if(ytReady
 async function play(item){if(!playerBox||!item)return;const token=++serial;stop();hideNextNotice();activeId=item.id;activeCategory=item.category;if(activeCategory==='publicite')lastAd=item.id;else lastProgramme=item.id;playerBox.replaceChildren();controls.hidden=false;start.hidden=true;button.disabled=false;
  if(badge)badge.textContent=item.category==='publicite'?'Publicité':'À l’antenne';status('À l’antenne : '+item.title+' · Heure de Paris');nextLabel();
  if(item.category==='publicite'){const label=el('span','','PUBLICITÉ');label.style.cssText='position:absolute;left:12px;top:12px;z-index:4;padding:6px 10px;background:#06101de8;border:1px solid #65e8ff80;border-radius:6px;color:white;font:700 12px system-ui;letter-spacing:.08em;pointer-events:none';playerBox.append(label)}
+ if(item.source==='weather-slides'){
+   controls.hidden=true;start.hidden=true;
+   const picture=el('img');picture.alt=item.title;picture.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';playerBox.append(picture);
+   const interval=15000;
+   function show(){if(token!==serial)return;const elapsed=Math.max(0,Date.now()-(activeSegment?.slot?.start??Date.now()));const index=Math.floor(elapsed/interval)%item.slides.length;picture.src=item.slides[index];timer=setTimeout(show,interval-elapsed%interval)}
+   picture.onerror=()=>{if(token===serial)picture.alt='Carte météo momentanément indisponible'};
+   show();return;
+ }
  if(item.source==='banner'){const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},item.duration*1000)};pic.onerror=()=>failure(token);playerBox.prepend(pic);timer=setTimeout(()=>{if(token===serial)failure(token)},10000);pic.src=item.url;return}
  if(item.source==='mp4'){const video=el('video','');video.src=item.url;video.autoplay=true;video.playsInline=true;video.muted=effectiveMute();video.controls=false;video.disablePictureInPicture=true;video.preload='auto';video.oncontextmenu=e=>e.preventDefault();video.onloadedmetadata=()=>{if(token===serial)alignMedia()};video.onended=()=>{if(token===serial){failures=0;next()}};video.onerror=()=>failure(token);video.onplaying=()=>{if(token===serial){failures=0;start.hidden=true;showRating(item,token)}};media=video;playerBox.append(video);video.play().catch(()=>{if(token===serial)start.hidden=false});return}
  const unlock=el('button');unlock.type='button';unlock.setAttribute('aria-label','Toucher pour activer le son');unlock.style.cssText='position:absolute;inset:0;z-index:4;background:transparent;border:0;cursor:pointer';unlock.hidden=!muted||replayMuted;unlock.onclick=()=>{if(muted&&!replayMuted)button.onclick();unlock.hidden=true};playerBox.append(unlock);
@@ -115,10 +170,10 @@ async function play(item){if(!playerBox||!item)return;const token=++serial;stop(
  yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{if(token!==serial)return;effectiveMute()?e.target.mute():e.target.unMute();e.target.playVideo();timer=setTimeout(()=>{if(token===serial&&e.target.getPlayerState()!==1)start.hidden=false},2500)},onStateChange:e=>{if(token!==serial)return;if(e.data===0){failures=0;next()}else if(e.data===1){failures=0;start.hidden=true;clearTimeout(timer);alignMedia();showRating(item,token)}},onError:()=>failure(token)}});
  }catch{failure(token)}
 }
-async function loadPlaylist(){let incoming;try{const r=await fetch(YSTV_HOST+'/api/ystv/playlist',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();incoming=data.items.filter(valid)}catch{if(!hasLoaded)standby('La programmation est momentanément inaccessible.');return}
+async function loadPlaylist(){let incoming;try{const r=await fetch(YSTV_HOST+'/api/ystv/playlist',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();incoming=data.items.filter(valid)}catch{if(!hasLoaded){if(weatherFallbackFor(timeSlot(Date.now())))clockTick();else standby('La programmation est momentanément inaccessible.')}return}
 playlist=incoming;hasLoaded=true;renderSchedule();clockTick();nextLabel()}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='ystv-replay-audio'||typeof e.data.muted!=='boolean')return;replayMuted=e.data.muted;if(media)media.muted=effectiveMute();if(yt)try{effectiveMute()?yt.mute():yt.unMute()}catch{}});
-loadPlaylist();setInterval(loadPlaylist,30000);setInterval(()=>{clockTick();broadcastTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){clockTick();alignMedia()}});
+loadWeatherFallback();setInterval(loadWeatherFallback,30000);loadPlaylist();setInterval(loadPlaylist,30000);setInterval(()=>{clockTick();broadcastTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){clockTick();alignMedia()}});
 /* Publicités illustrées : superposition temporaire, sans réduire le lecteur. */
 const adOverlay=el('img');adOverlay.alt='Publicité';adOverlay.hidden=true;adOverlay.style.cssText='position:absolute;z-index:8;right:12px;top:12px;max-width:38%;max-height:24%;object-fit:contain;pointer-events:none;border-radius:4px';
 playerBox?.closest('.screen-stage')?.append(adOverlay);
