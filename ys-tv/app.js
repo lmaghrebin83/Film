@@ -9,14 +9,15 @@ const labels={"film":"Film","serie":"Série","telefilm":"Téléfilm","shortcom":
 let replayMuted=false;const effectiveMute=()=>muted||replayMuted;
 let playlist=[],activeId=null,media=null,yt=null,muted=true,serial=0,ytReady=null,hasLoaded=false,failures=0,timer=null,lastProgramme=null,lastAd=null,activeCategory=null;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
-const button=el('button','btn ghost','Activer le son');button.type='button';
+const button=el('button','btn ghost','Activer le son');button.type='button';button.hidden=true;
 const start=el('button','btn primary','Démarrer la lecture');start.type='button';start.hidden=true;
 const controls=el('div','actions');controls.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';controls.append(button,start);
 const visibilityStyle=el("style");visibilityStyle.textContent="[hidden]{display:none!important}";document.head.append(visibilityStyle);
 if(playerBox){if(playerBox.classList.contains('wrap')){controls.style.cssText+=';position:absolute;bottom:12px;left:12px;z-index:5';(playerBox.closest('.screen-stage')||document.body).append(controls)}else playerBox.after(controls)}
 function status(text){if(note)note.textContent=text}
 button.onclick=()=>{muted=!muted;if(media)media.muted=effectiveMute();if(yt)try{effectiveMute()?yt.mute():yt.unMute()}catch{}button.textContent=muted?'Activer le son':'Couper le son'}
-start.onclick=()=>{start.hidden=true;if(media)media.play().catch(()=>{start.hidden=false});else if(yt)try{yt.playVideo()}catch{start.hidden=false}else if(openingProgram())play(openingProgram())}
+playerBox?.addEventListener('click',()=>{if(muted&&!replayMuted)button.onclick()});
+start.onclick=()=>{if(muted&&!replayMuted)button.onclick();start.hidden=true;if(media)media.play().catch(()=>{start.hidden=false});else if(yt)try{yt.playVideo()}catch{start.hidden=false}else if(openingProgram())play(openingProgram())}
 function stop(){hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){const box=el('div','standby');box.append(el('strong','','YS.TV'),el('p','',msg));playerBox.replaceChildren(box)}start.hidden=true;controls.hidden=true;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
 function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
@@ -57,7 +58,7 @@ function newsMatch(i,part){const s=[i.title,i.showTitle,i.broadcastSlot,...(Arra
 function planAt(t,all){const s=timeSlot(t),[,label,categories,part]=s.row;const seed=s.day+s.i;const safe=all.filter(publicSafe);
 const normal=safe.filter(i=>!['publicite','info','flash_info','edition_speciale','meteo','live'].includes(i.category));let chosen=safe.filter(i=>categories.includes(i.category));
 if(part){const explicit=chosen.filter(i=>newsMatch(i,part));if(explicit.length)chosen=explicit;else {const generic=chosen.filter(i=>!['matin','midi','soir'].some(p=>newsMatch(i,p)));const idx=['matin','midi','soir'].indexOf(part);chosen=generic.length>=3?[ordered(generic,s.day)[idx]]:[];}}
-if(!chosen.length)chosen=normal;
+if(!chosen.length&&!part&&!categories.includes('meteo'))chosen=normal;
 if(!chosen.length)return {item:null,start:s.start,end:s.end,label,slot:s};
 let end=s.end;
 const adPool=ordered(safe.filter(i=>i.category==='publicite'&&i.source!=='banner'&&durationOf(i)>0&&durationOf(i)<=60),seed);
@@ -108,6 +109,7 @@ async function play(item){if(!playerBox||!item)return;const token=++serial;stop(
  if(item.category==='publicite'){const label=el('span','','PUBLICITÉ');label.style.cssText='position:absolute;left:12px;top:12px;z-index:4;padding:6px 10px;background:#06101de8;border:1px solid #65e8ff80;border-radius:6px;color:white;font:700 12px system-ui;letter-spacing:.08em;pointer-events:none';playerBox.append(label)}
  if(item.source==='banner'){const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},item.duration*1000)};pic.onerror=()=>failure(token);playerBox.prepend(pic);timer=setTimeout(()=>{if(token===serial)failure(token)},10000);pic.src=item.url;return}
  if(item.source==='mp4'){const video=el('video','');video.src=item.url;video.autoplay=true;video.playsInline=true;video.muted=effectiveMute();video.controls=false;video.disablePictureInPicture=true;video.preload='auto';video.oncontextmenu=e=>e.preventDefault();video.onloadedmetadata=()=>{if(token===serial)alignMedia()};video.onended=()=>{if(token===serial){failures=0;next()}};video.onerror=()=>failure(token);video.onplaying=()=>{if(token===serial){failures=0;start.hidden=true;showRating(item,token)}};media=video;playerBox.append(video);video.play().catch(()=>{if(token===serial)start.hidden=false});return}
+ const unlock=el('button');unlock.type='button';unlock.setAttribute('aria-label','Toucher pour activer le son');unlock.style.cssText='position:absolute;inset:0;z-index:4;background:transparent;border:0;cursor:pointer';unlock.hidden=!muted||replayMuted;unlock.onclick=()=>{if(muted&&!replayMuted)button.onclick();unlock.hidden=true};playerBox.append(unlock);
  const host=el('div');host.id='ystv-youtube-'+token;host.style.cssText='position:absolute;inset:0;width:100%;height:100%';playerBox.append(host);
  try{const YT=await api();if(token!==serial)return;
  yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{if(token!==serial)return;effectiveMute()?e.target.mute():e.target.unMute();e.target.playVideo();timer=setTimeout(()=>{if(token===serial&&e.target.getPlayerState()!==1)start.hidden=false},2500)},onStateChange:e=>{if(token!==serial)return;if(e.data===0){failures=0;next()}else if(e.data===1){failures=0;start.hidden=true;clearTimeout(timer);alignMedia();showRating(item,token)}},onError:()=>failure(token)}});
