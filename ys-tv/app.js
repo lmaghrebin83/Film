@@ -5,7 +5,11 @@ const nextProgram=document.getElementById('next-program');
 const schedule=document.getElementById('schedule');
 const note=playerBox?.parentElement.querySelector('.hint');
 const badge=document.querySelector('#direct .section-header .tag');
-const labels={"film":"Film","serie":"Série","telefilm":"Téléfilm","shortcom":"Format court de fiction (shortcom)","documentaires":"Documentaire","animation":"Animation","spectacles":"Spectacle / captation","evenements":"Événement spécial","archives":"Archives","info":"JT / Information","flash_info":"Flash info","edition_speciale":"Édition spéciale","reportage":"Reportage","live":"Live / Direct","magazines":"Magazine","jeux":"Jeu télévisé","divertissement":"Divertissement et variétés","telerealite":"Téléréalité","musique":"Musique","sports":"Sport","meteo":"Météo","service":"Émission de service","cuisine":"Cuisine","bricolage":"Bricolage","formats_courts":"Programme court","sciences":"Sciences","jeunesse":"Jeunesse","weekend":"Programme du week-end","soutien_scolaire":"Soutien scolaire","infotainment":"Info-divertissement","docufiction":"Docufiction","publicite":"Publicité","autre":"Autre"};
+const labels={"film":"Film","serie":"Série","telefilm":"Téléfilm","shortcom":"Format court de fiction (shortcom)","documentaires":"Documentaire","animation":"Animation","spectacles":"Spectacle / captation","evenements":"Événement spécial","archives":"Archives","info":"JT / Information","flash_info":"Flash info","edition_speciale":"Édition spéciale","reportage":"Reportage","live":"Live / Direct","magazines":"Magazine","jeux":"Jeu télévisé","divertissement":"Divertissement et variétés","telerealite":"Téléréalité","musique":"Musique","sports":"Sport","meteo":"Météo","service":"Émission de service","cuisine":"Cuisine","bricolage":"Bricolage","mecanique":"Mécanique","formats_courts":"Programme court","sciences":"Sciences","jeunesse":"Jeunesse","weekend":"Programme du week-end","soutien_scolaire":"Soutien scolaire","infotainment":"Info-divertissement","docufiction":"Docufiction","publicite":"Publicité","autre":"Autre"};
+// Chaque chaîne thématique utilise exclusivement les programmes publiés de sa catégorie.
+const requestedChannel=new URLSearchParams(location.search).get('channel');
+const channelCategory=Object.prototype.hasOwnProperty.call(labels,requestedChannel)?requestedChannel:null;
+const channelTitle=channelCategory?'YS.TV · '+labels[channelCategory]:'YS.TV';
 let replayMuted=false;const effectiveMute=()=>muted||replayMuted;
 let playlist=[],activeId=null,media=null,yt=null,muted=true,serial=0,ytReady=null,hasLoaded=false,failures=0,timer=null,lastProgramme=null,lastAd=null,activeCategory=null;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
@@ -19,8 +23,8 @@ button.onclick=()=>{muted=!muted;if(media)media.muted=effectiveMute();if(yt)try{
 playerBox?.addEventListener('click',()=>{if(muted&&!replayMuted)button.onclick()});
 start.onclick=()=>{if(muted&&!replayMuted)button.onclick();start.hidden=true;if(media)media.play().catch(()=>{start.hidden=false});else if(yt)try{yt.playVideo()}catch{start.hidden=false}else if(openingProgram())play(openingProgram())}
 function stop(){hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
-function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){const box=el('div','standby');box.append(el('strong','','YS.TV'),el('p','',msg));playerBox.replaceChildren(box)}start.hidden=true;controls.hidden=true;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
-function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
+function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}start.hidden=true;controls.hidden=true;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
+function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>!channelCategory||i.category===channelCategory)){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
 function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='banner'){try{const u=new URL(i.url);return i.category==='publicite'&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
 function programmes(){return playlist.filter(i=>i.category!=='publicite')}
 
@@ -187,11 +191,54 @@ function finishRotation(failed=false){
 }
 let activeSegment=null,failedSegment=null,lastSync=0;
 function segmentKey(p){return p&&p.item?p.item.id+'@'+p.start+'-'+p.end:null}
-function scheduledNow(){const now=Date.now();return resolveRotation(planAt(now,playlist),now)}
+/* Antennes thématiques : programme déterministe à l'heure de Paris lorsque les durées sont connues.
+   Sinon les médias défilent en fin réelle de lecture, sans durée inventée ni clip dupliqué. */
+function themeSlot(t,weather=false){
+ const p=parisParts(t),day=Math.floor(Date.UTC(p.year,p.month-1,p.day)/86400000),m=p.hour*60+p.minute;
+ const row=weather?(m<720?[360,'Météo PACA',['meteo']]:m<1080?[805,'Météo PACA',['meteo']]:[1135,'Météo PACA',['meteo']]):[0,labels[channelCategory]||'Programme',[channelCategory]];
+ const start=civilEpoch(p,weather?(m<720?0:m<1080?720:1080):0),end=civilEpoch(p,weather?(m<720?720:m<1080?1080:1440):1440);
+ return {i:weather?(m<720?0:m<1080?1:2):0,row,start,end,day}
+}
+function themePlanAt(t,all){
+ const weather=channelCategory==='meteo',slot=themeSlot(t,weather),label=labels[channelCategory],base={label,slot,start:slot.start,end:slot.end,repeat:false};
+ let pool=all.filter(i=>i.category===channelCategory&&publicSafe(i));
+ if(weather){
+  // Pas d'anciennes prévisions à l'antenne. N'utiliser que le bulletin valide à la date locale.
+  const day=weatherDate(slot.day),local=weatherVideos.filter(i=>i.forecastDate===day&&publicSafe(i));
+  const remote=pool.filter(i=>weatherVideoMatches(i,slot));
+  pool=local.length?local:remote;
+  if(!pool.length){const fallback=weatherFallbackFor(slot);return {...base,item:fallback,repeat:!!fallback}}
+ }
+ const seed=slot.day+Object.keys(labels).indexOf(channelCategory),sorted=uniqueRotationItems(ordered(pool,seed));
+ if(!sorted.length)return {...base,item:null};
+ const known=sorted.every(i=>durationOf(i)>0);
+ // Un mélange de durées connues et inconnues ne doit pas pénaliser les autres vidéos.
+ // Un seul clip musical ne doit pas redémarrer en boucle.
+ if(!known||(channelCategory==='musique'&&sorted.length===1))return {...base,item:sorted[0],rotation:{key:'theme-'+channelCategory+'-'+slot.start+'-'+slot.end,pool:sorted}};
+ const total=sorted.reduce((n,i)=>n+durationOf(i),0),elapsed=Math.max(0,(t-slot.start)/1000),cycles=Math.floor(elapsed/total);
+ let offset=elapsed-cycles*total,start=slot.start+cycles*total*1000;
+ for(const item of sorted){const d=durationOf(item);if(offset<d)return {...base,item,start,end:Math.min(slot.end,start+d*1000)};offset-=d;start+=d*1000}
+ return {...base,item:sorted[0]}
+}
+function selectedPlanAt(t){return channelCategory?themePlanAt(t,playlist):planAt(t,playlist)}
+function scheduledNow(){const now=Date.now();return resolveRotation(selectedPlanAt(now),now)}
+function localWeatherAvailable(){
+ const now=Date.now();
+ if(channelCategory==='meteo'){const s=themeSlot(now,true);return weatherVideos.some(i=>i.forecastDate===weatherDate(s.day))||!!weatherFallbackFor(s)}
+ if(channelCategory)return false;
+ const s=timeSlot(now);return !!(weatherFallbackFor(s)||publishedWeatherFor(s));
+}
 function offsetFor(p,d){if(!p||!Number.isFinite(d)||d<=0)return 0;const offset=Math.max(0,(Date.now()-p.start)/1000);return p.repeat?offset%d:Math.min(offset,Math.max(0,d-.2))}
 function alignMedia(){if(!activeSegment||activeSegment.rotation)return;try{if(media&&media.readyState>0&&Number.isFinite(media.duration)){const target=offsetFor(activeSegment,media.duration);if(Math.abs(media.currentTime-target)>2)media.currentTime=target}else if(yt?.getDuration&&yt.getDuration()>0){const target=offsetFor(activeSegment,yt.getDuration());if(Math.abs(yt.getCurrentTime()-target)>3)yt.seekTo(target,true)}}catch{}}
-function clockTick(force=false){if(!hasLoaded&&!weatherFallbackFor(timeSlot(Date.now()))&&!publishedWeatherFor(timeSlot(Date.now())))return;const p=scheduledNow(),key=segmentKey(p);if(!key){if(activeId||!activeSegment){activeSegment=p;standby('Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(Date.now()-lastSync>10000){lastSync=Date.now();alignMedia()}}
-function followingScheduled(){const p=activeSegment||scheduledNow();return planAt(p.end+5,playlist).item}
+function clockTick(force=false){if(!hasLoaded&&!localWeatherAvailable())return;const p=scheduledNow(),key=segmentKey(p);if(!key){if(activeId||!activeSegment){activeSegment=p;standby(channelCategory?'Aucun programme disponible sur cette chaîne pour le moment.':'Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(Date.now()-lastSync>10000){lastSync=Date.now();alignMedia()}}
+function followingScheduled(){
+ const p=activeSegment||scheduledNow();
+ if(channelCategory&&p.rotation){
+  const viable=p.rotation.pool.filter(i=>!rotationState?.failed.has(rotationMediaKey(i))&&rotationMediaKey(i)!==rotationState?.current);
+  return viable.find(i=>!rotationState?.done.has(rotationMediaKey(i)))||viable[0]||null
+ }
+ return selectedPlanAt(p.end+5).item
+}
 function openingProgram(){return scheduledNow().item}
 function next(){if(activeSegment?.rotation){finishRotation();clockTick(true);return}if(activeSegment&&!activeSegment.repeat&&Date.now()+1500<activeSegment.end){failedSegment=segmentKey(activeSegment);standby('Reprise au prochain programme.');return}clockTick(true)}
 
@@ -203,14 +250,14 @@ const nextNotice=document.getElementById('broadcast-next'),nextTitle=document.ge
 let nextShown=-1,flashTimer=null,observedHour=Math.floor(Date.now()/3600000),flashPending=Date.now()%3600000<20000;
 function hideNextNotice(){if(nextNotice)nextNotice.hidden=true;nextShown=-1}
 function hideBroadcastNotices(){hideNextNotice();clearTimeout(flashTimer);if(flashNotice)flashNotice.hidden=true}
-function nextLabel(){const next=followingScheduled();if(nextProgram)nextProgram.textContent=next?.title||'Programme à venir';if(nextTitle){const end=activeSegment?.end??scheduledNow().end;const clock=new Intl.DateTimeFormat('fr-FR',{timeZone:ZONE,hour:'2-digit',minute:'2-digit'}).format(new Date(end));nextTitle.textContent=next?clock+' · '+(labels[next.category]||'Programme')+' — '+next.title:'';}if(!next&&nextNotice)nextNotice.hidden=true}
+function nextLabel(){const next=followingScheduled();if(nextProgram)nextProgram.textContent=next?.title||'Programme à venir';if(nextTitle){const end=activeSegment?.end??scheduledNow().end;const clock=channelCategory&&activeSegment?.rotation?'':new Intl.DateTimeFormat('fr-FR',{timeZone:ZONE,hour:'2-digit',minute:'2-digit'}).format(new Date(end))+' · ';nextTitle.textContent=next?clock+(labels[next.category]||'Programme')+' — '+next.title:'';}if(!next&&nextNotice)nextNotice.hidden=true}
 function nextJournal(){return playlist.filter(i=>i.category==='flash_info'&&publicSafe(i)).sort((a,b)=>a.id.localeCompare(b.id))[0]||null}
 function playbackPosition(){if(media&&!media.paused&&!media.ended)return [media.duration,media.currentTime];if(yt)try{if(yt.getPlayerState()===1)return [yt.getDuration(),yt.getCurrentTime()]}catch{}return null}
 function broadcastTick(){
  const hour=Math.floor(Date.now()/3600000);if(hour!==observedHour){observedHour=hour;flashPending=true}
  if(!activeCategory||activeCategory==='publicite')return;
  const position=playbackPosition();if(!position)return;
- const [duration,current]=position,remaining=activeSegment?Math.max(0,(activeSegment.end-Date.now())/1000):duration-current;
+ const [duration,current]=position,remaining=activeSegment&&!(channelCategory&&activeSegment.rotation)?Math.max(0,(activeSegment.end-Date.now())/1000):duration-current;
  if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(current))return;
  if(nextNotice&&nextShown!==serial&&remaining>0&&remaining<=30&&followingScheduled()&&followingScheduled().id!==activeId){nextLabel();nextNotice.hidden=false;nextShown=serial}
  if(flashPending&&Date.now()%3600000<20000&&flashNotice&&flashTitle&&remaining>2){const journal=nextJournal();if(journal){flashPending=false;flashTitle.textContent=journal.title;flashNotice.hidden=false;clearTimeout(flashTimer);flashTimer=setTimeout(()=>{flashNotice.hidden=true},15000)}}
@@ -236,7 +283,7 @@ async function play(item){if(!playerBox||!item)return;const token=++serial;stop(
  yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{if(token!==serial)return;effectiveMute()?e.target.mute():e.target.unMute();e.target.playVideo();timer=setTimeout(()=>{if(token===serial&&e.target.getPlayerState()!==1)start.hidden=false},2500)},onStateChange:e=>{if(token!==serial)return;if(e.data===0){failures=0;next()}else if(e.data===1){failures=0;start.hidden=true;clearTimeout(timer);alignMedia();showRating(item,token)}},onError:()=>failure(token)}});
  }catch{failure(token)}
 }
-async function loadPlaylist(){let incoming;try{const r=await fetch(YSTV_HOST+'/api/ystv/playlist',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();incoming=data.items.filter(valid)}catch{if(!hasLoaded){if(weatherFallbackFor(timeSlot(Date.now()))||publishedWeatherFor(timeSlot(Date.now())))clockTick();else standby('La programmation est momentanément inaccessible.')}return}
+async function loadPlaylist(){let incoming;try{const r=await fetch(YSTV_HOST+'/api/ystv/playlist',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();incoming=data.items.filter(valid)}catch{if(!hasLoaded){if(localWeatherAvailable())clockTick();else standby('La programmation est momentanément inaccessible.')}return}
 playlist=incoming;hasLoaded=true;renderSchedule();clockTick();nextLabel()}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='ystv-replay-audio'||typeof e.data.muted!=='boolean')return;replayMuted=e.data.muted;if(media)media.muted=effectiveMute();if(yt)try{effectiveMute()?yt.mute():yt.unMute()}catch{}});
 loadWeatherFallback();setInterval(loadWeatherFallback,30000);loadPlaylist();setInterval(loadPlaylist,30000);setInterval(()=>{clockTick();broadcastTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){clockTick();alignMedia()}});
