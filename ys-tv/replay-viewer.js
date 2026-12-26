@@ -73,6 +73,7 @@ function finish(token,error=false){if(token!==serial||!current||end.hidden===fal
  $('replay-again').focus({preventScroll:true});
 }
 async function openVideo(item){
+ window.dispatchEvent(new Event('ystv:hide-replay-menu'));
  clearReplay();const token=serial;current=item;
  $('replay-video-title').textContent=item.title;const label=$('replay-age');label.textContent=['TP','10','12','16','18'].includes(item.ageRating)?(item.ageRating==='TP'?'Tous publics':'Déconseillé aux moins de '+item.ageRating+' ans'):'';
  top.hidden=false;screen.hidden=false;frame.classList.add('replay-active');live.setAttribute('aria-hidden','true');live.setAttribute('tabindex','-1');muteLive(true);
@@ -91,8 +92,8 @@ async function openVideo(item){
   const img=el('img');img.alt=item.title;img.onload=()=>{if(token===serial)captionTimer=setTimeout(()=>finish(token),Math.max(3,Number(item.duration)||10)*1000)};img.onerror=()=>finish(token,true);img.src=item.url;mount.append(img);
  }
 }
-function returnLive(){queue=[];clearReplay();current=null;screen.hidden=true;top.hidden=true;frame.classList.remove('replay-active');live.removeAttribute('aria-hidden');live.removeAttribute('tabindex');muteLive(false);closeCatalog();$('direct').scrollIntoView({block:'start',behavior:'smooth'});$('viewer-fullscreen').focus({preventScroll:true})}
-function chooseOther(){if(!current)return;if(queue.length){returnLive();rail.scrollIntoView({block:'center',behavior:'smooth'});return}const item=current;clearReplay();current=item;
+function returnLive(){window.dispatchEvent(new Event('ystv:hide-replay-menu'));queue=[];clearReplay();current=null;screen.hidden=true;top.hidden=true;frame.classList.remove('replay-active');live.removeAttribute('aria-hidden');live.removeAttribute('tabindex');muteLive(false);closeCatalog();$('direct').scrollIntoView({block:'start',behavior:'smooth'});$('viewer-fullscreen').focus({preventScroll:true})}
+function chooseOther(){if(!current)return;if(queue.length){returnLive();window.dispatchEvent(new Event('ystv:show-replay-menu'));rail.scrollIntoView({block:'center',behavior:'smooth'});return}window.dispatchEvent(new Event('ystv:show-replay-menu'));const item=current;clearReplay();current=item;
  finish(serial);$('replay-end-title').textContent='Choisis un autre replay';$('replay-end-message').textContent='La liste des programmes est sous les cartouches.';
  const index=cats.findIndex(c=>c[0]===item.category),card=rail.children[index];
  if(card){card.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});select(item.category,card).then(()=>{if(panel.hidden===false){const first=list.querySelector('button');if(first)first.focus({preventScroll:true});else $('replay-catalog-close').focus({preventScroll:true})}})}
@@ -100,6 +101,6 @@ function chooseOther(){if(!current)return;if(queue.length){returnLive();rail.scr
 }
 $('replay-close').onclick=returnLive;$('replay-back-live').onclick=returnLive;
 $('replay-again').onclick=()=>{if(current)openVideo(current)};
-$('replay-other').onclick=()=>{const fullscreen=document.fullscreenElement||document.webkitFullscreenElement;if(fullscreen||frame.classList.contains('fullscreen-fallback'))$('viewer-fullscreen').click();chooseOther()};
+$('replay-other').onclick=chooseOther;
 live.addEventListener('load',()=>{if(current)muteLive(true)});
 })();
