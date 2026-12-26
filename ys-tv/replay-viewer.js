@@ -74,7 +74,7 @@ function renderShows(){
 function closeCatalog(){selectionVersion++;selection=null;selectedShow=undefined;showRail.replaceChildren();panel.hidden=true;activeCard?.setAttribute('aria-pressed','false');activeCard?.focus({preventScroll:true});activeCard=null;}
 $('replay-catalog-close').onclick=closeCatalog;
 function render(){if(!selection||!loaded||selectedShow===undefined)return;const videos=items.filter(i=>i.category===selection&&(selectedShow===null||(Array.isArray(i.showIds)&&i.showIds.includes(selectedShow))));list.replaceChildren();
- if(!videos.length&&selection==='meteo'&&(selectedShow===null||selectedShow==='meteo-1')){panel.hidden=true;queue=[{id:'weather-test-20261224',category:'meteo',source:'weatherArchive',title:'Météo PACA — 24 décembre 2026 (test)'}];queueIndex=0;openVideo(queue[0]);return}
+ if(!videos.length&&selection==='meteo'&&(selectedShow===null||selectedShow==='meteo-1')){panel.hidden=true;queue=[{id:'weather-latest',category:'meteo',source:'weatherArchive',title:'Dernier bulletin météo PACA disponible'}];queueIndex=0;openVideo(queue[0]);return}
  if(!videos.length){list.append(el('p','muted','Aucun replay disponible pour le moment.'));return}
  if(!freeChoice.has(selection)){queue=videos.filter(i=>!['16','18'].includes(String(i.ageRating)));queueIndex=0;if(!queue.length){list.append(el('p','muted','Aucun replay accessible en lecture automatique.'));return}panel.hidden=true;openVideo(queue[0]);return}
  for(const item of videos){const b=el('button','replay-video');b.type='button';b.append(el('span','replay-video-icon',item.source==='banner'?'▣':'▶'));
@@ -104,7 +104,7 @@ async function openVideo(item){
  $('replay-video-title').textContent=item.title;const label=$('replay-age');label.textContent=['TP','10','12','16','18'].includes(item.ageRating)?(item.ageRating==='TP'?'Tous publics':'Déconseillé aux moins de '+item.ageRating+' ans'):'';
  top.hidden=false;screen.hidden=false;frame.classList.add('replay-active');live.setAttribute('aria-hidden','true');live.setAttribute('tabindex','-1');muteLive(true);
  $('direct').scrollIntoView({block:'start',behavior:'smooth'});
- if(item.source==='weatherArchive'){const f=el('iframe');f.title=item.title;f.src='embed.html?v=17&weatherArchive=1';f.style.cssText='width:100%;height:100%;border:0';mount.append(f);captionTimer=setTimeout(()=>finish(token),60000);return}
+ if(item.source==='weatherArchive'){const f=el('iframe');f.title=item.title;f.src='embed.html?v=19&weatherArchive=1';f.style.cssText='width:100%;height:100%;border:0';mount.append(f);captionTimer=setTimeout(()=>finish(token),60000);return}
  if(item.source==='youtube'){
   const node=el('div');node.id='replay-youtube-'+token;mount.append(node);
   try{const YT=await ytApi();if(token!==serial)return;
