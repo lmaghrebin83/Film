@@ -32,15 +32,76 @@
 @media(prefers-reduced-motion:reduce){.holiday-ticker{overflow-x:auto}.holiday-rail,.holiday-rail.walking{animation:none;transform:none}.lion-leg,.lion-tail{animation:none}}
 .age-rating{position:absolute;right:12px;bottom:12px;z-index:5;pointer-events:none;border:2px solid #fff;background:#071527e8;color:#fff;border-radius:20px;min-width:36px;padding:5px 9px;text-align:center;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 2px 6px #0005}.screen-stage:has(#broadcast-next:not([hidden])) .age-rating{bottom:82px}@media(max-width:620px){.age-rating{right:8px;bottom:8px;font-size:11px}}
 </style><style>.festive-garland{background-size:180px 100%!important;animation:festive-flow 8s linear infinite,festive-glow 2.8s ease-in-out infinite alternate}.festive-garland:before,.festive-garland:after{content:'✦';position:absolute;top:50%;color:#ffe7a0;animation:festive-star 1.8s ease-in-out infinite alternate}.festive-garland:before{left:5%}.festive-garland:after{right:5%;animation-delay:.9s}@keyframes festive-flow{to{background-position:180px 0}}@keyframes festive-glow{from{text-shadow:0 2px 3px #000}to{text-shadow:0 0 8px #ffda80,0 2px 3px #000}}@keyframes festive-star{from{opacity:.35;transform:translateY(-50%) scale(.65)}to{opacity:1;transform:translateY(-50%) scale(1.15)}}@media(prefers-reduced-motion:reduce){.festive-garland,.festive-garland:before,.festive-garland:after{animation:none}}</style></head><body><div class="screen-stage"><main class="wrap" id="live-player"><div class="center"><div class="logo">YS.<b>TV</b></div><p>Chargement de la chaîne…</p></div></main><section class="broadcast-notice flash-notice" id="broadcast-flash" aria-live="polite" hidden><h2>Flash info</h2><p id="broadcast-flash-title"></p><small>Prochain journal diffusé</small></section><section class="broadcast-notice next-notice" id="broadcast-next" aria-live="polite" hidden><h2>Programme à suivre</h2><p id="broadcast-next-title"></p></section><span class="age-rating" id="age-rating" hidden></span></div><div class="prayer-ticker" id="prayer-ticker" hidden aria-label="Horaires de prière de Saint-Mandrier-sur-Mer"><span class="prayer-label">PRIÈRES</span><div class="prayer-track"><span class="prayer-text" id="prayer-text" role="status"></span></div></div><div class="holiday-ticker" id="holiday-ticker" aria-label="Calendrier des fêtes religieuses" hidden><div class="holiday-rail" id="holiday-rail"><span class="lion-walk" aria-hidden="true"><i class="lion-tail"></i><i class="lion-leg l1"></i><i class="lion-leg l2"></i><i class="lion-leg l3"></i><i class="lion-leg l4"></i><i class="lion-body"></i><i class="lion-mane"></i><i class="lion-ear"></i><i class="lion-head"></i></span><span id="holiday-text" role="status"></span></div></div><script src="app.js?v=17" defer></script><script src="prayer.js?v=2" defer></script><script src="holidays.js?v=2" defer></script><script>(()=>{ 
-const bulletin={date:'2026-12-26',label:'Samedi 26 décembre 2026',title:'Prévisions de la journée',rows:[
-['04 — Alpes-de-Haute-Provence','Digne-les-Bains : prévision locale non confirmée'],
-['05 — Hautes-Alpes','🌤️ Gap : 3 à 15 °C · peu nuageux · vent 5 km/h'],
-['06 — Alpes-Maritimes','Nice : maximale 17 °C'],
-['13 — Bouches-du-Rhône','Marseille : maximale 16 °C'],
-['83 — Var','Toulon : données locales non confirmées · Saint-Mandrier-sur-Mer : données locales non confirmées'],
-['84 — Vaucluse','Avignon : prévision locale non confirmée']
-],summary:'☀️ Tendance régionale : soleil sur le Sud-Est · Vigilances et précipitations locales à vérifier',source:'https://meteofrance.com/previsions-meteo-france/provence-alpes-cote-d-azur/12',gapSource:'https://meteofrance.com/previsions-meteo-france/gap/05000',vigilance:'https://vigilance.meteofrance.fr/fr'};
-const tomorrowBulletin=null; // Remplacé par la mise à jour quotidienne uniquement avec une prévision vérifiée.
+const bulletin={
+  "date": "2026-12-26",
+  "label": "Samedi 26 décembre 2026",
+  "title": "Prévisions de la journée",
+  "rows": [
+    [
+      "83 — Var",
+      "Toulon : 8 à 19 °C · éclaircies · vent O 10 km/h | Saint-Mandrier-sur-Mer : 7 à 18 °C · éclaircies · vent O 20 km/h | La Valette-du-Var : 8 à 19 °C · éclaircies · vent O 10 km/h | La Seyne-sur-Mer : 7 à 19 °C · éclaircies · vent ONO 15 km/h | Hyères : 8 à 17 °C · éclaircies · vent O 15 km/h | Fréjus : 5 à 18 °C · éclaircies · vent NO 5 km/h | Saint-Raphaël : 7 à 18 °C · éclaircies · vent NO 5 km/h | Draguignan : 6 à 17 °C · éclaircies · vent ONO 5 km/h | Brignoles : 2 à 17 °C · éclaircies · vent O 10 km/h | Bandol : 4 à 19 °C · éclaircies · vent ONO 10 km/h | Sanary-sur-Mer : 4 à 19 °C · éclaircies · vent ONO 10 km/h"
+    ],
+    [
+      "13 — Bouches-du-Rhône",
+      "Marseille : 6 à 19 °C · éclaircies · vent NO 10 km/h | Port-de-Bouc : 7 à 16 °C · éclaircies · vent NO 5 km/h | Martigues : 6 à 15 °C · éclaircies · vent NO 5 km/h | Aix-en-Provence : 2 à 17 °C · éclaircies · vent 5 km/h | Istres : 7 à 16 °C · très nuageux · vent NO 5 km/h | Arles : 8 à 15 °C · éclaircies · vent NNE 5 km/h | Aubagne : 6 à 18 °C · éclaircies · vent 5 km/h | Salon-de-Provence : 4 à 16 °C · éclaircies · vent NNE 5 km/h | Marignane : 3 à 16 °C · éclaircies · vent NO 5 km/h | La Ciotat : 6 à 19 °C · éclaircies · vent NO 10 km/h | Cassis : 5 à 19 °C · éclaircies · vent NO 10 km/h"
+    ],
+    [
+      "04 — Alpes-de-Haute-Provence",
+      "Digne-les-Bains : 2 à 16 °C · éclaircies · vent 5 km/h"
+    ],
+    [
+      "05 — Hautes-Alpes",
+      "Gap : 2 à 16 °C · éclaircies · vent 5 km/h"
+    ],
+    [
+      "06 — Alpes-Maritimes",
+      "Nice : 8 à 18 °C · éclaircies · vent NNE 5 km/h"
+    ],
+    [
+      "84 — Vaucluse",
+      "Avignon : 6 à 15 °C · éclaircies · vent 5 km/h"
+    ]
+  ],
+  "summary": "Éclaircies sur la plupart des villes ; Istres très nuageux. Vigilance du 26/12 à 16 h : vert dans les six départements PACA. Cumuls et probabilités de pluie non fournis dans la synthèse journalière.",
+  "source": "https://meteofrance.com/previsions-meteo-france/provence-alpes-cote-d-azur/12",
+  "gapSource": "https://meteofrance.com/previsions-meteo-france/gap/05000",
+  "vigilance": "https://vigilance.meteofrance.fr/fr/vigilance-accessible"
+};
+const tomorrowBulletin={
+  "date": "2026-12-27",
+  "label": "Dimanche 27 décembre 2026",
+  "title": "Prévisions du dimanche 27 décembre",
+  "rows": [
+    [
+      "83 — Var",
+      "Toulon : 10 à 17 °C · ciel voilé · vent NO 30 km/h (rafales 95 km/h) | Saint-Mandrier-sur-Mer : 11 à 16 °C · ciel voilé · vent NO 45 km/h (rafales 100 km/h) | La Valette-du-Var : 9 à 17 °C · ciel voilé · vent NO 35 km/h (rafales 95 km/h) | La Seyne-sur-Mer : 11 à 16 °C · ciel voilé · vent NO 40 km/h (rafales 95 km/h) | Hyères : 8 à 18 °C · ciel voilé · vent NO 30 km/h (rafales 75 km/h) | Fréjus : 7 à 16 °C · ciel voilé · vent NNO 30 km/h (rafales 55 km/h) | Saint-Raphaël : 7 à 16 °C · ciel voilé · vent NO 20 km/h (rafales 40 km/h) | Draguignan : 4 à 17 °C · ciel voilé · vent NO 20 km/h (rafales 65 km/h) | Brignoles : 7 à 15 °C · ciel voilé · vent NO 35 km/h (rafales 75 km/h) | Bandol : 8 à 16 °C · ciel voilé · vent NO 30 km/h (rafales 75 km/h) | Sanary-sur-Mer : 9 à 16 °C · ciel voilé · vent NO 35 km/h (rafales 85 km/h)"
+    ],
+    [
+      "13 — Bouches-du-Rhône",
+      "Marseille : 10 à 14 °C · ciel voilé · vent NO 45 km/h (rafales 95 km/h) | Port-de-Bouc : 9 à 14 °C · ciel voilé · vent NNO 45 km/h (rafales 80 km/h) | Martigues : 8 à 14 °C · ciel voilé · vent NNO 30 km/h (rafales 80 km/h) | Aix-en-Provence : 4 à 14 °C · ciel voilé · vent NO 30 km/h (rafales 70 km/h) | Istres : 7 à 13 °C · ciel voilé · vent NNO 45 km/h (rafales 75 km/h) | Arles : 5 à 15 °C · ciel voilé · vent NNO 30 km/h (rafales 55 km/h) | Aubagne : 7 à 14 °C · ciel voilé · vent NO 35 km/h (rafales 75 km/h) | Salon-de-Provence : 7 à 13 °C · ciel voilé · vent NNO 45 km/h (rafales 85 km/h) | Marignane : 6 à 13 °C · ciel voilé · vent NO 50 km/h (rafales 90 km/h) | La Ciotat : 8 à 14 °C · ciel voilé · vent NO 35 km/h (rafales 85 km/h) | Cassis : 9 à 15 °C · ciel voilé · vent NO 35 km/h (rafales 95 km/h)"
+    ],
+    [
+      "04 — Alpes-de-Haute-Provence",
+      "Digne-les-Bains : 1 à 13 °C · ciel voilé · vent NO 15 km/h"
+    ],
+    [
+      "05 — Hautes-Alpes",
+      "Gap : 3 à 12 °C · ciel voilé · vent NNO 20 km/h (rafales 60 km/h)"
+    ],
+    [
+      "06 — Alpes-Maritimes",
+      "Nice : 9 à 16 °C · éclaircies · vent NE 10 km/h"
+    ],
+    [
+      "84 — Vaucluse",
+      "Avignon : 5 à 14 °C · ciel voilé · vent NNO 30 km/h (rafales 65 km/h)"
+    ]
+  ],
+  "summary": "Ciel souvent voilé, éclaircies à Nice. Vigilance du 26/12 à 16 h : jaune vent dans le Var (83), les Bouches-du-Rhône (13), les Alpes-de-Haute-Provence (04) et les Hautes-Alpes (05) ; vert dans les Alpes-Maritimes (06) et le Vaucluse (84). Rafales prévues jusqu’à 100 km/h à Saint-Mandrier-sur-Mer. Cumuls et probabilités de pluie non fournis dans la synthèse journalière.",
+  "source": "https://meteofrance.com/previsions-meteo-france/provence-alpes-cote-d-azur/12",
+  "gapSource": "https://meteofrance.com/previsions-meteo-france/gap/05000",
+  "vigilance": "https://vigilance.meteofrance.fr/fr/vigilance-accessible"
+};
 const stage=document.querySelector('.screen-stage'),archive=new URLSearchParams(location.search).has('weatherArchive');
 const style=document.createElement('style');style.textContent=`
 .ys-weather-ticker{position:absolute;z-index:7;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;min-height:32px;background:rgba(0,0,0,.24);color:#fff;font:700 clamp(11px,1.8vw,16px)/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #000,0 -1px 2px #000;pointer-events:none}
@@ -50,7 +111,7 @@ const style=document.createElement('style');style.textContent=`
 `;document.head.append(style);
 function el(tag,txt,cls){const node=document.createElement(tag);if(txt)node.textContent=txt;if(cls)node.className=cls;return node}
 function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
-if(archive){const panel=el('section');panel.id='ys-weather-archive';panel.style.cssText='position:absolute;inset:0;z-index:20;background:#081b32;color:white;padding:16px;overflow:auto;text-align:left;font-family:Arial';panel.append(el('h1','YS.TV — MÉTÉO PACA'),el('h2',bulletin.label+' · '+bulletin.title),el('p',bulletin.summary));for(const [dep,txt] of bulletin.rows){panel.append(el('h3',dep),el('p',txt))}panel.append(link('Météo-France PACA',bulletin.source),el('p',' '),link('Météo-France Gap',bulletin.gapSource),el('p',' '),link('Vigilances officielles',bulletin.vigilance));stage.append(panel);return}
+if(archive){const panel=el('section');panel.id='ys-weather-archive';panel.style.cssText='position:absolute;inset:0;z-index:20;background:#081b32;color:white;padding:16px;overflow:auto;text-align:left;font-family:Arial';const dateParts=Object.fromEntries(new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const day=dateParts.year+'-'+dateParts.month+'-'+dateParts.day;const current=[bulletin,tomorrowBulletin].find(b=>b?.date===day);panel.append(el('h1','YS.TV — MÉTÉO PACA'));if(current){panel.append(el('h2',current.label+' · '+current.title),el('p',current.summary));for(const [dep,txt] of current.rows){panel.append(el('h3',dep),el('p',txt))}panel.append(link('Météo-France PACA',current.source),el('p',' '),link('Météo-France Gap',current.gapSource),el('p',' '),link('Vigilances officielles',current.vigilance))}else{panel.append(el('p','Aucun bulletin vérifié pour aujourd’hui. Consultez Météo-France.'),link('Météo-France PACA',bulletin.source),el('p',' '),link('Vigilances officielles',bulletin.vigilance))}stage.append(panel);return}
 const ticker=el('section',null,'ys-weather-ticker');ticker.hidden=true;ticker.setAttribute('aria-label','Météo PACA');const label=el('span','MÉTÉO PACA','ys-weather-label'),win=el('div',null,'ys-weather-window'),rail=el('div',null,'ys-weather-rail');win.append(rail);ticker.append(label,win);stage.append(ticker);
 let renderedDate='';
 function renderBulletin(b){if(renderedDate===b.date)return;renderedDate=b.date;label.textContent='MÉTÉO PACA · '+b.date.slice(8)+'/'+b.date.slice(5,7);const seq=el('div',null,'ys-weather-seq');seq.append(el('span','☀️','ys-weather-icon'),el('span',b.title));for(const [dep,txt] of b.rows)seq.append(el('strong',dep),el('span',txt));seq.append(el('span',b.summary),el('span','Source : Météo-France'));const copy=seq.cloneNode(true);copy.setAttribute('aria-hidden','true');rail.replaceChildren(seq,copy);}
