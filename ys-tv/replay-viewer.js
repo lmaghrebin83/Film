@@ -26,6 +26,7 @@ const $=id=>document.getElementById(id);
 const rail=$('replay-rail'),previous=$('replay-prev'),next=$('replay-next'),panel=$('replay-catalog'),list=$('replay-list'),heading=$('replay-title'),mount=$('replay-player'),live=$('live-iframe'),screen=$('replay-screen'),frame=$('viewer-frame'),end=$('replay-end'),top=$('replay-top');
 const familyBack=$('replay-family-back'),familyHeading=$('replay-heading');
 let currentFamily=null;
+const allButton=document.createElement('button');allButton.type='button';allButton.className='replay-home';allButton.textContent='Tous les replays';allButton.id='replay-all';familyHeading.after(allButton);allButton.addEventListener('click',()=>showAll());
 const showRail=elShowRail();
 function elShowRail(){const n=document.createElement('div');n.className='replay-show-rail';n.id='replay-show-rail';n.setAttribute('aria-label','Émissions de cette rubrique');list.before(n);return n}
 let showGroups={},selectedShow;
@@ -50,8 +51,8 @@ const familyButtons=families.map((family,index)=>{
  b.addEventListener('click',()=>showFamily(family,true));return b
 });
 function fillRail(cards){rail.replaceChildren(...cards);rail.scrollLeft=0;requestAnimationFrame(arrows)}
-function showFamilies(focus=false){closeCatalog();currentFamily=null;if(!familyBack){familyHeading.textContent='Replays';fillRail([...categoryCards.values()]);return;}familyBack.hidden=true;familyHeading.textContent='Replays';fillRail(familyButtons);if(focus)familyButtons[0]?.focus({preventScroll:true})}
-function showFamily(family,focus=false){if(!familyBack)return;closeCatalog();currentFamily=family;familyBack.hidden=false;familyHeading.textContent=family.title;const cards=family.categories.map(id=>categoryCards.get(id));fillRail(cards);if(focus)cards[0]?.focus({preventScroll:true})}
+function showFamilies(focus=false){closeCatalog();currentFamily=null;allButton.hidden=false;if(!familyBack){familyHeading.textContent='Replays';fillRail([...categoryCards.values()]);return;}familyBack.hidden=true;familyHeading.textContent='Replays';fillRail(familyButtons);if(focus)familyButtons[0]?.focus({preventScroll:true})}
+function showFamily(family,focus=false){if(!familyBack)return;closeCatalog();currentFamily=family;allButton.hidden=false;familyBack.hidden=false;familyHeading.textContent=family.title;const cards=family.categories.map(id=>categoryCards.get(id));fillRail(cards);if(focus)cards[0]?.focus({preventScroll:true})}
 familyBack?.addEventListener('click',()=>showFamilies(true));
 function arrows(){previous.disabled=rail.scrollLeft<2;next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2}
 rail.addEventListener('scroll',arrows,{passive:true});window.addEventListener('resize',arrows);previous.addEventListener('click',()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:'smooth'}));next.addEventListener('click',()=>rail.scrollBy({left:rail.clientWidth*.8,behavior:'smooth'}));showFamilies();arrows();
@@ -64,25 +65,29 @@ async function select(id,card){const version=++selectionVersion;queue=[];selecti
  try{await refresh();if(selection===id&&version===selectionVersion)renderShows()}catch{if(selection===id&&version===selectionVersion){list.replaceChildren(el('p','muted','Catalogue momentanément indisponible.'));const retry=el('button','replay-action','Réessayer');retry.onclick=()=>select(id,card);list.append(retry)}}
  if(panel.getBoundingClientRect().bottom>window.innerHeight)panel.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
+function catalogueCount(videos){return videos.length+' '+(videos.length===1?'vidéo':'vidéos')}
 function renderShows(){
  showRail.replaceChildren();
- const group=showGroups[selection]||[];
- const choices=[...group.map(s=>({id:s.id,title:s.title})),{id:null,title:'Toutes les vidéos'}];
- for(const choice of choices){const b=el('button','replay-show',choice.title);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{selectedShow=choice.id;for(const btn of showRail.children)btn.setAttribute('aria-pressed',String(btn===b));render()};showRail.append(b)}
- list.replaceChildren(el('p','muted','Choisis une émission ou toutes les vidéos.'));
+ const group=showGroups[selection]||[],categoryVideos=items.filter(i=>i.category===selection);
+ const choices=[{id:null,title:'Toutes les vidéos'},...group.map(s=>({id:s.id,title:s.title}))];
+ selectedShow=null;
+ for(const choice of choices){const n=categoryVideos.filter(i=>belongsToShow(i,choice.id)).length;const b=el('button','replay-show',choice.title+(n?' ('+n+')':''));b.type='button';b.setAttribute('aria-pressed',String(choice.id===null));b.onclick=()=>{selectedShow=choice.id;for(const btn of showRail.children)btn.setAttribute('aria-pressed',String(btn===b));render(false)};showRail.append(b)}
+ render(false);
 }
+async function showAll(){const version=++selectionVersion;queue=[];selection='__all__';selectedShow=null;if(activeCard)activeCard.setAttribute('aria-pressed','false');activeCard=null;heading.textContent='Tous les replays';panel.hidden=false;showRail.replaceChildren();list.replaceChildren(el('p','muted','Chargement du catalogue…'));
+try{await refresh();if(selection!=='__all__'||version!==selectionVersion)return;heading.textContent='Tous les replays — '+catalogueCount(items);list.replaceChildren();if(!items.length){list.append(el('p','muted','Aucun replay disponible.'));return}for(const [id,title] of cats){const videos=items.filter(i=>i.category===id);if(!videos.length)continue;const section=el('section','replay-all-group');section.style.cssText='grid-column:1/-1;min-width:0';const button=el('button','replay-action',title+' · '+catalogueCount(videos));button.type='button';button.onclick=()=>{const family=families.find(f=>f.categories.includes(id));if(family)showFamily(family);select(id,categoryCards.get(id))};section.append(button);for(const item of videos){section.append(titleRow(item))}list.append(section)}}catch{if(selection==='__all__'&&version===selectionVersion){list.replaceChildren(el('p','muted','Catalogue momentanément indisponible.'));const retry=el('button','replay-action','Réessayer');retry.onclick=showAll;list.append(retry)}}}
 function closeCatalog(){selectionVersion++;selection=null;selectedShow=undefined;showRail.replaceChildren();panel.hidden=true;activeCard?.setAttribute('aria-pressed','false');activeCard?.focus({preventScroll:true});activeCard=null;}
 $('replay-catalog-close').onclick=closeCatalog;
 function normalizedTitle(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function belongsToShow(item,showId){if(showId===null)return true;const groups=showGroups[item.category]||[];const assigned=[...(Array.isArray(item.showIds)?item.showIds:[]),...(typeof item.showId==='string'?[item.showId]:[])].filter(id=>groups.some(g=>g.id===id));if(assigned.length)return assigned.includes(showId);
  const show=groups.find(g=>g.id===showId);if(!show)return false;const name=normalizedTitle(show.title),title=normalizedTitle(item.title);return name.length>=4&&(' '+title+' ').includes(' '+name+' ');
 }
-function render(){if(!selection||!loaded||selectedShow===undefined)return;const videos=items.filter(i=>i.category===selection&&belongsToShow(i,selectedShow));list.replaceChildren();
- if(!videos.length&&selection==='meteo'&&(selectedShow===null||selectedShow==='meteo-1')){panel.hidden=true;queue=[{id:'weather-latest',category:'meteo',source:'weatherArchive',title:'Dernier bulletin météo PACA disponible'}];queueIndex=0;openVideo(queue[0]);return}
- if(!videos.length){list.append(el('p','muted','Aucun replay disponible pour le moment.'));return}
- if(!freeChoice.has(selection)){queue=videos.filter(i=>!['16','18'].includes(String(i.ageRating)));queueIndex=0;if(!queue.length){list.append(el('p','muted','Aucun replay accessible en lecture automatique.'));return}panel.hidden=true;openVideo(queue[0]);return}
- for(const item of videos){const b=el('button','replay-video');b.type='button';b.append(el('span','replay-video-icon',item.source==='banner'?'▣':'▶'));
- const details=el('span','replay-video-label');details.append(el('strong','',item.title));if(['TP','10','12','16','18'].includes(item.ageRating))details.append(el('small','',item.ageRating==='TP'?'Tous publics':'−'+item.ageRating+' ans'));b.append(details);b.onclick=()=>{queue=[];openVideo(item)};list.append(b)}
+function titleRow(item){const row=el('div','replay-video');row.style.cssText='cursor:default;margin-top:6px';row.append(el('span','replay-video-icon',item.source==='banner'?'▣':'▶'));const details=el('span','replay-video-label');details.append(el('strong','',item.title));if(['TP','10','12','16','18'].includes(item.ageRating))details.append(el('small','',item.ageRating==='TP'?'Tous publics':'−'+item.ageRating+' ans'));row.append(details);return row}
+function render(){if(!selection||!loaded||selectedShow===undefined||selection==='__all__')return;const videos=items.filter(i=>i.category===selection&&belongsToShow(i,selectedShow));list.replaceChildren();
+ if(selection==='meteo'&&(selectedShow===null||selectedShow==='meteo-1'))videos.push({id:'weather-latest',category:'meteo',source:'weatherArchive',title:'Dernier bulletin météo PACA disponible'});
+ if(!videos.length){list.append(el('p','muted','Aucun replay disponible dans cette émission. Sélectionne Toutes les vidéos pour afficher toute la rubrique.'));return}
+ if(!freeChoice.has(selection)){const available=videos.filter(i=>!['16','18'].includes(String(i.ageRating)));if(available.length){const start=el('button','replay-action','Lancer le replay en continu ('+catalogueCount(available)+')');start.type='button';start.onclick=()=>{queue=available;queueIndex=0;panel.hidden=true;openVideo(queue[0])};list.append(start)}else list.append(el('p','muted','Aucun replay accessible en lecture automatique.'));for(const item of videos)list.append(titleRow(item));return}
+ for(const item of videos){const b=el('button','replay-video');b.type='button';b.append(el('span','replay-video-icon',item.source==='banner'?'▣':'▶'));const details=el('span','replay-video-label');details.append(el('strong','',item.title));if(['TP','10','12','16','18'].includes(item.ageRating))details.append(el('small','',item.ageRating==='TP'?'Tous publics':'−'+item.ageRating+' ans'));b.append(details);b.onclick=()=>{queue=[];openVideo(item)};list.append(b)}
 }
 function muteLive(on){live?.contentWindow?.postMessage({type:'ystv-replay-audio',muted:on},location.origin)}
 function clearReplay(){serial++;clearTimeout(captionTimer);captionTimer=null;
