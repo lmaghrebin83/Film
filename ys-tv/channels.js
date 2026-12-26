@@ -36,7 +36,7 @@ function categoryArt(id){
  const picture=el('span','replay-card-art');
  const idx=cats.findIndex(([category])=>category===id);
  const group=groups.byId(id);
- if(group){picture.classList.add('channel-group-art');picture.style.backgroundPosition=(group.art%2*100)+'% '+(Math.floor(group.art/2)*100)+'%'}
+ if(group)return categoryArt(({information:'info',divertissement_direct:'divertissement',jeunesse_education:'jeunesse',autres_programmes:'autre'})[group.id]||group.anchor);
  else if(id==='mecanique')picture.classList.add('replay-mechanics-art');
  else if(religion.isBucket(id))religionArt(picture,id);
  else if(idx>=0)imageStyle(picture,idx-(idx>mechanicsIndex?1:0));
