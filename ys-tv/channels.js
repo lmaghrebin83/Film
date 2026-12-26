@@ -92,7 +92,7 @@ function tuneChannel(channel,bouquet=null){
  channelToggle.title=channelLabel(channel)+' · '+title;
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','23');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','24');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
