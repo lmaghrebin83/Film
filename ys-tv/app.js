@@ -6,11 +6,12 @@ const schedule=document.getElementById('schedule');
 const note=playerBox?.parentElement.querySelector('.hint');
 const badge=document.querySelector('#direct .section-header .tag');
 const labels={"film":"Film","serie":"Série","telefilm":"Téléfilm","shortcom":"Format court de fiction (shortcom)","documentaires":"Documentaire","animation":"Animation","spectacles":"Spectacle / captation","evenements":"Événement spécial","archives":"Archives","info":"JT / Information","flash_info":"Flash info","edition_speciale":"Édition spéciale","reportage":"Reportage","live":"Live / Direct","magazines":"Magazine","jeux":"Jeu télévisé","divertissement":"Divertissement et variétés","telerealite":"Téléréalité","musique":"Musique","sports":"Sport","meteo":"Météo","service":"Émission de service","cuisine":"Cuisine","bricolage":"Bricolage","mecanique":"Mécanique","formats_courts":"Programme court","sciences":"Sciences","jeunesse":"Jeunesse","weekend":"Programme du week-end","soutien_scolaire":"Soutien scolaire","infotainment":"Info-divertissement","docufiction":"Docufiction","publicite":"Publicité","autre":"Autre"};
-const religion=window.YSTVReligion;
+const religion=window.YSTVReligion,groups=window.YSTVGroups;
 for(const bouquet of religion.buckets)labels[bouquet.id]=bouquet.title;
 labels.religion=religion.title;
+for(const group of groups.groups)labels[group.id]=group.title;
 // Chaque chaîne thématique utilise exclusivement les programmes publiés de sa catégorie ou de son bouquet.
-const requestedChannel=new URLSearchParams(location.search).get('channel');
+const requestedChannel=groups.canonical(new URLSearchParams(location.search).get('channel'));
 const channelCategory=Object.prototype.hasOwnProperty.call(labels,requestedChannel)?requestedChannel:null;
 const channelTitle=channelCategory?'YS.TV · '+labels[channelCategory]:'YS1';
 // Horloge de diffusion commune : Date HTTPS du serveur, corrigée du délai réseau.
@@ -39,7 +40,7 @@ playerBox?.addEventListener('click',()=>{if(muted&&!replayMuted)button.onclick()
 start.onclick=()=>{if(muted&&!replayMuted)button.onclick();start.hidden=true;if(media)media.play().catch(()=>{start.hidden=false});else if(yt)try{yt.playVideo()}catch{start.hidden=false}else if(openingProgram())play(openingProgram())}
 function stop(){hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}start.hidden=true;controls.hidden=true;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
-function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>!channelCategory||religion.accepts(channelCategory,i.category))){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
+function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>!channelCategory||groups.accepts(channelCategory,i.category))){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
 function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='banner'){try{const u=new URL(i.url);return (i.category==='publicite'||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
 function programmes(){return playlist.filter(i=>i.category!=='publicite')}
 
@@ -271,7 +272,7 @@ function weatherDateMatches(i,date){
 }
 function themePlanAt(t,all){
  const weather=channelCategory==='meteo',slot=themeSlot(t,weather),label=labels[channelCategory],base={label,slot,start:slot.start,end:slot.end,repeat:false};
- let pool=all.filter(i=>religion.accepts(channelCategory,i.category)&&publicSafe(i));
+ let pool=all.filter(i=>groups.accepts(channelCategory,i.category)&&publicSafe(i));
  if(weather){
   // Les bulletins périmés ne reviennent jamais à l'antenne. Prévisions du jour et de demain seulement.
   const day=weatherDate(slot.day),tomorrow=weatherDate(slot.day+1),dates=[day,tomorrow];
@@ -364,7 +365,7 @@ async function probeDuration(item){
 async function primeDurations(items){
  if(probeRunning)return;probeRunning=true;
  try{
-  const pending=uniqueRotationItems(items.filter(i=>publicSafe(i)&&!durationOf(i)&&['mp4','youtube'].includes(i.source)&&(!channelCategory||religion.accepts(channelCategory,i.category))));
+  const pending=uniqueRotationItems(items.filter(i=>publicSafe(i)&&!durationOf(i)&&['mp4','youtube'].includes(i.source)&&(!channelCategory||groups.accepts(channelCategory,i.category))));
   for(let n=0;n<pending.length;n+=3){
    await Promise.all(pending.slice(n,n+3).map(async i=>{const key=rotationMediaKey(i);if(durationOf(i)||(probing.get(key)||0)>broadcastNow()-300000)return;probing.set(key,broadcastNow());await probeDuration(i);}));
   }
@@ -385,7 +386,7 @@ function ratingLevel(i){const value=String(i.ageRating??i.age_rating??'').replac
 // le catalogue propriétaire ne possède pas encore de champ spécifique pour la chaîne.
 function routePublication(raw){
  const m=String(raw.title||'').match(/^\s*\[YSTV:([a-z_]+):([^\]]{0,240})\]\s*/);
- if(!m||m[1]==='religion'||religion.isBucket(m[1])||!Object.prototype.hasOwnProperty.call(labels,m[1]))return raw;
+ if(!m||m[1]==='religion'||groups.byId(m[1])||religion.isBucket(m[1])||!Object.prototype.hasOwnProperty.call(labels,m[1]))return raw;
  try{const showTitle=decodeURIComponent(m[2]).trim(),title=raw.title.slice(m[0].length).trim();if(!title||!showTitle||showTitle.length>120)return raw;return {...raw,category:m[1],showTitle,title};}catch{return raw}
 }
 function combinePublishedCatalogs(catalogs,now){
@@ -393,7 +394,7 @@ function combinePublishedCatalogs(catalogs,now){
  for(const catalog of catalogs)for(const raw of catalog){
   if(!publishedForAntenna(raw,now))continue;
   const item=religion.normalize(routePublication(raw));
-  if(!item||!Object.prototype.hasOwnProperty.call(labels,item.category)||item.category==='religion'||!valid(item))continue;
+  if(!item||!Object.prototype.hasOwnProperty.call(labels,item.category)||item.category==='religion'||groups.byId(item.category)||!valid(item))continue;
   accepted.push(item);
   const key=rotationMediaKey(item),rating=ratingLevel(item);
   if(rating>(restrictions.get(key)||0))restrictions.set(key,rating);

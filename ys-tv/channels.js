@@ -1,7 +1,7 @@
-/* YS.TV — sélecteur unique des 36 chaînes, bouquets et cartouches illustrées. */
+/* YS.TV — sélecteur des chaînes, bouquets et cartouches illustrées. */
 (()=>{'use strict';
 const art='var(--replay-art)';
-const religion=window.YSTVReligion;
+const religion=window.YSTVReligion,groups=window.YSTVGroups;
 const religionFamily={id:'religion',title:religion.title,categories:religion.ids};
 const cats=[
  ['film','Film'],['serie','Série'],['telefilm','Téléfilm'],['shortcom','Format court de fiction'],['documentaires','Documentaire'],
@@ -35,13 +35,15 @@ function religionArt(node,id){node.classList.add('religion-card-art');node.datas
 function categoryArt(id){
  const picture=el('span','replay-card-art');
  const idx=cats.findIndex(([category])=>category===id);
- if(id==='mecanique')picture.classList.add('replay-mechanics-art');
+ const group=groups.byId(id);
+ if(group){picture.classList.add('channel-group-art');picture.style.backgroundPosition=(group.art%2*100)+'% '+(Math.floor(group.art/2)*100)+'%'}
+ else if(id==='mecanique')picture.classList.add('replay-mechanics-art');
  else if(religion.isBucket(id))religionArt(picture,id);
  else if(idx>=0)imageStyle(picture,idx-(idx>mechanicsIndex?1:0));
  return picture
 }
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
-const channels=[{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion',number:36}];
+const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion',number:36}]);
 const channelLabel=c=>String(c.number).padStart(2,'0');
 let activeChannel=channels[0],activeBouquet=null,channelTimer;
 const channelButtons=new Map();
@@ -71,6 +73,7 @@ function makeChannelCard(channel){
 }
 const firstGroup=el('div','channel-grid');firstGroup.append(makeChannelCard(channels[0]));channelGrid.append(firstGroup);
 for(const family of families){
+ if(!channels.some(c=>c.family===family.id))continue;
  const group=el('section','channel-family'),title=el('h3','',family.id==='religion'?'Religion':family.title),grid=el('div','channel-grid');
  for(const channel of channels.filter(c=>c.family===family.id))grid.append(makeChannelCard(channel));
  group.append(title,grid);channelGrid.append(group)
@@ -92,7 +95,7 @@ function tuneChannel(channel,bouquet=null){
  channelToggle.title=channelLabel(channel)+' · '+title;
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','26');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','27');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
