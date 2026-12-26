@@ -73,7 +73,11 @@ function renderShows(){
 }
 function closeCatalog(){selectionVersion++;selection=null;selectedShow=undefined;showRail.replaceChildren();panel.hidden=true;activeCard?.setAttribute('aria-pressed','false');activeCard?.focus({preventScroll:true});activeCard=null;}
 $('replay-catalog-close').onclick=closeCatalog;
-function render(){if(!selection||!loaded||selectedShow===undefined)return;const videos=items.filter(i=>i.category===selection&&(selectedShow===null||(Array.isArray(i.showIds)&&i.showIds.includes(selectedShow))));list.replaceChildren();
+function normalizedTitle(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function belongsToShow(item,showId){if(showId===null)return true;const groups=showGroups[item.category]||[];const assigned=[...(Array.isArray(item.showIds)?item.showIds:[]),...(typeof item.showId==='string'?[item.showId]:[])].filter(id=>groups.some(g=>g.id===id));if(assigned.length)return assigned.includes(showId);
+ const show=groups.find(g=>g.id===showId);if(!show)return false;const name=normalizedTitle(show.title),title=normalizedTitle(item.title);return name.length>=4&&(' '+title+' ').includes(' '+name+' ');
+}
+function render(){if(!selection||!loaded||selectedShow===undefined)return;const videos=items.filter(i=>i.category===selection&&belongsToShow(i,selectedShow));list.replaceChildren();
  if(!videos.length&&selection==='meteo'&&(selectedShow===null||selectedShow==='meteo-1')){panel.hidden=true;queue=[{id:'weather-latest',category:'meteo',source:'weatherArchive',title:'Dernier bulletin météo PACA disponible'}];queueIndex=0;openVideo(queue[0]);return}
  if(!videos.length){list.append(el('p','muted','Aucun replay disponible pour le moment.'));return}
  if(!freeChoice.has(selection)){queue=videos.filter(i=>!['16','18'].includes(String(i.ageRating)));queueIndex=0;if(!queue.length){list.append(el('p','muted','Aucun replay accessible en lecture automatique.'));return}panel.hidden=true;openVideo(queue[0]);return}
