@@ -1,6 +1,6 @@
-# YS.TV — canal 22 et programmation de la chaîne 01
+# YS.TV — canal 20 et programmation de la chaîne 01
 
-Le canal 22 « Religion » est composé de quatre bouquets. La numérotation des 22 chaînes est continue.
+Le canal 20 « Religion » est composé de quatre bouquets. La numérotation des 20 chaînes est continue.
 
 ## Publier depuis la régie propriétaire existante
 
