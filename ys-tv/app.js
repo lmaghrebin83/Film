@@ -9,6 +9,7 @@ const labels={"film":"Film","serie":"Série","telefilm":"Téléfilm","shortcom":
 const religion=window.YSTVReligion,groups=window.YSTVGroups;
 for(const bouquet of religion.buckets)labels[bouquet.id]=bouquet.title;
 labels.religion=religion.title;
+for(const ch of religion.thematicChannels||[])labels[ch.id]=ch.title;
 for(const group of groups.groups)labels[group.id]=group.title;
 // Chaque chaîne thématique utilise exclusivement les programmes publiés de sa catégorie ou de son bouquet.
 const channelParams=new URLSearchParams(location.search);
@@ -45,7 +46,7 @@ start.onclick=()=>{if(muted&&!replayMuted)button.onclick();start.hidden=true;if(
 function stop(){hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}start.hidden=true;controls.hidden=true;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
 function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>!channelCategory||groups.accepts(channelCategory,i.category))){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
-function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='banner'){try{const u=new URL(i.url);return (i.category==='publicite'||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
+function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='quran-page')return i.category==='religion_coran_images'&&Number.isInteger(i.religionOrder)&&i.religionOrder>=1&&i.religionOrder<=604&&i.url===religion.quranPageBase+i.religionOrder+'.png'&&i.duration===120;if(i.source==='banner'){try{const u=new URL(i.url);return (i.category==='publicite'||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
 function programmes(){return playlist.filter(i=>i.category!=='publicite')}
 
 /* Grille YS.TV validée : heure civile Europe/Paris, même programme pour chaque visiteur. */
@@ -163,11 +164,7 @@ async function loadWeatherFallback(){
 }
 // Sur la chaîne généraliste, déplacer chaque jour le bouquet placé en tête.
 // Les pages du Coran restent toujours dans leur ordre numérique à l'intérieur de leur bouquet.
-function generalReligionOrder(items,seed){
- const n=((seed%religion.ids.length)+religion.ids.length)%religion.ids.length;
- const groups=religion.ids.slice(n).concat(religion.ids.slice(0,n));
- return groups.flatMap(id=>{const pool=items.filter(i=>i.category===id);return id==='religion_coran_images'?religion.orderItems(pool):ordered(pool,seed)})
-}
+function generalReligionOrder(items,seed){return religion.generalOrder?religion.generalOrder(items,seed):religion.orderItems(items)}
 function planAt(t,all){const s=timeSlot(t),[,label,categories,part]=s.row;const seed=s.day+s.i;const safe=all.filter(publicSafe);
 let chosen=safe.filter(i=>categories.includes(i.category)&&(i.category!=='publicite'||i.source!=='banner'));
 if(categories.includes('meteo')){
@@ -179,7 +176,7 @@ if(part){const explicit=chosen.filter(i=>newsMatch(i,part));if(explicit.length)c
 if(!chosen.length)return {item:null,start:s.start,end:s.end,label,slot:s};
 let end=s.end;
 const adPool=ordered(safe.filter(i=>i.category==='publicite'&&i.source!=='banner'&&durationOf(i)>0&&durationOf(i)<=60),seed);
-const ad=(!part&&!categories.includes('meteo')&&!categories.includes('publicite')&&s.end-s.start>=180000)?adPool[0]:null;
+const ad=(!part&&!categories.some(c=>religion.isBucket(c))&&!categories.includes('meteo')&&!categories.includes('publicite')&&s.end-s.start>=180000)?adPool[0]:null;
 if(ad){end=s.end-durationOf(ad)*1000;if(t>=end)return {item:ad,start:end,end:s.end,label:'Publicité',slot:s}}
 // La chaîne 01 mutualise le catalogue publié : toutes les catégories ont un créneau.
 const religious=chosen.every(i=>religion.isBucket(i.category));
@@ -284,8 +281,8 @@ function themePlanAt(t,all){
   pool=[...local,...remote];
   if(!pool.length){const fallback=weatherFallbackFor(slot);return {...base,item:fallback,repeat:!!fallback}}
  }
- const isReligious=channelCategory==='religion'||religion.isBucket(channelCategory);
- const sorted=uniqueRotationItems(isReligious?religion.orderItems(pool):preferOwned(themeOrder(pool)));
+ const isReligious=channelCategory==='religion'||channelCategory==='religion_coran'||religion.isBucket(channelCategory);
+ const sorted=uniqueRotationItems(channelCategory==='religion'?religion.generalOrder(pool,slot.day):channelCategory==='religion_coran'?religion.generalOrder(pool,slot.day,religion.thematicChannels.filter(ch=>ch.id==='religion_coran')):isReligious?religion.orderItems(pool):preferOwned(themeOrder(pool)));
  if(!sorted.length)return {...base,item:null};
  // Une chaîne avec une seule vidéo ne la répète pas indéfiniment. Une fenêtre de trois heures
  // autorise un passage, puis une attente si aucun complément n'est disponible.
@@ -354,6 +351,12 @@ async function play(item){if(!playerBox||!item)return;const token=++serial;stop(
    function show(){if(token!==serial)return;const elapsed=Math.max(0,broadcastNow()-(activeSegment?.slot?.start??broadcastNow()));const index=Math.floor(elapsed/interval)%item.slides.length;picture.src=item.slides[index];timer=setTimeout(show,interval-elapsed%interval)}
    picture.onerror=()=>{if(token===serial)picture.alt='Carte météo momentanément indisponible'};
    show();return;
+ }
+ if(item.source==='quran-page'){
+ controls.hidden=true;start.hidden=true;
+ const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:calc(100% - 30px);object-fit:contain;background:#fff';
+ const caption=el('span','',item.title+' · Source : QuranHub');caption.style.cssText='position:absolute;left:0;right:0;bottom:0;height:30px;text-align:center;background:#071527;color:#fff;padding:5px;font:600 clamp(10px,1vw,17px) system-ui;pointer-events:none;box-sizing:border-box';
+ playerBox.append(pic,caption);pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},activeSegment&&!activeSegment.rotation?Math.max(1,activeSegment.end-broadcastNow()):item.duration*1000)};pic.onerror=()=>failure(token);timer=setTimeout(()=>{if(token===serial)failure(token)},12000);pic.src=item.url;return;
  }
  if(item.source==='banner'){const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},activeSegment&&!activeSegment.rotation?Math.max(1,activeSegment.end-broadcastNow()):item.duration*1000)};pic.onerror=()=>failure(token);playerBox.prepend(pic);timer=setTimeout(()=>{if(token===serial)failure(token)},10000);pic.src=item.url;return}
  if(item.source==='mp4'){const video=el('video','');video.src=item.url;video.autoplay=true;video.playsInline=true;video.muted=effectiveMute();video.controls=false;video.disablePictureInPicture=true;video.preload='auto';video.oncontextmenu=e=>e.preventDefault();video.onloadedmetadata=()=>{if(token===serial){learnDuration(item,video.duration);alignMedia()}};video.onended=()=>{if(token===serial){failures=0;next()}};video.onerror=()=>failure(token);video.onplaying=()=>{if(token===serial){failures=0;start.hidden=true;showRating(item,token)}};media=video;playerBox.append(video);video.play().catch(()=>{if(token===serial)start.hidden=false});return}
@@ -437,7 +440,7 @@ async function loadPlaylist(){
    // Les vidéos extérieures sont des liens YouTube explicitement sélectionnés, jamais des copies.
    publicCatalogs.set(name,name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
   }));
-  if(results.every(r=>r.status==='rejected')&&!hasLoaded){
+  if(results.every(r=>r.status==='rejected')&&!hasLoaded&&!['religion','religion_coran','religion_coran_images'].includes(channelCategory)){
    if(localWeatherAvailable())clockTick();else standby('La programmation est momentanément inaccessible.');
    return;
   }
@@ -450,7 +453,9 @@ async function loadPlaylist(){
   const provisional=(publicCatalogs.get('provisional-youtube')||[]).filter(i=>
    !excluded.has(i.category)&&(ownedCount.get(i.category)||0)<(religion.isBucket(i.category)?6:10)&&
    (!i.expiresAt||(Number.isFinite(Date.parse(i.expiresAt))&&Date.parse(i.expiresAt)>now)));
-  playlist=combinePublishedCatalogs([...ownedCatalogs,provisional],now);
+  const pageNumbers=new Set(owned.filter(i=>i.category==='religion_coran_images').map(i=>i.religionOrder));
+  const pages=typeof religion.quranPages==='function'?religion.quranPages().filter(i=>!pageNumbers.has(i.religionOrder)):[];
+  playlist=combinePublishedCatalogs([...ownedCatalogs,provisional,pages],now);
   hasLoaded=true;renderSchedule();clockTick();nextLabel();primeDurations(playlist)
  })().finally(()=>{catalogRequest=null});
  return catalogRequest
@@ -461,11 +466,11 @@ syncBroadcastClock();setInterval(syncBroadcastClock,300000);loadWeatherFallback(
 const adOverlay=el('img');adOverlay.alt='Publicité';adOverlay.hidden=true;adOverlay.style.cssText='position:absolute;z-index:8;right:12px;top:12px;max-width:38%;max-height:24%;object-fit:contain;pointer-events:none;border-radius:4px';
 playerBox?.closest('.screen-stage')?.append(adOverlay);
 let overlayKey='';
-setInterval(()=>{const p=scheduledNow(),now=broadcastNow();const pool=ordered(playlist.filter(i=>i.source==='banner'&&i.category==='publicite'&&publicSafe(i)),p.slot.day+p.slot.i);const ad=pool[0];const eligible=ad&&p.item&&p.item.category!=='publicite'&&!['info','meteo','flash_info'].includes(p.item.category)&&now-p.slot.start>=60000&&now-p.slot.start<60000+durationOf(ad)*1000;
+setInterval(()=>{const p=scheduledNow(),now=broadcastNow();const pool=ordered(playlist.filter(i=>i.source==='banner'&&i.category==='publicite'&&publicSafe(i)),p.slot.day+p.slot.i);const ad=pool[0];const eligible=ad&&p.item&&p.item.category!=='publicite'&&!['info','meteo','flash_info','religion_coran_images'].includes(p.item.category)&&now-p.slot.start>=60000&&now-p.slot.start<60000+durationOf(ad)*1000;
 if(!eligible){adOverlay.hidden=true;return}const key=ad.id+'@'+p.slot.start;if(key!==overlayKey){overlayKey=key;adOverlay.src=ad.url;adOverlay.alt='Publicité — '+ad.title}adOverlay.hidden=false},500);
 
 /* Autopromotion de la semaine (d'après le catalogue réellement disponible). */
 const promo=el('aside','broadcast-notice');promo.hidden=true;promo.style.cssText='position:absolute;z-index:7;left:12px;bottom:55px;max-width:min(65%,480px);pointer-events:none;background:#071527db;border-left:3px solid #65e8ff;animation:ystv-promo-in .5s ease-out';const promoHeading=el('h2','','À venir sur YS.TV'),promoCopy=el('p');promo.append(promoHeading,promoCopy);playerBox?.closest('.screen-stage')?.append(promo);
 const promoStyle=el('style');promoStyle.textContent='@keyframes ystv-promo-in{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.broadcast-notice{animation:none!important}}';document.head.append(promoStyle);
 function primeAnnouncements(now){const local=parisParts(now),start=Date.UTC(local.year,local.month-1,local.day);const result=[];for(let n=0;n<7;n++){const d=new Date(start+n*86400000),p={year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()},when=civilEpoch(p,1265);if(when<=now)continue;const item=planAt(when+1000,playlist).item;if(!item||!['film','evenements','spectacles','telefilm'].includes(item.category))continue;const day=new Intl.DateTimeFormat('fr-FR',{timeZone:ZONE,weekday:'long',day:'numeric',month:'short'}).format(new Date(when));result.push(day+' à 21h05 : '+item.title)}return result}
-setInterval(()=>{const now=broadcastNow(),p=parisParts(now),minute=p.hour*60+p.minute;const allowed=[765,1125].includes(minute)&&p.second<20&&activeId&&activeCategory!=='publicite'&&(!nextNotice||nextNotice.hidden)&&(!flashNotice||flashNotice.hidden);if(!allowed){promo.hidden=true;return}const titles=primeAnnouncements(now);if(!titles.length){promo.hidden=true;return}const index=Math.floor(p.second/7)%titles.length;promoCopy.textContent=titles[index];promo.hidden=false},1000);
+setInterval(()=>{const now=broadcastNow(),p=parisParts(now),minute=p.hour*60+p.minute;const allowed=[765,1125].includes(minute)&&p.second<20&&activeId&&activeCategory!=='publicite'&&activeCategory!=='religion_coran_images'&&(!nextNotice||nextNotice.hidden)&&(!flashNotice||flashNotice.hidden);if(!allowed){promo.hidden=true;return}const titles=primeAnnouncements(now);if(!titles.length){promo.hidden=true;return}const index=Math.floor(p.second/7)%titles.length;promoCopy.textContent=titles[index];promo.hidden=false},1000);
