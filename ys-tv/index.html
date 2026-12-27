@@ -129,9 +129,22 @@ body>.viewer-header.viewer-shell{position:absolute;z-index:11;top:max(8px,env(sa
 .viewer-footer{background:linear-gradient(110deg,#441014,#093421);color:#fff}
 .viewer-share{color:#fff}.viewer-share:focus-visible{outline-color:var(--ys-green-light)}
 .viewer-share-feedback{color:var(--ys-green-light)}
+</style><style>
+/* Navigation minimale : un seul logo interactif au-dessus de l'antenne. */
+#viewer-frame .viewer-screen-actions{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:auto!important;z-index:21!important;opacity:1!important;visibility:visible!important;}
+#viewer-frame #viewer-channels{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;min-width:76px;max-width:none;padding:5px 9px;border:0;border-radius:5px;background:#06101eaa;color:#f4f8ff;box-shadow:none;font-size:clamp(18px,2.4vw,27px);line-height:1;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:800;letter-spacing:.045em;}
+#viewer-frame #viewer-channels:hover,#viewer-frame #viewer-channels:focus-visible,#viewer-frame #viewer-channels[aria-expanded=true]{outline:2px solid #65e8ff;outline-offset:2px;}
+#viewer-frame #viewer-channels .viewer-brand-mark em{font-style:normal;color:var(--cyan,#65e8ff)}
+#viewer-frame #channel-number,#viewer-frame .current-channel-name,#viewer-frame .viewer-zap-controls,#viewer-frame #viewer-fullscreen{display:none!important}
+#viewer-frame #channel-tuned{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%);white-space:nowrap!important;padding:0!important;border:0!important}
+html.ystv-smart-tv #viewer-frame .viewer-screen-actions{top:2.6vh;left:1.55vw;}
+html.ystv-smart-tv #viewer-frame #viewer-channels{font-size:clamp(22px,2.7vw,47px);color:#eac374;background:#060a11b8;min-height:48px}
+html.ystv-smart-tv #viewer-frame #channel-picker{padding-top:clamp(70px,12vh,132px);}
+html.ystv-smart-tv #viewer-frame #channel-picker .tv-brand{display:none!important}
+@media(max-width:620px){#viewer-frame #viewer-channels{font-size:18px;min-height:40px;padding:5px 8px}}
 </style></head><body>
-<header class="viewer-header viewer-shell"><p class="viewer-logo" aria-label="YS.TV">YS.<em>TV</em></p></header>
-<main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div class="viewer-frame" id="viewer-frame"><iframe id="live-iframe" title="YS.TV — diffusion en boucle" src="embed.html?v=30" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-replays-link" id="viewer-channels" type="button" aria-controls="channel-picker" aria-expanded="false"><span id="channel-number" aria-hidden="true">01</span>Changer de chaîne</button><button hidden class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><div id="channel-tuned" class="channel-tuned" role="status" hidden></div><section id="channel-picker" hidden tabindex="-1" aria-labelledby="channel-heading"><div class="channel-head"><button type="button" class="replay-home replay-action" id="channel-close">Fermer</button><h2 id="channel-heading">Choisir une chaîne</h2><button class="replay-arrow" id="channel-prev" type="button" aria-label="Chaîne précédente">‹</button><button class="replay-arrow" id="channel-next" type="button" aria-label="Chaîne suivante">›</button></div><div id="channel-grid"></div></section></div></section></main>
+
+<main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YS.TV"><div class="viewer-frame" id="viewer-frame"><iframe id="live-iframe" title="YS.TV — diffusion en boucle" src="embed.html?v=30" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-replays-link" id="viewer-channels" type="button" aria-controls="channel-picker" aria-expanded="false"><span class="viewer-brand-mark" aria-hidden="true">YS.<em>TV</em></span><span id="channel-number" hidden>01</span></button><button hidden class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><div id="channel-tuned" class="channel-tuned" role="status" hidden></div><section id="channel-picker" hidden tabindex="-1" aria-labelledby="channel-heading"><div class="channel-head"><button type="button" class="replay-home replay-action" id="channel-close">Fermer</button><h2 id="channel-heading">Choisir une chaîne</h2><button class="replay-arrow" id="channel-prev" type="button" aria-label="Chaîne précédente">‹</button><button class="replay-arrow" id="channel-next" type="button" aria-label="Chaîne suivante">›</button></div><div id="channel-grid"></div></section></div></section></main>
 <footer class="viewer-footer"><button id="share-channel" class="viewer-share" type="button">Partager YS.TV</button><button id="install-app" class="viewer-share" type="button">Installer l’application</button><span id="install-feedback" class="viewer-share-feedback" role="status" hidden></span><span id="share-feedback" role="status" class="viewer-share-feedback" hidden></span><input id="share-fallback" class="viewer-share-fallback" aria-label="Lien de partage de YS.TV" readonly hidden></footer>
 <script>
 (function(){
@@ -174,4 +187,4 @@ installButton.addEventListener('click',async()=>{
 });
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
-</script><script src="religion.js?v=3" defer></script><script src="channel-groups.js?v=4" defer></script><script src="channels.js?v=13" defer></script></body></html>
+</script><script src="religion.js?v=3" defer></script><script src="channel-groups.js?v=4" defer></script><script src="channels.js?v=14" defer></script></body></html>
