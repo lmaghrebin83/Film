@@ -134,6 +134,10 @@ body>.viewer-header.viewer-shell{position:absolute;z-index:11;top:max(8px,env(sa
 #viewer-frame .viewer-screen-actions{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:auto!important;z-index:21!important;opacity:1!important;visibility:visible!important;}
 #viewer-frame.ystv-badge-idle .viewer-screen-actions{opacity:0!important;pointer-events:none!important}
 #viewer-frame.ystv-badge-idle #viewer-channels{pointer-events:none!important}
+/* Demande du propriétaire : masquer temporairement le cartouche de chaîne jusqu'à nouvel ordre. Garder l'accès au menu à son ancien emplacement et par télécommande. */
+#viewer-frame .viewer-screen-actions,#viewer-frame.ystv-badge-idle .viewer-screen-actions{opacity:0!important;pointer-events:none!important;transition:none!important}
+#viewer-frame #viewer-channels,#viewer-frame.ystv-badge-idle #viewer-channels{pointer-events:auto!important}
+#viewer-frame #viewer-channels[aria-expanded=true],#viewer-frame.ystv-badge-idle #viewer-channels[aria-expanded=true]{pointer-events:none!important}
 #viewer-frame .viewer-screen-actions{transition:opacity .2s ease}
 @media(prefers-reduced-motion:reduce){#viewer-frame .viewer-screen-actions{transition:none}}
 #viewer-frame #viewer-channels{display:inline-flex!important;align-items:center;justify-content:center;gap:0;min-height:44px;max-width:none;padding:7px 13px;border:1.5px solid #d6b66e;border-radius:12px;background:linear-gradient(135deg,#102b42ee,#081a2dee);color:#f4f8ff;box-shadow:0 2px 8px #0006,0 0 7px #65e8ff40;font-size:clamp(18px,2.4vw,27px);line-height:1;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:800;letter-spacing:.025em;white-space:nowrap;}
