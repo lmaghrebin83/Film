@@ -116,13 +116,46 @@ const style=document.createElement('style');style.textContent=`
 .ys-weather-ticker{position:absolute;z-index:7;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;min-height:32px;background:rgba(0,0,0,.24);color:#fff;font:700 clamp(11px,1.8vw,16px)/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #000,0 -1px 2px #000;pointer-events:none}
 .ys-weather-label{flex:none;padding:6px 8px;white-space:nowrap;color:#fff}.ys-weather-window{flex:1;min-width:0;overflow:hidden}.ys-weather-rail{display:flex;width:max-content;white-space:nowrap;animation:ys-weather-scroll 85s linear infinite;transform:translateX(0);color:#fff}.ys-weather-seq{display:flex;align-items:center;gap:24px;padding-right:24px}.ys-weather-icon{display:inline-block;animation:ys-weather-sun 3s ease-in-out infinite alternate}
 @keyframes ys-weather-scroll{to{transform:translateX(-50%)}}@keyframes ys-weather-sun{to{transform:translateY(-3px) rotate(8deg)}}.screen-stage:has(.ys-weather-ticker:not([hidden])) .age-rating{bottom:42px}.screen-stage:has(.ys-weather-ticker:not([hidden])) .next-notice{bottom:42px}.screen-stage:has(.ys-weather-ticker:not([hidden])):has(#broadcast-next:not([hidden])) .age-rating{bottom:112px}
+body:has(#prayer-ticker:not([hidden])) .ys-weather-ticker{display:none!important}
 @media(prefers-reduced-motion:reduce){.ys-weather-rail{animation:none;transform:none}.ys-weather-icon{animation:none}.ys-weather-window{overflow-x:auto;pointer-events:auto}.ys-weather-seq[aria-hidden=true]{display:none}}
 `;document.head.append(style);
 function el(tag,txt,cls){const node=document.createElement(tag);if(txt)node.textContent=txt;if(cls)node.className=cls;return node}
 function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 if(archive){const panel=el('section');panel.id='ys-weather-archive';panel.style.cssText='position:absolute;inset:0;z-index:20;background:#081b32;color:white;padding:16px;overflow:auto;text-align:left;font-family:Arial';const dateParts=Object.fromEntries(new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const day=dateParts.year+'-'+dateParts.month+'-'+dateParts.day;const current=[bulletin,tomorrowBulletin].find(b=>b?.date===day);panel.append(el('h1','YS.TV — MÉTÉO PACA'));if(current){panel.append(el('h2',current.label+' · '+current.title),el('p',current.summary));for(const [dep,txt] of current.rows){panel.append(el('h3',dep),el('p',txt))}panel.append(link('Météo-France PACA',current.source),el('p',' '),link('Météo-France Gap',current.gapSource),el('p',' '),link('Vigilances officielles',current.vigilance))}else{panel.append(el('p','Aucun bulletin vérifié pour aujourd’hui. Consultez Météo-France.'),link('Météo-France PACA',bulletin.source),el('p',' '),link('Vigilances officielles',bulletin.vigilance))}stage.append(panel);return}
 const ticker=el('section',null,'ys-weather-ticker');ticker.hidden=true;ticker.setAttribute('aria-label','Météo PACA');const label=el('span','MÉTÉO PACA','ys-weather-label'),win=el('div',null,'ys-weather-window'),rail=el('div',null,'ys-weather-rail');win.append(rail);ticker.append(label,win);stage.append(ticker);
-let renderedDate='';
-function renderBulletin(b){if(renderedDate===b.date)return;renderedDate=b.date;label.textContent='MÉTÉO PACA · '+b.date.slice(8)+'/'+b.date.slice(5,7);const seq=el('div',null,'ys-weather-seq');seq.append(el('span','☀️','ys-weather-icon'),el('span',b.title));for(const [dep,txt] of b.rows)seq.append(el('strong',dep),el('span',txt));seq.append(el('span',b.summary),el('span','Source : Météo-France'));const copy=seq.cloneNode(true);copy.setAttribute('aria-hidden','true');rail.replaceChildren(seq,copy);}
-function tick(){const parts=Object.fromEntries(new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const day=parts.year+'-'+parts.month+'-'+parts.day,minute=Number(parts.hour)*60+Number(parts.minute),nextDay=new Date(Date.UTC(+parts.year,+parts.month-1,+parts.day+1)).toISOString().slice(0,10);const b=minute===1260?(tomorrowBulletin?.date===nextDay?tomorrowBulletin:null):([360,805,1135].includes(minute)&&bulletin.date===day?bulletin:null);if(b){renderBulletin(b);ticker.hidden=false}else ticker.hidden=true}tick();setInterval(tick,1000);
+// Diffusion du bandeau une fois par heure, avec priorité absolue au bandeau de prière.
+const prayerBanner=document.getElementById('prayer-ticker');
+const weatherClock=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const periodNames={morning:'MATIN',afternoon:'APRÈS-MIDI',evening:'SOIR'};
+const HOURLY_DISPLAY_SECONDS=90, HOURLY_WINDOW_SECONDS=240;
+let renderedKey='',hourKey='',elapsedVisible=0,previousTick=0,wasVisible=false,wasPrayer=false;
+function selectBulletin(day,nextDay,hour){
+ const next=hour>=21,target=next?nextDay:day,period=next||hour<12?'morning':hour<18?'afternoon':'evening';
+ const base=[bulletin,tomorrowBulletin].find(b=>b?.date===target);
+ if(!base)return null;
+ // Les synthèses journalières ne sont pas transformées en prévisions horaires inventées.
+ const edition=base.periods?.[period]??base.editions?.[period];
+ const specific=edition&&Array.isArray(edition.rows)&&edition.rows.length&&typeof edition.title==='string';
+ return {b:specific?{...base,...edition,date:base.date}:base,period,specific:!!specific,next};
+}
+function renderBulletin(selected){const {b,period,specific,next}=selected,key=b.date+'|'+period+'|'+specific+'|'+next;if(renderedKey===key)return;renderedKey=key;
+ label.textContent='MÉTÉO PACA · '+(next?'DEMAIN · ':'')+(specific?periodNames[period]+' · ':'')+b.date.slice(8)+'/'+b.date.slice(5,7);
+ const seq=el('div',null,'ys-weather-seq');seq.append(el('span','☀️','ys-weather-icon'),el('span',b.title));for(const [dep,txt] of b.rows)seq.append(el('strong',dep),el('span',txt));seq.append(el('span',b.summary),el('span','Source : Météo-France'));const copy=seq.cloneNode(true);copy.setAttribute('aria-hidden','true');rail.replaceChildren(seq,copy);
+}
+function tick(){
+ const instant=Date.now(),parts=Object.fromEntries(weatherClock.formatToParts(new Date(instant)).map(x=>[x.type,x.value]));
+ const day=parts.year+'-'+parts.month+'-'+parts.day,hour=Number(parts.hour),within=Number(parts.minute)*60+Number(parts.second),key=day+'T'+parts.hour,nextDay=new Date(Date.UTC(+parts.year,+parts.month-1,+parts.day+1)).toISOString().slice(0,10);
+ if(key!==hourKey){hourKey=key;elapsedVisible=0;wasVisible=false;wasPrayer=false;}
+ if(wasVisible)elapsedVisible+=Math.max(0,Math.min(1.5,(instant-previousTick)/1000));
+ previousTick=instant;
+ const praying=!!prayerBanner&&!prayerBanner.hidden;
+ const selected=selectBulletin(day,nextDay,hour);
+ if(praying){if(!wasPrayer&&elapsedVisible<HOURLY_DISPLAY_SECONDS)elapsedVisible=0;ticker.hidden=true;wasVisible=false;wasPrayer=true;return;}
+ wasPrayer=false;
+ const visible=within<HOURLY_WINDOW_SECONDS&&elapsedVisible<HOURLY_DISPLAY_SECONDS&&!!selected&&!document.hidden;
+ if(visible){renderBulletin(selected);ticker.hidden=false;}else ticker.hidden=true;
+ wasVisible=visible;
+}
+if(prayerBanner)new MutationObserver(tick).observe(prayerBanner,{attributes:true,attributeFilter:['hidden']});
+tick();setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
 })();</script><script>(()=>{const stage=document.querySelector('.screen-stage');const banner=document.createElement('div');banner.setAttribute('role','status');banner.className='festive-garland';banner.style.cssText='position:absolute;top:0;left:0;right:0;z-index:25;pointer-events:none;text-align:center;padding:5px 8px;font:bold clamp(14px,3vw,26px) system-ui;letter-spacing:.06em;text-shadow:0 2px 3px #000;box-shadow:0 2px 8px #0005';function tick(){const now=new Date();const p=Object.fromEntries(new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));const h=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:'Europe/Paris',month:'numeric',day:'numeric'}).formatToParts(now).map(x=>[x.type,x.value]));if(+p.hour%2!==0||+p.minute!==0){banner.remove();return}if((p.month==='12'&&p.day==='31')||(p.month==='1'&&p.day==='1')){banner.textContent='✨ BONNE ANNÉE À TOUTES ET À TOUS ✨';banner.style.background='repeating-linear-gradient(45deg,#071527 0 32px,#513e16 32px 64px)';banner.style.color='#ffe2a1'}else if(p.month==='12'&&['24','25'].includes(p.day)){banner.textContent='🎄 ✨ JOYEUX NOËL ✨ 🎄';banner.style.background='repeating-linear-gradient(110deg,#124b32 0 45px,#8d202a 45px 90px)';banner.style.color='#fff4c9'}else if(h.month==='9'){banner.textContent='✦ ☾ RAMADAN MOUBARAK ☾ ✦';banner.style.background='repeating-linear-gradient(45deg,#07594d 0 12px,#134b69 12px 24px,#946a29 24px 27px)';banner.style.color='#ffe2a1'}else{banner.remove();return}if(!banner.isConnected)stage.append(banner)}tick();setInterval(tick,1000)})();</script></body></html>
