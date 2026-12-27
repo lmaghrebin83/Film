@@ -184,15 +184,23 @@ const ad=(!part&&!categories.includes('meteo')&&!categories.includes('publicite'
 if(ad){end=s.end-durationOf(ad)*1000;if(t>=end)return {item:ad,start:end,end:s.end,label:'Publicité',slot:s}}
 // La chaîne 01 mutualise le catalogue publié : toutes les catégories ont un créneau.
 const religious=chosen.every(i=>religion.isBucket(i.category));
-const sorted=uniqueRotationItems(religious?generalReligionOrder(chosen,seed):ordered(chosen,seed)),known=sorted.every(i=>durationOf(i)>0);
-// Durée inconnue : avancer par fin réelle, y compris pour les films/séries et les autres chaînes.
-// Ne pas recommencer indéfiniment un clip musical unique.
-if(!known){
- return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key:s.start+'-'+end,pool:sorted}};
+let sorted=uniqueRotationItems(religious?generalReligionOrder(chosen,seed):preferOwned(ordered(chosen,seed)));
+const fixed=!!part||categories.some(c=>['meteo','publicite','info','flash_info','edition_speciale','live'].includes(c))||religious;
+// Une tranche de YS1 insuffisamment garnie utilise les autres contenus généralistes en complément,
+// uniquement après sa sélection prioritaire (jamais pendant les JT, la météo ou la religion).
+if(!fixed){
+ const total=sorted.reduce((n,i)=>n+durationOf(i)*1000,0);
+ if(sorted.length<4||total<end-s.start){
+  const fillers=preferOwned(ordered(normal,seed+1)).filter(i=>!sorted.some(x=>rotationMediaKey(x)===rotationMediaKey(i)));
+  sorted=uniqueRotationItems([...sorted,...fillers]);
+ }
 }
-// Les programmes longs restent éligibles : un JT ou un bulletin à heure fixe garde sa priorité.
-// Un clip musical unique ne redémarre pas en boucle sur YS1.
-if(sorted.length===1&&sorted[0].category==='musique'&&t>=s.start+durationOf(sorted[0])*1000)return {item:null,start:s.start,end,label,slot:s};
+const known=sorted.every(i=>durationOf(i)>0),key=s.start+'-'+end;
+if(!known||rotationState?.key===key&&rotationState.current){
+ return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key,pool:sorted}};
+}
+// Ne jamais faire tourner une unique vidéo en boucle pendant une tranche de YS1.
+if(sorted.length===1&&t>=s.start+durationOf(sorted[0])*1000)return {item:null,start:s.start,end,label,slot:s};
 return cycleAt(sorted,t,s.start,end,{label,slot:s,start:s.start,end});
 }
 function rotationMediaKey(item){
@@ -201,6 +209,7 @@ function rotationMediaKey(item){
  return item.source+':'+item.id;
 }
 function uniqueRotationItems(items){const keys=new Set();return items.filter(item=>{const key=rotationMediaKey(item);if(keys.has(key))return false;keys.add(key);return true})}
+function preferOwned(items){return [...items.filter(i=>!i.provisional),...items.filter(i=>i.provisional)]}
 let musicSeen=new Set(),lastMusicKey=null;
 try{const saved=JSON.parse(sessionStorage.getItem('ystv-music-rotation-v1')||'null');if(saved&&Array.isArray(saved.seen))musicSeen=new Set(saved.seen);if(saved&&typeof saved.last==='string')lastMusicKey=saved.last}catch{}
 function saveMusicRotation(){try{sessionStorage.setItem('ystv-music-rotation-v1',JSON.stringify({seen:[...musicSeen],last:lastMusicKey}))}catch{}}
@@ -286,10 +295,20 @@ function themePlanAt(t,all){
   if(!pool.length){const fallback=weatherFallbackFor(slot);return {...base,item:fallback,repeat:!!fallback}}
  }
  const isReligious=channelCategory==='religion'||religion.isBucket(channelCategory);
- const sorted=uniqueRotationItems(isReligious?religion.orderItems(pool):themeOrder(pool));
- if(sorted.length&&sorted.every(i=>durationOf(i)>0))return cycleAt(sorted,t,weather?slot.start:THEME_EPOCH,weather?slot.end:Infinity,base);
- // En attendant les métadonnées réelles, conserver la file complète et la fin naturelle.
- return {...base,item:sorted[0]??null,rotation:{key:'theme-'+channelCategory+'-continuous'+(weather?'-'+slot.day:''),pool:sorted,loop:true}};
+ const sorted=uniqueRotationItems(isReligious?religion.orderItems(pool):preferOwned(themeOrder(pool)));
+ if(!sorted.length)return {...base,item:null};
+ // Une chaîne avec une seule vidéo ne la répète pas indéfiniment. Une fenêtre de trois heures
+ // autorise un passage, puis une attente si aucun complément n'est disponible.
+ if(!weather&&sorted.length===1){
+  const duration=durationOf(sorted[0]),period=Math.max(10800000,Math.ceil(duration*1000));
+  const start=THEME_EPOCH+Math.floor((t-THEME_EPOCH)/period)*period,end=start+period,key='singleton-'+channelCategory+'-'+start;
+  if(!duration||rotationState?.key===key&&rotationState.current)return {...base,start,end,item:sorted[0],rotation:{key,pool:sorted,loop:false}};
+  return t<start+duration*1000?{...base,item:sorted[0],start,end:start+duration*1000}:{...base,start,end,item:null};
+ }
+ const key='theme-'+channelCategory+'-continuous'+(weather?'-'+slot.day:'');
+ if(sorted.every(i=>durationOf(i)>0)&&!(rotationState?.key===key&&rotationState.current))return cycleAt(sorted,t,weather?slot.start:THEME_EPOCH,weather?slot.end:Infinity,base);
+ // En attendant les métadonnées réelles, conserver la file complète et ne pas couper la vidéo en cours.
+ return {...base,item:sorted[0],rotation:{key,pool:sorted,loop:true}};
 }
 function selectedPlanAt(t){return channelCategory?themePlanAt(t,playlist):planAt(t,playlist)}
 function scheduledNow(){const now=broadcastNow();return resolveRotation(selectedPlanAt(now),now)}
@@ -435,11 +454,11 @@ async function loadPlaylist(){
   const now=broadcastNow();
   const ownedCatalogs=sources.filter(name=>name!=='provisional-youtube').map(name=>publicCatalogs.get(name)||[]);
   const owned=combinePublishedCatalogs(ownedCatalogs,now);
-  const ownCategories=new Set(owned.filter(publicSafe).map(i=>i.category));
-  // Les vidéos provisoires ne remplacent ni les publications du propriétaire ni les bulletins météo.
+  const ownedCount=new Map();for(const i of owned.filter(publicSafe))ownedCount.set(i.category,(ownedCount.get(i.category)||0)+1);
+  // Compléter les petites bibliothèques sans écarter les publications du propriétaire.
   const excluded=new Set(['film','serie','musique','meteo','publicite','archives','autre','religion_coran_audio','religion_coran_images']);
   const provisional=(publicCatalogs.get('provisional-youtube')||[]).filter(i=>
-   !excluded.has(i.category)&&!ownCategories.has(i.category)&&
+   !excluded.has(i.category)&&(ownedCount.get(i.category)||0)<6&&
    (!i.expiresAt||(Number.isFinite(Date.parse(i.expiresAt))&&Date.parse(i.expiresAt)>now)));
   playlist=combinePublishedCatalogs([...ownedCatalogs,provisional],now);
   hasLoaded=true;renderSchedule();clockTick();nextLabel();primeDurations(playlist)
