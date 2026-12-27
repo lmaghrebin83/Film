@@ -169,14 +169,13 @@ function generalReligionOrder(items,seed){
  return groups.flatMap(id=>{const pool=items.filter(i=>i.category===id);return id==='religion_coran_images'?religion.orderItems(pool):ordered(pool,seed)})
 }
 function planAt(t,all){const s=timeSlot(t),[,label,categories,part]=s.row;const seed=s.day+s.i;const safe=all.filter(publicSafe);
-const normal=safe.filter(i=>!['publicite','info','flash_info','edition_speciale','meteo','live'].includes(i.category)&&!religion.isBucket(i.category));let chosen=safe.filter(i=>categories.includes(i.category)&&(i.category!=='publicite'||i.source!=='banner'));
+let chosen=safe.filter(i=>categories.includes(i.category)&&(i.category!=='publicite'||i.source!=='banner'));
 if(categories.includes('meteo')){
  const uploaded=publishedWeatherFor(s),fallback=weatherFallbackFor(s);
  if(uploaded){const videoEnd=Math.min(s.end,s.start+Math.round(uploaded.durationSeconds*1000));if(t<videoEnd)return {item:uploaded,start:s.start,end:videoEnd,label,slot:s,repeat:false};return {item:fallback,start:videoEnd,end:s.end,label,slot:s,repeat:!!fallback}}
  chosen=chosen.filter(i=>weatherVideoMatches(i,s));if(fallback&&!chosen.length)return {item:fallback,start:s.start,end:s.end,label,slot:s,repeat:true};
 }
 if(part){const explicit=chosen.filter(i=>newsMatch(i,part));if(explicit.length)chosen=explicit;else {const generic=chosen.filter(i=>!['matin','midi','soir'].some(p=>newsMatch(i,p)));const idx=['matin','midi','soir'].indexOf(part);chosen=generic.length>=3?[ordered(generic,s.day)[idx]]:[];}}
-if(!chosen.length&&!part&&!categories.includes('meteo'))chosen=normal.length?normal:safe.filter(i=>religion.isBucket(i.category));
 if(!chosen.length)return {item:null,start:s.start,end:s.end,label,slot:s};
 let end=s.end;
 const adPool=ordered(safe.filter(i=>i.category==='publicite'&&i.source!=='banner'&&durationOf(i)>0&&durationOf(i)<=60),seed);
@@ -185,16 +184,7 @@ if(ad){end=s.end-durationOf(ad)*1000;if(t>=end)return {item:ad,start:end,end:s.e
 // La chaîne 01 mutualise le catalogue publié : toutes les catégories ont un créneau.
 const religious=chosen.every(i=>religion.isBucket(i.category));
 let sorted=uniqueRotationItems(religious?generalReligionOrder(chosen,seed):preferOwned(ordered(chosen,seed)));
-const fixed=!!part||categories.some(c=>['meteo','publicite','info','flash_info','edition_speciale','live'].includes(c))||religious;
-// Une tranche de YS1 insuffisamment garnie utilise les autres contenus généralistes en complément,
-// uniquement après sa sélection prioritaire (jamais pendant les JT, la météo ou la religion).
-if(!fixed){
- const total=sorted.reduce((n,i)=>n+durationOf(i)*1000,0);
- if(sorted.length<4||total<end-s.start){
-  const fillers=preferOwned(ordered(normal,seed+1)).filter(i=>!sorted.some(x=>rotationMediaKey(x)===rotationMediaKey(i)));
-  sorted=uniqueRotationItems([...sorted,...fillers]);
- }
-}
+// YS1 utilise les mêmes programmes que les chaînes thématiques, exclusivement dans leur tranche d'origine.
 const known=sorted.every(i=>durationOf(i)>0),key=s.start+'-'+end;
 if(!known||rotationState?.key===key&&rotationState.current){
  return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key,pool:sorted}};
@@ -458,7 +448,7 @@ async function loadPlaylist(){
   // Compléter les petites bibliothèques sans écarter les publications du propriétaire.
   const excluded=new Set(['film','serie','musique','meteo','publicite','archives','autre','religion_coran_audio','religion_coran_images']);
   const provisional=(publicCatalogs.get('provisional-youtube')||[]).filter(i=>
-   !excluded.has(i.category)&&(ownedCount.get(i.category)||0)<6&&
+   !excluded.has(i.category)&&(ownedCount.get(i.category)||0)<(religion.isBucket(i.category)?6:10)&&
    (!i.expiresAt||(Number.isFinite(Date.parse(i.expiresAt))&&Date.parse(i.expiresAt)>now)));
   playlist=combinePublishedCatalogs([...ownedCatalogs,provisional],now);
   hasLoaded=true;renderSchedule();clockTick();nextLabel();primeDurations(playlist)
