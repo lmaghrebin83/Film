@@ -64,6 +64,21 @@ const zapNext=el('button','','P+'),zapPrev=el('button','','P−');
 zapNext.type=zapPrev.type='button';zapNext.setAttribute('aria-label','Chaîne suivante');zapPrev.setAttribute('aria-label','Chaîne précédente');
 zapControls.append(zapNext,zapPrev);zapControls.hidden=true;channelMenu.before(zapControls);
 let activeChannel=channels[0],activeBouquet=null,channelTimer;
+// Cartouche temporaire : libérer l'écran et les titres après quatre secondes.
+const viewerFrame=$('viewer-frame');let badgeTimer;
+function revealChannelBadge(){
+ clearTimeout(badgeTimer);viewerFrame.classList.remove('ystv-badge-idle');
+ badgeTimer=setTimeout(()=>{if(channelMenu.hidden)viewerFrame.classList.add('ystv-badge-idle')},4000);
+}
+for(const type of ['pointerdown','touchstart','keydown','pointermove','wheel','focusin'])
+ document.addEventListener(type,revealChannelBadge,{capture:true,passive:true});
+live.addEventListener('load',revealChannelBadge);
+live.addEventListener('pointerenter',revealChannelBadge);
+window.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===live)revealChannelBadge()},0));
+window.addEventListener('message',e=>{
+ if(e.origin===location.origin&&e.source===live.contentWindow&&e.data?.type==='ystv-viewer-activity')revealChannelBadge();
+});
+revealChannelBadge();
 const channelButtons=new Map();
 // Toutes les antennes thématiques utilisent la présentation des bouquets Religion.
 const bouquetMenu=el('section','religion-bouquet-menu');bouquetMenu.hidden=true;channelGrid.after(bouquetMenu);
@@ -134,7 +149,7 @@ for(const family of families){
 }
 function setChannelMenu(open,focus=false){
  if(open){channelToast.hidden=true;showChannelList()}
- channelMenu.hidden=!open;zapControls.hidden=true;channelToggle.setAttribute('aria-expanded',String(open));
+ channelMenu.hidden=!open;zapControls.hidden=true;channelToggle.setAttribute('aria-expanded',String(open));revealChannelBadge();
  if(focus){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
 }
 function tuneChannel(channel,bouquet=null,focus=true){
@@ -149,7 +164,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  channelToggle.title='YS.TV — Liste des chaînes';
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','37');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','38');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
