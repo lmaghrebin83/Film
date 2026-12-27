@@ -119,7 +119,38 @@ function priorityAds(all,seed=0,includeOther=true){
  if(includeOther&&other.length)priority.push(other[0]);
  return priority;
 }
-function adCycle(all,seed){const priority=priorityAds(all,seed,false),ids=new Set(priority.map(i=>i.id));return [...priority,...ordered(all.filter(i=>usableAd(i)&&!ids.has(i.id)),seed)]}
+// Cartouches publicitaires du bouquet, numérotation officielle du sélecteur au 27/12.
+const channelPromotions=[{"id":"general","title":"YS1","number":1,"path":"promos/01-general.webp"},{"id":"film","title":"Film","number":2,"path":"promos/02-film.webp"},{"id":"serie","title":"Série","number":3,"path":"promos/03-serie.webp"},{"id":"telefilm","title":"Téléfilm","number":4,"path":"promos/04-telefilm.webp"},{"id":"shortcom","title":"Format court de fiction","number":5,"path":"promos/05-shortcom.webp"},{"id":"animation","title":"Animation","number":6,"path":"promos/06-animation.webp"},{"id":"musique","title":"Musique","number":7,"path":"promos/07-musique.webp"},{"id":"spectacles","title":"Spectacle / captation","number":8,"path":"promos/08-spectacles.webp"},{"id":"evenements","title":"Événement spécial","number":9,"path":"promos/09-evenements.webp"},{"id":"info","title":"JT / Information","number":10,"path":"promos/10-info.webp"},{"id":"flash_info","title":"Flash info","number":11,"path":"promos/11-flash-info.webp"},{"id":"edition_speciale","title":"Édition spéciale","number":12,"path":"promos/12-edition-speciale.webp"},{"id":"reportage","title":"Reportage","number":13,"path":"promos/13-reportage.webp"},{"id":"live","title":"Live / Direct","number":14,"path":"promos/14-live.webp"},{"id":"infotainment","title":"Info-divertissement","number":15,"path":"promos/15-infotainment.webp"},{"id":"documentaires","title":"Documentaire","number":16,"path":"promos/16-documentaires.webp"},{"id":"sciences","title":"Sciences","number":17,"path":"promos/17-sciences.webp"},{"id":"archives","title":"Archives","number":18,"path":"promos/18-archives.webp"},{"id":"docufiction","title":"Docufiction","number":19,"path":"promos/19-docufiction.webp"},{"id":"magazines","title":"Magazine","number":20,"path":"promos/20-magazines.webp"},{"id":"jeux","title":"Jeu télévisé","number":21,"path":"promos/21-jeux.webp"},{"id":"divertissement","title":"Divertissement et variétés","number":22,"path":"promos/22-divertissement.webp"},{"id":"telerealite","title":"Téléréalité","number":23,"path":"promos/23-telerealite.webp"},{"id":"sports","title":"Sport","number":24,"path":"promos/24-sports.webp"},{"id":"formats_courts","title":"Programme court","number":25,"path":"promos/25-formats-courts.webp"},{"id":"weekend","title":"Programme du week-end","number":26,"path":"promos/26-weekend.webp"},{"id":"bricolage","title":"Bricolage","number":27,"path":"promos/27-bricolage.webp"},{"id":"mecanique","title":"Mécanique","number":28,"path":"promos/28-mecanique.webp"},{"id":"meteo","title":"Météo","number":29,"path":"promos/29-meteo.webp"},{"id":"service","title":"Émission de service","number":30,"path":"promos/30-service.webp"},{"id":"cuisine","title":"Cuisine","number":31,"path":"promos/31-cuisine.webp"},{"id":"jeunesse","title":"Jeunesse","number":32,"path":"promos/32-jeunesse.webp"},{"id":"soutien_scolaire","title":"Soutien scolaire","number":33,"path":"promos/33-soutien-scolaire.webp"},{"id":"publicite","title":"Publicité","number":34,"path":"promos/34-publicite.webp"},{"id":"autre","title":"Autre","number":35,"path":"promos/35-autre.webp"},{"id":"religion","title":"Religion","number":36,"path":"promos/36-religion.webp"},{"id":"religion_coran","title":"Coran","number":37,"path":"promos/37-religion-coran.webp"},{"id":"religion_histoires","title":"Le Prophète et ses compagnons","number":38,"path":"promos/38-religion-histoires.webp"},{"id":"religion_mangas","title":"Mangas et dessins animés islamiques","number":39,"path":"promos/39-religion-mangas.webp"},{"id":"religion_fetes","title":"Autres religions, fêtes et événements","number":40,"path":"promos/40-religion-fetes.webp"},{"id":"religion_coran_images","title":"Regardez le Coran","number":41,"path":"promos/41-religion-coran-images.webp"}];
+const channelPromoItems=channelPromotions.map(c=>({id:'ystv-channel-promo-'+c.id,title:'YS.TV '+String(c.number).padStart(2,'0')+' — '+c.title,channel:c.id,category:'publicite',source:'ystv-channel-promo',url:new URL(c.path,location.href).href,durationSeconds:8,ageRating:'TP'}));
+const ownChannelPromo=id=>channelPromoItems.find(c=>c.channel===(id==='religion_coran_audio'?'religion_coran':id));
+const groupPromo={id:'ystv-groupe-younivers',title:'Le groupe younivers vous remercie — toutes les chaînes YS.TV',category:'publicite',source:'mp4',url:new URL('promos/groupe-younivers.mp4',location.href).href,durationSeconds:86,ageRating:'TP'};
+function regularAdCycle(all,seed){const priority=priorityAds(all,seed,false),ids=new Set(priority.map(i=>i.id));return [...priority,...ordered(all.filter(i=>usableAd(i)&&!ids.has(i.id)),seed)]}
+function adCycle(all,seed){
+ const priority=priorityAds(all,seed,false),ids=new Set(priority.map(i=>i.id));
+ const rest=ordered(all.filter(i=>usableAd(i)&&!ids.has(i.id)),seed);
+ // Les 41 chaînes passent dans l'ordre officiel, intercalées avec les quatre campagnes.
+ const fleet=[];for(let i=0;i<channelPromoItems.length;i++){
+  fleet.push(channelPromoItems[i]);
+  if(i%10===0&&priority.length)fleet.push(priority.shift());
+ }
+ return [...fleet,...priority,...rest];
+}
+function themeAdsFor(channel,all){
+ const preferred=priorityAds(all,0),own=ownChannelPromo(channel);
+ if(!own)return preferred;
+ return preferred.flatMap(ad=>[own,ad]);
+}
+function emptyChannelPromo(t,base){
+ const own=ownChannelPromo(channelCategory);if(!own)return {...base,item:null};
+ const start=Math.floor(t/60000)*60000,end=start+durationOf(own)*1000;
+ return t<end?{...base,item:own,start,end,label:'Publicité'}:{...base,item:null};
+}
+function renderChannelPromo(item,token){
+ const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';
+ pic.onerror=()=>failure(token);playerBox.append(pic);pic.src=item.url;
+ const remaining=activeSegment?.rotation?durationOf(item)*1000:Math.max(1,(activeSegment?.end??broadcastNow()+durationOf(item)*1000)-broadcastNow()+30);
+ timer=setTimeout(()=>{if(token===serial)next()},remaining);
+}
 function breakAllowed(item,index){return item.source!=='quran-page'||(index+1)%30===0||item.religionOrder===604}
 function interleaveAds(items,ads,seed=0,repeatLaps=false){
  if(!items.length||!ads.length)return items;
@@ -275,7 +306,13 @@ async function loadWeatherFallback(){
 // Les pages du Coran restent toujours dans leur ordre numérique à l'intérieur de leur bouquet.
 function generalReligionOrder(items,seed){return religion.generalOrder?religion.generalOrder(items,seed):religion.orderItems(items)}
 function planAt(t,all){const s=timeSlot(t),[,label,categories,part]=s.row;const seed=s.day+s.i;const safe=all.filter(publicSafe);
-let chosen=categories.includes('publicite')?adCycle(safe,seed):safe.filter(i=>categories.includes(i.category));
+if(categories.includes('publicite')){
+  const groupEnd=Math.min(s.end,s.start+Math.round(durationOf(groupPromo)*1000));
+  if(t<groupEnd)return {item:groupPromo,start:s.start,end:groupEnd,label:'Publicité',slot:s,repeat:false};
+  const others=regularAdCycle(safe,seed);
+  return cycleAt(others,t,groupEnd,s.end,{label,slot:s,start:groupEnd,end:s.end});
+ }
+ let chosen=safe.filter(i=>categories.includes(i.category));
 if(categories.includes('meteo')){
  const uploaded=publishedWeatherFor(s),fallback=weatherFallbackFor(s);
  if(uploaded){const videoEnd=Math.min(s.end,s.start+INTRO_SECONDS*1000+Math.round(uploaded.durationSeconds*1000));if(t<videoEnd)return withIntroduction({item:uploaded,start:s.start,end:videoEnd,label,slot:s,repeat:false},t);return {item:fallback,start:videoEnd,end:s.end,label,slot:s,repeat:!!fallback}}
@@ -402,12 +439,12 @@ function themePlanAt(t,all){
   const local=weatherVideos.filter(i=>dates.includes(i.forecastDate)&&publicSafe(i));
   const remote=pool.filter(i=>dates.some(date=>weatherDateMatches(i,date)));
   pool=[...local,...remote];
-  if(!pool.length){const fallback=weatherFallbackFor(slot);return {...base,item:fallback,repeat:!!fallback}}
+  if(!pool.length){const fallback=weatherFallbackFor(slot);return fallback?{...base,item:fallback,repeat:true}:emptyChannelPromo(t,base)}
  }
  const isReligious=channelCategory==='religion'||channelCategory==='religion_coran'||religion.isBucket(channelCategory);
  const sorted=uniqueRotationItems(channelCategory==='religion'?religion.generalOrder(pool,slot.day):channelCategory==='religion_coran'?religion.generalOrder(pool,slot.day,religion.thematicChannels.filter(ch=>ch.id==='religion_coran')):isReligious?religion.orderItems(pool):channelCategory==='publicite'?pool:preferOwned(themeOrder(pool)));
- if(!sorted.length)return {...base,item:null};
- const ads=channelCategory==='publicite'?[]:priorityAds(all,0);
+ if(!sorted.length)return emptyChannelPromo(t,base);
+ const ads=channelCategory==='publicite'?[]:themeAdsFor(channelCategory,all);
  // Une chaîne avec une seule vidéo ne la répète pas indéfiniment. Une fenêtre de trois heures
  // autorise un passage, puis une attente si aucun complément n'est disponible.
  if(!weather&&channelCategory!=='publicite'&&sorted.length===1){
@@ -523,7 +560,8 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
  if(badge)badge.textContent=item.category==='publicite'?'Publicité':'À l’antenne';status('À l’antenne : '+item.title+' · Heure de Paris');nextLabel();
  if(item.source==='ystv-intro'){renderIntroduction(item,token);return}
  if(item.source==='ystv-promo'){renderPriorityPromo(item,token);return}
- if(item.category==='publicite'){const label=el('span','','PUBLICITÉ');label.style.cssText='position:absolute;left:12px;top:12px;z-index:4;padding:6px 10px;background:#06101de8;border:1px solid #65e8ff80;border-radius:6px;color:white;font:700 12px system-ui;letter-spacing:.08em;pointer-events:none';playerBox.append(label)}
+ if(item.source==='ystv-channel-promo'){renderChannelPromo(item,token);return}
+ if(item.category==='publicite'&&item.id!==groupPromo.id){const label=el('span','','PUBLICITÉ');label.style.cssText='position:absolute;left:12px;top:12px;z-index:4;padding:6px 10px;background:#06101de8;border:1px solid #65e8ff80;border-radius:6px;color:white;font:700 12px system-ui;letter-spacing:.08em;pointer-events:none';playerBox.append(label)}
  if(item.source==='weather-slides'){
    playBlocked=false;
    const picture=el('img');picture.alt=item.title;picture.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';playerBox.append(picture);
