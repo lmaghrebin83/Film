@@ -729,6 +729,8 @@ function routePublication(raw){
  try{const showTitle=decodeURIComponent(m[2]).trim(),title=raw.title.slice(m[0].length).trim();if(!title||!showTitle||showTitle.length>120)return m[1]===PAID_AD?null:raw;return {...raw,category:m[1],showTitle,title};}catch{return m[1]===PAID_AD?null:raw}
 }
 // Une ancienne publication sans classification reste disponible dans YS1, sans classement arbitraire.
+// Classement initial des publications déjà présentes dans la régie (titres/indices de style), modifiable via le préfixe de publication ou les métadonnées explicites.
+const legacyMusicRouting=Object.freeze({"fdd9bbfb-ace5-4053-a5df-680603283c8f":"musique_orient","f8ec46fa-404e-4159-8c94-0e0247279b6d":"musique_orient","b7adb20a-164d-47da-955e-0ffacdf8465a":"musique_orient","fde036f1-edc3-47ad-9854-5afe2a0494a5":"musique_orient","1b142700-9ddf-4ff6-ae4c-3f30dac8f959":"musique_international","49d0fabc-9f3e-439f-a902-3e3f771c0bba":"musique_international","1b2fbda5-0524-44bd-877f-629f21ebb6b4":"musique_international","2ced3954-05af-46a3-b635-3ac8e9a1d9d4":"musique_international","07fb5e17-6220-4b8c-a182-54e0a4fb538f":"musique_international"});
 function classifyMusic(item){
  if(item.category!=='musique')return item;
  const norm=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -738,7 +740,7 @@ function classifyMusic(item){
  const east=/^(ma|dz|tn|ly|eg|mr|lb|sy|iq|jo|ps|sa|ae|qa|kw|om|bh|ye|sd|morocco|maroc|algeria|algerie|tunisia|tunisie|libye|egypt|egypte|liban|syrie|irak|jordanie|palestine|arabie saoudite)$/;
  const west=/^(fr|gb|uk|us|usa|ca|de|es|it|pt|be|nl|ie|ch|at|se|no|dk|fi|gr|pl|france|united states|etats-unis|united kingdom|royaume-uni|canada|allemagne|espagne|italie|portugal|belgique|pays-bas|suisse)$/;
  const genre=norm(item.genre??item.musicGenre??item.music_genre);
- const region=oriental.test(explicit)?MUSIC_ORIENT:international.test(explicit)?MUSIC_INTL:east.test(country)?MUSIC_ORIENT:west.test(country)?MUSIC_INTL:/^(rai|chaabi|gnawa|gnaaoua|andalou|musique arabe|arabic pop|pop arabe|musique orientale)$/.test(genre)?MUSIC_ORIENT:null;
+ const region=oriental.test(explicit)?MUSIC_ORIENT:international.test(explicit)?MUSIC_INTL:east.test(country)?MUSIC_ORIENT:west.test(country)?MUSIC_INTL:/^(rai|chaabi|gnawa|gnaaoua|andalou|musique arabe|arabic pop|pop arabe|musique orientale)$/.test(genre)?MUSIC_ORIENT:legacyMusicRouting[item.id]||null;
  return region?{...item,category:region}:item;
 }
 function combinePublishedCatalogs(catalogs,now){
