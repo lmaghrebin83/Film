@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
   root.addView(web,new FrameLayout.LayoutParams(-1,-1));
   retry=new Button(this);retry.setText("YS.TV — Connexion indisponible. Réessayer");retry.setVisibility(View.GONE);
   FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER);root.addView(retry,p);
-  retry.setOnClickListener(v->{retry.setVisibility(View.GONE);web.requestFocus();web.loadUrl(HOME);});
+  retry.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){retry.setVisibility(View.GONE);web.requestFocus();web.loadUrl(HOME);}});
   setContentView(root);web.requestFocus();web.loadUrl(HOME);
  }
  private void showRetry(){ready=false;retry.setVisibility(View.VISIBLE);retry.requestFocus();}
@@ -71,7 +71,7 @@ public final class MainActivity extends Activity {
  }
  @Override public void onBackPressed(){
   if(!ready){super.onBackPressed();return;}
-  web.evaluateJavascript("window.YSTVRemote ? window.YSTVRemote('back') : false",r->{if(!"true".equals(r))finish();});
+  web.evaluateJavascript("window.YSTVRemote ? window.YSTVRemote('back') : false",new ValueCallback<String>(){@Override public void onReceiveValue(String r){if(!"true".equals(r))finish();}});
  }
  @Override protected void onPause(){super.onPause();if(web!=null){web.onPause();web.pauseTimers();}}
  @Override protected void onResume(){super.onResume();if(web!=null){web.resumeTimers();web.onResume(); if(ready)web.evaluateJavascript("try{document.getElementById('live-iframe').contentWindow.document.dispatchEvent(new Event('visibilitychange'));}catch(e){}",null);}}
