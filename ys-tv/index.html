@@ -163,10 +163,11 @@ bindShare('share-channel','share-feedback','share-fallback');
 const installButton=document.getElementById('install-app'), installFeedback=document.getElementById('install-feedback');
 let installPrompt=null;
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-installButton.hidden=installed();
+installButton.hidden=false;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false;});
-window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.hidden=true;installFeedback.hidden=true;});
+window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.hidden=false;installFeedback.hidden=true;});
 installButton.addEventListener('click',async()=>{
+ if(installed()){installFeedback.textContent='YS.TV est déjà installée sur cet appareil.';installFeedback.hidden=false;return;}
  if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();await p.userChoice;return;}catch{}}
  installFeedback.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'Dans Safari, touchez Partager puis Sur l’écran d’accueil.':'Dans le menu de votre navigateur, choisissez Installer l’application ou Ajouter à l’écran d’accueil, si disponible.';
  installFeedback.hidden=false;
