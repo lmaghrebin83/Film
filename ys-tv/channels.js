@@ -149,7 +149,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  channelToggle.title='YS.TV — Liste des chaînes';
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','32');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','33');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
@@ -217,14 +217,10 @@ if(smartTV){
  function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},15000);}
  function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?0:(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
  function back(){if(menuOpen()&&!bouquetMenu.hidden){goBackBouquet();resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
- let desiredSound=false;
  function soundOrPlay(){
-  try{const doc=live.contentDocument;const play=doc?.querySelector('.actions .btn.primary');const audio=doc?.querySelector('.actions .btn.ghost');if(play&&!play.hidden&&!play.parentElement.hidden){play.click();desiredSound=true;showInfo('Lecture demandée · Son activé');return}
-   if(audio&&!audio.hidden&&!audio.parentElement.hidden){audio.click();desiredSound=audio.textContent.trim()==='Couper le son';showInfo(desiredSound?'Son activé':'Son coupé');return}
-  }catch{}showInfo('Lecture / son momentanément indisponible');
+  try{const doc=live.contentDocument,audio=live.contentWindow?.YSTVAudio,play=doc?.querySelector('.actions .btn.primary');if(audio){const enabled=play&&!play.hidden&&!play.parentElement.hidden?audio.play():audio.toggle();showInfo(enabled?'Son activé':'Son coupé');return}}catch{}showInfo('Lecture / son momentanément indisponible');
  }
- function restoreAudio(attempt=0){if(!desiredSound||attempt>14)return;try{const doc=live.contentDocument;const audio=doc?.querySelector('.actions .btn.ghost');if(audio&&!audio.hidden&&!audio.parentElement.hidden){if(audio.textContent.trim()==='Activer le son')audio.click();return}}catch{}setTimeout(()=>restoreAudio(attempt+1),700)}
- live.addEventListener('load',()=>{retainFocus();restoreAudio()});
+ live.addEventListener('load',retainFocus);
  new MutationObserver(resetIdle).observe(channelMenu,{attributes:true,attributeFilter:['hidden']});
  channelMenu.addEventListener('focusin',resetIdle);channelMenu.addEventListener('click',resetIdle);
  function jumpNumber(){const n=Number(digits);digits='';clearTimeout(digitTimer);const ch=channels.find(c=>c.number===n);if(ch){tuneChannel(ch);resetIdle();showInfo()}else showInfo('Chaîne non disponible');}
@@ -236,6 +232,7 @@ if(smartTV){
   if(code>=48&&code<=57&&!/^\d$/.test(key))key=String(code-48);
   const number=/^\d$/.test(key),known=number||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack','ChannelUp','ChannelDown','PageUp','PageDown','MediaPlayPause','MediaPlay','AudioVolumeMute','ContextMenu','Tab'].includes(key);
   if(!known)return;
+  if(!['MediaPlayPause','MediaPlay','AudioVolumeMute','ArrowRight'].includes(key))try{live.contentWindow?.YSTVAudio?.resume()}catch{}
   if(!menuOpen()&&['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(number){digits=(digits+key).slice(0,2);clearTimeout(digitTimer);showInfo('Chaîne '+digits);if(digits.length===2)jumpNumber();else digitTimer=setTimeout(jumpNumber,1200);return}
