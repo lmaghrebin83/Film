@@ -31,31 +31,22 @@ async function syncBroadcastClock(){
   }
  }catch{}
 }
-let replayMuted=false,audioBlocked=false,audioUnlock=null;const effectiveMute=()=>muted||replayMuted;const actualMute=()=>effectiveMute()||audioBlocked;
-function savedMute(){try{return sessionStorage.getItem('ystv-user-muted')==='1'}catch{return false}}
+let replayMuted=false,audioBlocked=false,playBlocked=false;const effectiveMute=()=>replayMuted;const actualMute=()=>effectiveMute()||audioBlocked;
 let youtubeSession=null;
-let playlist=[],activeId=null,media=null,yt=null,muted=savedMute(),serial=0,ytReady=null,hasLoaded=false,failures=0,timer=null,lastProgramme=null,lastAd=null,activeCategory=null;
+let playlist=[],activeId=null,media=null,yt=null,serial=0,ytReady=null,hasLoaded=false,failures=0,timer=null,lastProgramme=null,lastAd=null,activeCategory=null;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
-const button=el('button','btn ghost',muted?'Activer le son':'Couper le son');button.type='button';button.hidden=true;
-const start=el('button','btn primary','Démarrer la lecture');start.type='button';start.hidden=true;
-const controls=el('div','actions');controls.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';controls.append(button,start);
 const visibilityStyle=el("style");visibilityStyle.textContent="[hidden]{display:none!important}";document.head.append(visibilityStyle);
-if(playerBox){if(playerBox.classList.contains('wrap')){controls.style.cssText+=';position:absolute;bottom:12px;left:12px;z-index:5';(playerBox.closest('.screen-stage')||document.body).append(controls)}else playerBox.after(controls)}
 function status(text){if(note)note.textContent=text}
 // Son actif par défaut. Si le navigateur interdit la lecture sonore sans geste,
 // conserver l'image plutôt que de bloquer la chaîne et réessayer au prochain geste réel.
-function refreshAudioUI(){button.textContent=muted||audioBlocked?'Activer le son':'Couper le son';if(audioUnlock)audioUnlock.hidden=!(muted||audioBlocked)||replayMuted}
-function applyAudio(){if(media)media.muted=actualMute();if(yt)try{actualMute()?yt.mute():yt.unMute()}catch{}refreshAudioUI()}
-function playNative(video,token){video.play().catch(()=>{if(token!==serial||media!==video)return;if(!actualMute()){audioBlocked=true;applyAudio();video.play().catch(()=>{if(token===serial)start.hidden=false})}else start.hidden=false})}
-function resumeAudio(){if(effectiveMute()||!audioBlocked)return false;audioBlocked=false;applyAudio();if(media)playNative(media,serial);else if(yt)try{yt.playVideo()}catch{}return true}
-function toggleAudio(){if(!resumeAudio()){muted=!muted;audioBlocked=false;try{sessionStorage.setItem('ystv-user-muted',muted?'1':'0')}catch{}applyAudio();if(!effectiveMute()&&media)playNative(media,serial);else if(!effectiveMute()&&yt)try{yt.playVideo()}catch{}}return !actualMute()}
-window.YSTVAudio={resume:resumeAudio,toggle:toggleAudio,play:()=>{start.onclick();return !actualMute()}};
-button.onclick=toggleAudio;
-playerBox?.addEventListener('click',()=>{resumeAudio()});
-document.addEventListener('keydown',()=>resumeAudio(),true);
-start.onclick=()=>{resumeAudio();start.hidden=true;if(media)playNative(media,serial);else if(yt)try{yt.playVideo()}catch{start.hidden=false}else if(openingProgram())play(openingProgram())}
+function applyAudio(){if(media)media.muted=actualMute();if(yt)try{actualMute()?yt.mute():yt.unMute()}catch{}}
+function playNative(video,token){playBlocked=false;video.play().catch(()=>{if(token!==serial||media!==video)return;if(!actualMute()){audioBlocked=true;applyAudio();video.play().catch(()=>{if(token===serial)playBlocked=true})}else playBlocked=true})}
+function resumeAudio(){if(!audioBlocked&&!playBlocked)return false;if(!effectiveMute())audioBlocked=false;playBlocked=false;applyAudio();if(media)playNative(media,serial);else if(yt)try{yt.playVideo()}catch{playBlocked=true}return true}
+window.YSTVAudio={resume:resumeAudio};
+playerBox?.addEventListener('click',resumeAudio);
+document.addEventListener('keydown',resumeAudio,true);
 function stop(){youtubeSession=null;hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
-function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){playerBox.classList.add('landscape-standby');const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}start.hidden=true;controls.hidden=true;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
+function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){playerBox.classList.add('landscape-standby');const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}playBlocked=false;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
 function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>!channelCategory||groups.accepts(channelCategory,i.category))){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
 function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='quran-page')return i.category==='religion_coran_images'&&Number.isInteger(i.religionOrder)&&i.religionOrder>=1&&i.religionOrder<=604&&i.url===religion.quranPageBase+i.religionOrder+'.png'&&i.duration===120;if(i.source==='banner'){try{const u=new URL(i.url);return (i.category==='publicite'||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
 function programmes(){return playlist.filter(i=>i.category!=='publicite')}
@@ -394,17 +385,17 @@ function programmeArt(node,category){
  else node.textContent=labels[category]||'YS1';
 }
 function renderIntroduction(item,token){
- controls.hidden=true;start.hidden=true;
+ playBlocked=false;
  const screen=el('section','ystv-intro'),art=el('div',''),name=el('p','ystv-intro-title',item.title),label=el('div','ystv-intro-label',item.introLabel);
  programmeArt(art,item.category);screen.append(label,art,name);playerBox.append(screen);
  timer=setTimeout(()=>{if(token===serial)clockTick()},Math.max(1,(activeSegment?.end??broadcastNow()+INTRO_SECONDS*1000)-broadcastNow()+20));
 }
-async function play(item){if(!playerBox||!item)return;playerBox.classList.remove('landscape-standby');const token=++serial;stop();audioBlocked=false;audioUnlock=null;refreshAudioUI();hideNextNotice();activeId=item.id;activeCategory=item.category;if(activeCategory==='publicite')lastAd=item.id;else lastProgramme=item.id;playerBox.replaceChildren();controls.hidden=false;start.hidden=true;button.disabled=false;
+async function play(item){if(!playerBox||!item)return;playerBox.classList.remove('landscape-standby');const token=++serial;stop();audioBlocked=false;playBlocked=false;hideNextNotice();activeId=item.id;activeCategory=item.category;if(activeCategory==='publicite')lastAd=item.id;else lastProgramme=item.id;playerBox.replaceChildren();playBlocked=false;
  if(badge)badge.textContent=item.category==='publicite'?'Publicité':'À l’antenne';status('À l’antenne : '+item.title+' · Heure de Paris');nextLabel();
  if(item.source==='ystv-intro'){renderIntroduction(item,token);return}
  if(item.category==='publicite'){const label=el('span','','PUBLICITÉ');label.style.cssText='position:absolute;left:12px;top:12px;z-index:4;padding:6px 10px;background:#06101de8;border:1px solid #65e8ff80;border-radius:6px;color:white;font:700 12px system-ui;letter-spacing:.08em;pointer-events:none';playerBox.append(label)}
  if(item.source==='weather-slides'){
-   controls.hidden=true;start.hidden=true;
+   playBlocked=false;
    const picture=el('img');picture.alt=item.title;picture.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';playerBox.append(picture);
    const interval=15000;
    function show(){if(token!==serial)return;const elapsed=Math.max(0,broadcastNow()-(activeSegment?.slot?.start??broadcastNow()));const index=Math.floor(elapsed/interval)%item.slides.length;picture.src=item.slides[index];timer=setTimeout(show,interval-elapsed%interval)}
@@ -412,14 +403,13 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
    show();return;
  }
  if(item.source==='quran-page'){
- controls.hidden=true;start.hidden=true;
+ playBlocked=false;
  const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:calc(100% - 30px);object-fit:contain;background:#fff';
  const caption=el('span','',item.title+' · Source : QuranHub');caption.style.cssText='position:absolute;left:0;right:0;bottom:0;height:30px;text-align:center;background:#071527;color:#fff;padding:5px;font:600 clamp(10px,1vw,17px) system-ui;pointer-events:none;box-sizing:border-box';
  playerBox.append(pic,caption);pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},activeSegment&&!activeSegment.rotation?Math.max(1,activeSegment.end-broadcastNow()):item.duration*1000)};pic.onerror=()=>failure(token);timer=setTimeout(()=>{if(token===serial)failure(token)},12000);pic.src=item.url;return;
  }
  if(item.source==='banner'){const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},activeSegment&&!activeSegment.rotation?Math.max(1,activeSegment.end-broadcastNow()):item.duration*1000)};pic.onerror=()=>failure(token);playerBox.prepend(pic);timer=setTimeout(()=>{if(token===serial)failure(token)},10000);pic.src=item.url;return}
- if(item.source==='mp4'){const video=el('video','');video.src=item.url;video.autoplay=true;video.playsInline=true;video.muted=actualMute();video.controls=false;video.disablePictureInPicture=true;video.preload='auto';video.oncontextmenu=e=>e.preventDefault();video.onloadedmetadata=()=>{if(token===serial){learnDuration(item,video.duration);alignMedia()}};video.onended=()=>{if(token===serial){failures=0;next()}};video.onerror=()=>failure(token);video.onplaying=()=>{if(token===serial){failures=0;start.hidden=true;showRating(item,token)}};media=video;playerBox.append(video);playNative(video,token);return}
- const unlock=el('button');unlock.type='button';unlock.setAttribute('aria-label','Toucher pour activer le son');unlock.style.cssText='position:absolute;inset:0;z-index:4;background:transparent;border:0;cursor:pointer';audioUnlock=unlock;refreshAudioUI();unlock.onclick=e=>{e.stopPropagation();toggleAudio()};playerBox.append(unlock);
+ if(item.source==='mp4'){const video=el('video','');video.src=item.url;video.autoplay=true;video.playsInline=true;video.muted=actualMute();video.controls=false;video.disablePictureInPicture=true;video.preload='auto';video.oncontextmenu=e=>e.preventDefault();video.onloadedmetadata=()=>{if(token===serial){learnDuration(item,video.duration);alignMedia()}};video.onended=()=>{if(token===serial){failures=0;next()}};video.onerror=()=>failure(token);video.onplaying=()=>{if(token===serial){failures=0;playBlocked=false;showRating(item,token)}};media=video;playerBox.append(video);playNative(video,token);return}
  const host=el('div');host.id='ystv-youtube-'+token;host.style.cssText='position:absolute;inset:0;width:100%;height:100%';playerBox.append(host);
  try{const YT=await api();if(token!==serial)return;
  const session={item,videoId:item.youtubeId,ended:false,started:false};youtubeSession=session;
@@ -432,7 +422,7 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
   if(expected<=0&&!allowUnknown)return; // sans métadonnées confirmées, attendre une fin stable avant de passer au suivant.
   session.ended=true;failures=0;next();
  };
- yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,fs:0,start:startAt,origin:location.origin},events:{onReady:e=>{if(token!==serial)return;actualMute()?e.target.mute():e.target.unMute();timer=setTimeout(()=>{if(token!==serial)return;if([-1,2,5].includes(e.target.getPlayerState())){if(!actualMute()){audioBlocked=true;applyAudio();e.target.playVideo();timer=setTimeout(()=>{if(token===serial&&[-1,2,5].includes(e.target.getPlayerState()))start.hidden=false},2500)}else start.hidden=false}},2500);e.target.playVideo()},onStateChange:e=>{if(token!==serial||youtubeSession!==session)return;if(e.data===0){complete(e.target);if(!session.ended){setTimeout(()=>{if(token===serial&&youtubeSession===session&&e.target.getPlayerState()===0)complete(e.target,true)},12000)}}else if(e.data===1){failures=0;start.hidden=true;clearTimeout(timer);const p=youtubePosition(e.target,item.youtubeId,durationOf(item));if(p){session.started=true;showRating(item,token)}}},onAutoplayBlocked:e=>{if(token!==serial||youtubeSession!==session)return;if(!actualMute()){audioBlocked=true;applyAudio();e.target.playVideo()}else start.hidden=false},onError:()=>failure(token)}});
+ yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,fs:0,start:startAt,origin:location.origin},events:{onReady:e=>{if(token!==serial)return;actualMute()?e.target.mute():e.target.unMute();timer=setTimeout(()=>{if(token!==serial)return;if([-1,2,5].includes(e.target.getPlayerState())){if(!actualMute()){audioBlocked=true;applyAudio();e.target.playVideo();timer=setTimeout(()=>{if(token===serial&&[-1,2,5].includes(e.target.getPlayerState()))playBlocked=true},2500)}else playBlocked=true}},2500);e.target.playVideo()},onStateChange:e=>{if(token!==serial||youtubeSession!==session)return;if(e.data===0){complete(e.target);if(!session.ended){setTimeout(()=>{if(token===serial&&youtubeSession===session&&e.target.getPlayerState()===0)complete(e.target,true)},12000)}}else if(e.data===1){failures=0;playBlocked=false;clearTimeout(timer);const p=youtubePosition(e.target,item.youtubeId,durationOf(item));if(p){session.started=true;showRating(item,token)}}},onAutoplayBlocked:e=>{if(token!==serial||youtubeSession!==session)return;if(!actualMute()){audioBlocked=true;applyAudio();e.target.playVideo()}else playBlocked=true},onError:()=>failure(token)}});
  }catch{failure(token)}
 }
 /* Une bibliothèque commune : les anciens replays publics deviennent les programmes des chaînes.

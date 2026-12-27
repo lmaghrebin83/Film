@@ -149,7 +149,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  channelToggle.title='YS.TV — Liste des chaînes';
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','33');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','34');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
@@ -202,7 +202,7 @@ if(smartTV){
  `;document.head.append(css);
  // Le logo unique est déjà le bouton d'ouverture du menu, au-dessus du lecteur.
  const help=el('div','tv-help','↑ ↓ Naviguer  ·  OK Regarder');const help2=el('div','','← / Retour Fermer');help.append(help2);channelMenu.append(help);
- const hint=el('div','tv-remote-hint','OK / ← Chaînes  ·  ↑ ↓ Zapper  ·  → Son / lecture');hint.hidden=true;channelMenu.before(hint);
+ const hint=el('div','tv-remote-hint','OK / ← Chaînes  ·  ↑ ↓ Zapper');hint.hidden=true;channelMenu.before(hint);
  live.tabIndex=-1;
  let idleTimer,infoTimer,digits='',digitTimer;
  const menuOpen=()=>!channelMenu.hidden;
@@ -217,9 +217,6 @@ if(smartTV){
  function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},15000);}
  function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?0:(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
  function back(){if(menuOpen()&&!bouquetMenu.hidden){goBackBouquet();resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
- function soundOrPlay(){
-  try{const doc=live.contentDocument,audio=live.contentWindow?.YSTVAudio,play=doc?.querySelector('.actions .btn.primary');if(audio){const enabled=play&&!play.hidden&&!play.parentElement.hidden?audio.play():audio.toggle();showInfo(enabled?'Son activé':'Son coupé');return}}catch{}showInfo('Lecture / son momentanément indisponible');
- }
  live.addEventListener('load',retainFocus);
  new MutationObserver(resetIdle).observe(channelMenu,{attributes:true,attributeFilter:['hidden']});
  channelMenu.addEventListener('focusin',resetIdle);channelMenu.addEventListener('click',resetIdle);
@@ -230,15 +227,15 @@ if(smartTV){
   if(code===10009||code===461||code===4)key='Back';
   if(code===427||code===92)key='ChannelUp';if(code===428||code===93)key='ChannelDown';
   if(code>=48&&code<=57&&!/^\d$/.test(key))key=String(code-48);
-  const number=/^\d$/.test(key),known=number||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack','ChannelUp','ChannelDown','PageUp','PageDown','MediaPlayPause','MediaPlay','AudioVolumeMute','ContextMenu','Tab'].includes(key);
+  const number=/^\d$/.test(key),known=number||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack','ChannelUp','ChannelDown','PageUp','PageDown','MediaPlayPause','MediaPlay','ContextMenu','Tab'].includes(key);
   if(!known)return;
-  if(!['MediaPlayPause','MediaPlay','AudioVolumeMute','ArrowRight'].includes(key))try{live.contentWindow?.YSTVAudio?.resume()}catch{}
+  try{live.contentWindow?.YSTVAudio?.resume()}catch{}
   if(!menuOpen()&&['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(number){digits=(digits+key).slice(0,2);clearTimeout(digitTimer);showInfo('Chaîne '+digits);if(digits.length===2)jumpNumber();else digitTimer=setTimeout(jumpNumber,1200);return}
   if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){digits='';clearTimeout(digitTimer);back();return;}
   if(['ChannelUp','PageUp','ChannelDown','PageDown'].includes(key)){zap(['ChannelUp','PageUp'].includes(key)?1:-1);resetIdle();showInfo();return}
-  if(['MediaPlayPause','MediaPlay','AudioVolumeMute'].includes(key)){soundOrPlay();return}
+  if(['MediaPlayPause','MediaPlay'].includes(key))return;
   if(menuOpen()){
    resetIdle();
    if(key==='ArrowUp'||key==='ArrowDown'||key==='Tab'){chooseOption(key==='ArrowUp'||key==='Tab'&&e.shiftKey?-1:1);return}
@@ -247,7 +244,7 @@ if(smartTV){
    if(['Enter','Accept','Select'].includes(key)){const list=visibleOptions();const selected=list.includes(document.activeElement)?document.activeElement:list[0];selected?.click();resetIdle();showInfo();return}
   }else{
    if(key==='ArrowUp'||key==='ArrowDown'){zap(key==='ArrowUp'?1:-1);resetIdle();showInfo();return}
-   if(key==='ArrowRight'){soundOrPlay();return}
+   if(key==='ArrowRight')return;
    if(['ArrowLeft','Enter','Accept','Select','ContextMenu','Tab'].includes(key)){setChannelMenu(true,true);resetIdle();return}
   }
  },true);
