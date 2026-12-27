@@ -35,7 +35,7 @@ const el=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.classNam
 function imageStyle(node,idx){const r=Math.floor(idx/5),c=idx%5,[xs,y0,y1]=boundaries[r];const x=xs[c]+2,y=y0+2,w=xs[c+1]-xs[c]-4,h=y1-y0-4;
  node.style.backgroundImage=art;node.style.backgroundSize=(1672/w*100)+'% '+(941/h*100)+'%';node.style.backgroundPosition=(x/(1672-w)*100)+'% '+(y/(941-h)*100)+'%';
 }
-function religionArt(node,id){node.classList.add('religion-card-art');node.dataset.religionArt=id;const title=id==='religion'?religion.title:religion.buckets.find(b=>b.id===id)?.title;node.append(el('span','religion-art-label',title));return node}
+function religionArt(node,id){node.classList.add('religion-card-art');node.dataset.religionArt=id;const title=id==='religion'?religion.title:(religion.thematicChannels?.find(b=>b.id===id)||religion.buckets.find(b=>b.id===id))?.title;node.append(el('span','religion-art-label',title));return node}
 
 function categoryArt(id){
  const picture=el('span','replay-card-art');
@@ -43,7 +43,7 @@ function categoryArt(id){
  const group=groups.byId(id);
  if(group)return categoryArt(({information:'info',divertissement_direct:'divertissement',jeunesse_education:'jeunesse',autres_programmes:'autre'})[group.id]||group.anchor);
  else if(id==='mecanique')picture.classList.add('replay-mechanics-art');
- else if(religion.isBucket(id))religionArt(picture,id);
+ else if(religion.isBucket(id)||id==='religion_coran')religionArt(picture,id);
  else if(idx>=0)imageStyle(picture,idx-(idx>mechanicsIndex?1:0));
  return picture
 }
@@ -70,13 +70,13 @@ const bouquetMenu=el('section','religion-bouquet-menu');bouquetMenu.hidden=true;
 const bouquetActions=el('div','channel-head'),bouquetBack=el('button','replay-action','‹ Retour aux chaînes'),bouquetAll=el('button','replay-action','Regarder toute la chaîne');
 bouquetBack.type='button';bouquetAll.type='button';bouquetActions.append(bouquetBack,bouquetAll);bouquetMenu.append(bouquetActions);
 const bouquetGrid=el('div','channel-grid');bouquetMenu.append(bouquetGrid);
-let selectedChannel=null;
+let selectedChannel=null,selectedReligiousGroup=null;
 const descriptions={
  film:'Films et longs métrages',serie:'Séries et épisodes',telefilm:'Téléfilms et fictions télévisées',shortcom:'Fictions de courte durée',documentaires:'Documentaires et découvertes',animation:'Dessins animés et films d’animation',spectacles:'Spectacles et captations',evenements:'Événements et programmes spéciaux',info:'Journaux télévisés et actualité',flash_info:'Bulletins et flashs d’information',edition_speciale:'Éditions spéciales de la rédaction',reportage:'Reportages et enquêtes',live:'Émissions en direct',infotainment:'Actualité et divertissement',magazines:'Magazines et émissions thématiques',jeux:'Jeux et quiz télévisés',divertissement:'Émissions de divertissement et variétés',telerealite:'Émissions de téléréalité',sports:'Sport et programmes sportifs',formats_courts:'Vidéos et émissions de courte durée',weekend:'Sélection de programmes du week-end',musique:'Clips, musique et concerts',meteo:'Bulletins et prévisions météo',service:'Conseils et émissions de service',cuisine:'Recettes et émissions culinaires',bricolage:'Travaux, astuces et bricolage',mecanique:'Mécanique et entretien',sciences:'Sciences et découvertes scientifiques',jeunesse:'Programmes destinés à la jeunesse',soutien_scolaire:'Cours et soutien scolaire',docufiction:'Documentaires mis en scène'
 };
 function bouquetsFor(channel){
  if(channel.id==='general')return [];
- if(channel.id==='religion')return religion.buckets;
+ if(channel.id==='religion')return selectedReligiousGroup==='religion_coran'?religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id)):religion.thematicChannels;
  const ids=groups.byId(channel.id)?.categories||[channel.id];
  return ids.map(id=>({id,title:cats.find(c=>c[0]===id)?.[1]||channel.title,description:descriptions[id]||'Programmes de cette rubrique'}));
 }
@@ -84,22 +84,26 @@ function bouquetArt(channel,bouquet,index){
  // Conserver les illustrations d’origine, y compris les anciennes chaînes fusionnées.
  const picture=categoryArt(bouquet.id);
  if(channel.id==='religion'){
-  picture.classList.add('religion-illustrated-art');
-  picture.style.backgroundPosition='center '+(index*100/3)+'%';
+  const artIndex={religion_coran:0,religion_coran_audio:0,religion_coran_images:1,religion_histoires:2,religion_fetes:3}[bouquet.id];
+  if(artIndex!==undefined){picture.classList.add('religion-illustrated-art');picture.style.backgroundPosition='center '+(artIndex*100/3)+'%';}
+  else if(bouquet.id==='religion_mangas'){picture.style.background='radial-gradient(ellipse at 75% 15%,#328669,#0d3740 52%,#071527)';picture.style.border='1px solid #d5c28a';const icon=el('span','','✦');icon.style.cssText='font-size:clamp(20px,4vw,48px);color:#eac374';picture.append(icon);}
  }
  picture.setAttribute('aria-hidden','true');
  return picture;
 }
-bouquetBack.addEventListener('click',()=>showChannelList(true));
-bouquetAll.addEventListener('click',()=>tuneChannel(selectedChannel));
+function goBackBouquet(){if(selectedReligiousGroup){showBouquetChoices(selectedChannel);return}showChannelList(true)}
+bouquetBack.addEventListener('click',goBackBouquet);
+bouquetAll.addEventListener('click',()=>tuneChannel(selectedChannel,selectedReligiousGroup?religion.thematicChannels.find(b=>b.id===selectedReligiousGroup):null));
 function showChannelList(focus=false){
- const previous=selectedChannel;selectedChannel=null;
+ const previous=selectedChannel;selectedChannel=null;selectedReligiousGroup=null;
  channelGrid.hidden=false;bouquetMenu.hidden=true;channelHeading.textContent='Choisir une chaîne';
  if(focus){const card=channelButtons.get(previous?.id||activeChannel.id);card?.focus({preventScroll:true});card?.scrollIntoView({block:'nearest',inline:'nearest'})}
 }
-function showBouquetChoices(channel){
- selectedChannel=channel;
- channelGrid.hidden=true;bouquetMenu.hidden=false;channelHeading.textContent=channelLabel(channel)+' · '+channel.title;
+function showBouquetChoices(channel,subgroup=null){
+ selectedChannel=channel;selectedReligiousGroup=subgroup;
+ bouquetBack.textContent=subgroup?'‹ Retour à Religion':'‹ Retour aux chaînes';
+ bouquetAll.textContent=subgroup?'Regarder toute la chaîne Coran':'Regarder toute la chaîne';
+ channelGrid.hidden=true;bouquetMenu.hidden=false;channelHeading.textContent=channelLabel(channel)+' · '+(subgroup?'Coran':channel.title);
  const bouquets=bouquetsFor(channel);
  bouquetGrid.replaceChildren();
  // Une antenne sans sous-catégorie reste une seule rubrique de taille normale.
@@ -108,7 +112,7 @@ function showBouquetChoices(channel){
   const b=el('button','channel-card');b.type='button';b.setAttribute('aria-label',bouquet.title);
   b.setAttribute('aria-pressed',String(activeChannel.id===channel.id&&(activeBouquet?.id===bouquet.id||(!activeBouquet&&bouquet.id===channel.id))));
   b.append(bouquetArt(channel,bouquet,index),el('span','replay-card-name',bouquet.description));
-  b.addEventListener('click',()=>tuneChannel(channel,bouquet.id===channel.id?null:bouquet));bouquetGrid.append(b)
+  b.addEventListener('click',()=>bouquet.id==='religion_coran'&&!subgroup?showBouquetChoices(channel,'religion_coran'):tuneChannel(channel,bouquet.id===channel.id?null:bouquet));bouquetGrid.append(b)
  });
  channelMenu.scrollTop=0;bouquetBack.focus({preventScroll:true})
 }
@@ -137,7 +141,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  activeChannel=channel;activeBouquet=bouquet;
  for(const [id,b] of channelButtons)b.setAttribute('aria-pressed',String(id===channel.id));
  const title=channel.title+(bouquet?' · '+bouquet.title:'');
- channelNumber.textContent=channelLabel(channel);channelName.textContent=channel.title;
+ channelNumber.textContent=channelLabel(channel);channelName.textContent=channel.id==='religion'&&bouquet?bouquet.title:channel.title;
  channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(channel)+' '+title);
  channelToggle.title=channelLabel(channel)+' · '+title;
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
@@ -208,7 +212,7 @@ if(smartTV){
  }
  function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},15000);}
  function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?0:(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
- function back(){if(menuOpen()&&!bouquetMenu.hidden){showChannelList(true);resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
+ function back(){if(menuOpen()&&!bouquetMenu.hidden){goBackBouquet();resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
  let desiredSound=false;
  function soundOrPlay(){
   try{const doc=live.contentDocument;const play=doc?.querySelector('.actions .btn.primary');const audio=doc?.querySelector('.actions .btn.ghost');if(play&&!play.hidden&&!play.parentElement.hidden){play.click();desiredSound=true;showInfo('Lecture demandée · Son activé');return}
@@ -251,6 +255,6 @@ if(smartTV){
  channelToggle.addEventListener('focus',()=>{if(!menuOpen())root.classList.remove('ystv-tv-menu')});
  setChannelMenu(false,false);retainFocus();showInfo();syncMenu();
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!channelMenu.hidden){e.preventDefault();e.stopImmediatePropagation();if(!bouquetMenu.hidden)showChannelList(true);else setChannelMenu(false,true)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!channelMenu.hidden){e.preventDefault();e.stopImmediatePropagation();if(!bouquetMenu.hidden)goBackBouquet();else setChannelMenu(false,true)}},true);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');channelToggle.title='01 · YS1';
 })();
