@@ -1,0 +1,41 @@
+{
+  "description": "Sélection de liens YouTube publiés par la chaîne officielle Almajd Quran Channel HD. Aucun fichier audio ou vidéo n'est copié.",
+  "items": [
+    {
+      "id": "religion-youtube-zzLWD5eXke0",
+      "source": "youtube",
+      "category": "religion_coran_audio",
+      "youtubeId": "zzLWD5eXke0",
+      "title": "Al-Fatiha et Al-Baqara — Rayan Alaa El-Din Al-Rahawi (Warsh)",
+      "religionOrder": 1,
+      "sourceName": "Almajd Quran Channel HD",
+      "sourceUrl": "https://www.youtube.com/watch?v=zzLWD5eXke0",
+      "ageRating": "TP",
+      "published": true
+    },
+    {
+      "id": "religion-youtube-FXKbXel14pw",
+      "source": "youtube",
+      "category": "religion_coran_audio",
+      "youtubeId": "FXKbXel14pw",
+      "title": "Al-Imran — Rayan Alaa El-Din Al-Rahawi (Warsh)",
+      "religionOrder": 3,
+      "sourceName": "Almajd Quran Channel HD",
+      "sourceUrl": "https://www.youtube.com/watch?v=FXKbXel14pw",
+      "ageRating": "TP",
+      "published": true
+    },
+    {
+      "id": "religion-youtube-qkJ89MJkALg",
+      "source": "youtube",
+      "category": "religion_coran_audio",
+      "youtubeId": "qkJ89MJkALg",
+      "title": "An-Nisa — Rayan Alaa El-Din Al-Rahawi (Warsh)",
+      "religionOrder": 4,
+      "sourceName": "Almajd Quran Channel HD",
+      "sourceUrl": "https://www.youtube.com/watch?v=qkJ89MJkALg",
+      "ageRating": "TP",
+      "published": true
+    }
+  ]
+}

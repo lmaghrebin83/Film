@@ -415,17 +415,20 @@ function combinePublishedCatalogs(catalogs,now){
 async function loadPlaylist(){
  if(catalogRequest)return catalogRequest;
  catalogRequest=(async()=>{
-  const results=await Promise.allSettled(['playlist','replays'].map(async name=>{
-   const r=await fetch(YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit'});
+  const sources=['playlist','replays','religion-youtube'];
+  const results=await Promise.allSettled(sources.map(async name=>{
+   const local=name==='religion-youtube';
+   const r=await fetch(local?'religion-youtube.json':YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit'});
    if(!r.ok)throw Error(name);
    const data=await r.json();if(!Array.isArray(data.items))throw Error(name);
-   publicCatalogs.set(name,data.items);
+   // Les vidéos extérieures sont des liens YouTube explicitement sélectionnés, jamais des copies.
+   publicCatalogs.set(name,local?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):data.items);
   }));
   if(results.every(r=>r.status==='rejected')&&!hasLoaded){
    if(localWeatherAvailable())clockTick();else standby('La programmation est momentanément inaccessible.');
    return;
   }
-  playlist=combinePublishedCatalogs(['playlist','replays'].map(name=>publicCatalogs.get(name)||[]),broadcastNow());
+  playlist=combinePublishedCatalogs(sources.map(name=>publicCatalogs.get(name)||[]),broadcastNow());
   hasLoaded=true;renderSchedule();clockTick();nextLabel();primeDurations(playlist)
  })().finally(()=>{catalogRequest=null});
  return catalogRequest
