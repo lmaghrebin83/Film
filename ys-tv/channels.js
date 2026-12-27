@@ -1,6 +1,11 @@
 /* YS.TV — sélecteur des chaînes, bouquets et cartouches illustrées. */
 (()=>{'use strict';
 const art='var(--replay-art)';
+const tvParam=new URLSearchParams(location.search).get('tv');
+const tvAgent=navigator.userAgent||'';
+const smartTV=tvParam==='1'||(tvParam!=='0'&&/\bAFT[A-Z0-9]*\b|Fire\s?TV|Android TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(tvAgent));
+if(smartTV)document.documentElement.classList.add('ystv-smart-tv');
+
 const religion=window.YSTVReligion,groups=window.YSTVGroups;
 const religionFamily={id:'religion',title:religion.title,categories:religion.ids};
 const cats=[
@@ -111,7 +116,7 @@ function makeChannelCard(channel){
  const b=el('button','channel-card');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
  const picture=channel.id==='general'?el('span','replay-card-art channel-main-art',''):channel.id==='religion'?el('span','replay-card-art channel-religion-art'):categoryArt(channel.id);
  picture.setAttribute('aria-hidden','true');b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
- b.addEventListener('click',()=>channel.id==='general'?tuneChannel(channel):showBouquetChoices(channel));channelButtons.set(channel.id,b);return b
+ b.addEventListener('click',()=>smartTV||channel.id==='general'?tuneChannel(channel):showBouquetChoices(channel));channelButtons.set(channel.id,b);return b
 }
 const firstGroup=el('div','channel-grid');firstGroup.append(makeChannelCard(channels[0]));channelGrid.append(firstGroup);
 for(const family of families){
@@ -122,7 +127,7 @@ for(const family of families){
 }
 function setChannelMenu(open,focus=false){
  if(open){channelToast.hidden=true;showChannelList()}
- channelMenu.hidden=!open;zapControls.hidden=open;channelToggle.setAttribute('aria-expanded',String(open));
+ channelMenu.hidden=!open;zapControls.hidden=open||smartTV;channelToggle.setAttribute('aria-expanded',String(open));
  if(focus){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
 }
 function tuneChannel(channel,bouquet=null,focus=true){
@@ -148,6 +153,104 @@ channelToggle.addEventListener('click',()=>setChannelMenu(channelMenu.hidden,tru
 $('channel-close').addEventListener('click',()=>setChannelMenu(false,true));
 $('channel-prev').addEventListener('click',()=>zap(-1));
 $('channel-next').addEventListener('click',()=>zap(1));
+
+if(smartTV){
+ const root=document.documentElement;
+ const css=el('style');css.textContent=`
+ html.ystv-smart-tv,html.ystv-smart-tv body{overflow:hidden!important;width:100%;height:100%;overscroll-behavior:none}
+ .ystv-smart-tv .viewer-footer,.ystv-smart-tv .viewer-zap-controls,.ystv-smart-tv #viewer-fullscreen{display:none!important}
+ .ystv-smart-tv #viewer-frame>#live-iframe{pointer-events:none}
+ .ystv-smart-tv body>.viewer-header.viewer-shell{top:3%;left:3%;opacity:.85}
+ .ystv-smart-tv .viewer-logo{font-size:clamp(18px,2.1vw,38px);color:#eac374;background:#060a11c9}
+ .ystv-smart-tv #viewer-channels{font-size:clamp(16px,1.9vw,34px);max-width:45vw;min-height:44px;background:#07101de8;border-color:#d6b46d;padding:.5em .9em;color:#fff}
+ .ystv-smart-tv .viewer-screen-actions{top:3%;right:3%}
+ .ystv-smart-tv:not(.ystv-tv-info) .viewer-screen-actions{opacity:0}
+ .ystv-smart-tv.ystv-tv-menu .viewer-screen-actions{visibility:hidden}
+ .ystv-smart-tv.ystv-tv-menu body>.viewer-header{visibility:hidden}
+ .ystv-smart-tv #channel-picker{position:absolute;inset:0 auto 0 0;width:clamp(275px,29vw,570px);height:100%;max-height:none;box-sizing:border-box;padding:2.6vh 1.15vw;display:flex;flex-direction:column;overflow:hidden;border:0;border-right:1px solid #b49a65;background:linear-gradient(155deg,#081b30,#060b15 70%);box-shadow:12px 0 45px #000b;animation:none;z-index:20;color:white}
+ .ystv-smart-tv #channel-picker[hidden]{display:none!important}
+ .ystv-smart-tv .tv-brand{font:bold clamp(28px,3.8vw,64px)/1 system-ui,sans-serif;letter-spacing:.04em;color:#eccc83;text-align:center;padding:0 0 1.5vh;border-bottom:1px solid #d5aa5c}
+ .ystv-smart-tv #channel-picker>.channel-head{margin:1vh 0;justify-content:center;text-align:center}
+ .ystv-smart-tv #channel-picker>.channel-head h2{flex:1;font-size:clamp(20px,2.2vw,40px);color:#fff}
+ .ystv-smart-tv #channel-close,.ystv-smart-tv #channel-next,.ystv-smart-tv #channel-prev{display:none}
+ .ystv-smart-tv #channel-grid,.ystv-smart-tv .religion-bouquet-menu{flex:1;min-height:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding:5px 5px 8px;scroll-behavior:auto}
+ .ystv-smart-tv #channel-grid::-webkit-scrollbar,.ystv-smart-tv .religion-bouquet-menu::-webkit-scrollbar{display:none}
+ .ystv-smart-tv #channel-picker .channel-grid{display:flex;flex-direction:column;gap:1vh}
+ .ystv-smart-tv #channel-picker .channel-family{margin-top:1vh}
+ .ystv-smart-tv #channel-picker .channel-family h3{display:none}
+ .ystv-smart-tv #channel-picker .channel-card{display:flex;flex:none;align-items:center;min-height:clamp(58px,11vh,125px);height:clamp(58px,11vh,125px);padding:0 7px;isolation:isolate;border:1px solid #9a8159;border-radius:8px;background:#07101c;overflow:hidden}
+ .ystv-smart-tv #channel-picker .channel-card .replay-card-art{position:absolute;inset:0 0 0 auto;width:56%;height:100%;aspect-ratio:auto;opacity:.78;z-index:-1}
+ .ystv-smart-tv #channel-picker .channel-card:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08121f 22%,#08121feb 44%,#08121f30 100%)}
+ .ystv-smart-tv #channel-picker .channel-card .channel-num{position:static;flex:none;background:none;border:0;border-right:1px solid #d0aa60;border-radius:0;color:#ebc579;padding:0 .45em 0 .1em;font-size:clamp(19px,2.3vw,42px)}
+ .ystv-smart-tv #channel-picker .channel-card .replay-card-name{font-weight:750;font-size:clamp(15px,1.55vw,29px);min-height:0;padding:0 .45em;color:white;text-shadow:0 2px 4px #000;line-height:1.15}
+ .ystv-smart-tv #channel-picker .channel-card[aria-pressed=true]{border-color:#65e8ff}
+ .ystv-smart-tv #channel-picker .channel-card:focus,.ystv-smart-tv #channel-picker .replay-action:focus{outline:3px solid #28ebff;outline-offset:1px;box-shadow:0 0 9px 3px #14cfe288}
+ .ystv-smart-tv #channel-picker .religion-bouquet-menu .channel-head{display:flex;flex-direction:column;align-items:stretch}
+ .ystv-smart-tv #channel-picker .religion-bouquet-menu .channel-head button{font-size:clamp(15px,1.35vw,25px);min-height:44px;color:#fff}
+ .ystv-smart-tv .tv-help{margin-top:1.4vh;padding-top:1.2vh;border-top:1px solid #d0aa60;color:#f6e1aa;line-height:1.5;font:bold clamp(12px,1.15vw,22px) system-ui,sans-serif;text-align:center}
+ .ystv-smart-tv .tv-remote-hint{position:absolute;right:3%;bottom:8%;z-index:13;background:#07101de8;border-left:3px solid #e8c06e;border-radius:5px;color:white;padding:.5em .8em;max-width:60%;font:600 clamp(14px,1.5vw,27px)/1.45 system-ui,sans-serif;pointer-events:none}
+ .ystv-smart-tv .channel-tuned{left:3%;bottom:9%;font-size:clamp(18px,2vw,36px);border-color:#d6b46d;padding:.55em .9em;max-width:62%}
+ .ystv-smart-tv.ystv-tv-menu .channel-tuned,.ystv-smart-tv.ystv-tv-menu .tv-remote-hint{display:none!important}
+ @media(max-width:850px){.ystv-smart-tv #channel-picker{width:37vw;min-width:215px}.ystv-smart-tv #channel-picker .channel-card .replay-card-name{font-size:14px}}
+ `;document.head.append(css);
+ const brand=el('div','tv-brand','YS.TV');channelMenu.prepend(brand);
+ const help=el('div','tv-help','↑ ↓ Naviguer  ·  OK Regarder  ·  → Bouquets');const help2=el('div','','← / Retour Fermer');help.append(help2);channelMenu.append(help);
+ const hint=el('div','tv-remote-hint','OK / ← Chaînes  ·  ↑ ↓ Zapper  ·  → Son / lecture');hint.hidden=true;channelMenu.before(hint);
+ live.tabIndex=-1;
+ let idleTimer,infoTimer,digits='',digitTimer;
+ const menuOpen=()=>!channelMenu.hidden;
+ const visibleOptions=()=>!bouquetMenu.hidden?[bouquetBack,bouquetAll,...bouquetGrid.querySelectorAll('button')]:channels.map(c=>channelButtons.get(c.id)).filter(Boolean);
+ function retainFocus(){if(!menuOpen())channelToggle.focus({preventScroll:true});}
+ function syncMenu(){root.classList.toggle('ystv-tv-menu',menuOpen());}
+ function showInfo(message){
+  root.classList.add('ystv-tv-info');hint.textContent=message||'OK / ← Chaînes  ·  ↑ ↓ Zapper  ·  → Son / lecture';hint.hidden=false;
+  clearTimeout(infoTimer);infoTimer=setTimeout(()=>{root.classList.remove('ystv-tv-info');hint.hidden=true},5500);
+ }
+ function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},15000);}
+ function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?0:(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
+ function back(){if(menuOpen()&&!bouquetMenu.hidden){showChannelList(true);resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
+ let desiredSound=false;
+ function soundOrPlay(){
+  try{const doc=live.contentDocument;const play=doc?.querySelector('.actions .btn.primary');const audio=doc?.querySelector('.actions .btn.ghost');if(play&&!play.hidden&&!play.parentElement.hidden){play.click();desiredSound=true;showInfo('Lecture demandée · Son activé');return}
+   if(audio&&!audio.hidden&&!audio.parentElement.hidden){audio.click();desiredSound=audio.textContent.trim()==='Couper le son';showInfo(desiredSound?'Son activé':'Son coupé');return}
+  }catch{}showInfo('Lecture / son momentanément indisponible');
+ }
+ function restoreAudio(attempt=0){if(!desiredSound||attempt>14)return;try{const doc=live.contentDocument;const audio=doc?.querySelector('.actions .btn.ghost');if(audio&&!audio.hidden&&!audio.parentElement.hidden){if(audio.textContent.trim()==='Activer le son')audio.click();return}}catch{}setTimeout(()=>restoreAudio(attempt+1),700)}
+ live.addEventListener('load',()=>{retainFocus();restoreAudio()});
+ new MutationObserver(resetIdle).observe(channelMenu,{attributes:true,attributeFilter:['hidden']});
+ channelMenu.addEventListener('focusin',resetIdle);channelMenu.addEventListener('click',resetIdle);
+ function jumpNumber(){const n=Number(digits);digits='';clearTimeout(digitTimer);const ch=channels.find(c=>c.number===n);if(ch){tuneChannel(ch);resetIdle();showInfo()}else showInfo('Chaîne non disponible');}
+ document.addEventListener('keydown',e=>{
+  let key=e.key||'';const code=e.keyCode||e.which||0;
+  if(!key||key==='Unidentified'){key=({13:'Enter',19:'ArrowUp',20:'ArrowDown',21:'ArrowLeft',22:'ArrowRight',23:'Enter',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',166:'BrowserBack',461:'Back',10009:'Back',427:'ChannelUp',428:'ChannelDown'})[code]||'';}
+  if(code===10009||code===461||code===4)key='Back';
+  if(code===427||code===92)key='ChannelUp';if(code===428||code===93)key='ChannelDown';
+  if(code>=48&&code<=57&&!/^\d$/.test(key))key=String(code-48);
+  const number=/^\d$/.test(key),known=number||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack','ChannelUp','ChannelDown','PageUp','PageDown','MediaPlayPause','MediaPlay','AudioVolumeMute','ContextMenu','Tab'].includes(key);
+  if(!known)return;
+  if(!menuOpen()&&['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(number){digits=(digits+key).slice(0,2);clearTimeout(digitTimer);showInfo('Chaîne '+digits);if(digits.length===2)jumpNumber();else digitTimer=setTimeout(jumpNumber,1200);return}
+  if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){digits='';clearTimeout(digitTimer);back();return;}
+  if(['ChannelUp','PageUp','ChannelDown','PageDown'].includes(key)){zap(['ChannelUp','PageUp'].includes(key)?1:-1);resetIdle();showInfo();return}
+  if(['MediaPlayPause','MediaPlay','AudioVolumeMute'].includes(key)){soundOrPlay();return}
+  if(menuOpen()){
+   resetIdle();
+   if(key==='ArrowUp'||key==='ArrowDown'||key==='Tab'){chooseOption(key==='ArrowUp'||key==='Tab'&&e.shiftKey?-1:1);return}
+   if(key==='ArrowLeft'){back();return}
+   if(key==='ArrowRight'){if(bouquetMenu.hidden){const ch=channels.find(c=>channelButtons.get(c.id)===document.activeElement);if(ch&&ch.id!=='general')showBouquetChoices(ch);}return}
+   if(['Enter','Accept','Select'].includes(key)){const list=visibleOptions();const selected=list.includes(document.activeElement)?document.activeElement:list[0];selected?.click();resetIdle();showInfo();return}
+  }else{
+   if(key==='ArrowUp'||key==='ArrowDown'){zap(key==='ArrowUp'?1:-1);resetIdle();showInfo();return}
+   if(key==='ArrowRight'){soundOrPlay();return}
+   if(['ArrowLeft','Enter','Accept','Select','ContextMenu','Tab'].includes(key)){setChannelMenu(true,true);resetIdle();return}
+  }
+ },true);
+ // Ne pas laisser un iframe YouTube capturer les flèches de la télécommande.
+ window.addEventListener('focus',retainFocus);
+ channelToggle.addEventListener('focus',()=>{if(!menuOpen())root.classList.remove('ystv-tv-menu')});
+ setChannelMenu(false,false);retainFocus();showInfo();syncMenu();
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!channelMenu.hidden){e.preventDefault();e.stopImmediatePropagation();if(!bouquetMenu.hidden)showChannelList(true);else setChannelMenu(false,true)}},true);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');channelToggle.title='01 · YS1';
 })();
