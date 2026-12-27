@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YS.TV — MONDE</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#03070d;color:#eef8ff;font-family:system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+#screen{flex:1;min-height:0;position:relative;background:#02050a;display:grid;place-items:center}
+#player{display:block;width:100%;height:100%;border:0;background:#02050a}
+#notice{width:min(90%,560px);max-height:100%;overflow:auto;text-align:center;padding:clamp(10px,2.4vw,25px);border:1px solid #c9a76b;border-radius:12px;background:radial-gradient(ellipse at 70% 0%,#153e56,#081525 65%);box-shadow:0 0 30px #1bcaf420}
+#flag{font-size:clamp(23px,6vw,72px);line-height:1}
+h1{font-size:clamp(20px,4.6vw,48px);margin:7px 0 4px;color:#f6dfa2}
+p{margin:5px 0 12px;font-size:clamp(12px,1.8vw,20px)}
+a{color:#f9e3b0;text-decoration:none}
+#action{display:inline-block;padding:.65em 1em;border:1px solid #dfb86e;border-radius:8px;background:#103b54;font-weight:700;font-size:clamp(12px,1.8vw,20px)}
+a:focus-visible{outline:2px solid #39e8ff;outline-offset:3px}
+footer{flex:none;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px;padding-bottom:max(4px,env(safe-area-inset-bottom));background:#0b1928;border-top:1px solid #78613c;color:#c5d5e0;font-size:clamp(9px,1.4vw,15px)}
+footer span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer a{flex:none}
+</style>
+<script src="world.js?v=1" defer></script>
+</head>
+<body>
+<main id="screen">
+<iframe id="player" title="Lecteur officiel" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
+<section id="notice">
+<div id="flag" aria-hidden="true">🌐</div>
+<h1 id="name">YS MONDE</h1>
+<p id="message">Accès au diffuseur officiel.</p>
+<a id="action" target="_blank" rel="noopener noreferrer">Ouvrir le direct officiel ↗</a>
+<p id="note">La disponibilité des chaînes dépend des droits de diffusion et du pays.</p>
+</section>
+</main>
+<footer><span id="credit">YS MONDE · Direct officiel</span><a id="official" target="_blank" rel="noopener noreferrer">Site officiel ↗</a></footer>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ 'use strict';
+ const world=window.YSTVWorld;
+ const selected=world?.byId(new URLSearchParams(location.search).get('station'))||world?.byId(world.defaultId);
+ const $=id=>document.getElementById(id);
+ if(!selected){$('message').textContent='Chaîne indisponible. Choisissez une autre chaîne dans YS.TV.';$('action').hidden=$('official').hidden=true;return}
+ document.title='YS MONDE — '+selected.title;
+ $('flag').textContent=selected.flag;$('name').textContent=selected.title;
+ $('note').textContent=selected.note;$('action').href=$('official').href=selected.url;
+ $('credit').textContent=selected.title+' · '+selected.country+' · Diffuseur officiel';
+ if(selected.embed){
+   const url=new URL(selected.embed);
+   if(url.hostname==='www.youtube.com'){url.searchParams.set('autoplay','1');url.searchParams.set('playsinline','1');url.searchParams.set('rel','0');}
+   const frame=$('player');frame.title='Lecteur officiel — '+selected.title;frame.hidden=false;$('notice').hidden=true;frame.src=url.href;
+   // Ne pas contourner un blocage du diffuseur. Le lien officiel reste toujours visible.
+   frame.addEventListener('error',()=>{frame.hidden=true;frame.removeAttribute('src');$('notice').hidden=false;$('message').textContent='Le lecteur intégré est indisponible. Ouvrez le direct officiel.';});
+ }else{$('message').textContent='Cette chaîne se regarde sur la plateforme officielle du diffuseur.';}
+ const activity=()=>{if(parent!==window)parent.postMessage({type:'ystv-viewer-activity'},location.origin)};
+ for(const type of ['pointerdown','keydown','pointermove','touchstart'])document.addEventListener(type,activity,{capture:true,passive:true});
+});
+</script>
+</body>
+</html>
