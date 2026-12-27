@@ -56,7 +56,6 @@ let selectedChannel=null;
 const descriptions={
  film:'Films et longs métrages',serie:'Séries et épisodes',telefilm:'Téléfilms et fictions télévisées',shortcom:'Fictions de courte durée',documentaires:'Documentaires et découvertes',animation:'Dessins animés et films d’animation',spectacles:'Spectacles et captations',evenements:'Événements et programmes spéciaux',info:'Journaux télévisés et actualité',flash_info:'Bulletins et flashs d’information',edition_speciale:'Éditions spéciales de la rédaction',reportage:'Reportages et enquêtes',live:'Émissions en direct',infotainment:'Actualité et divertissement',magazines:'Magazines et émissions thématiques',jeux:'Jeux et quiz télévisés',divertissement:'Émissions de divertissement et variétés',telerealite:'Émissions de téléréalité',sports:'Sport et programmes sportifs',formats_courts:'Vidéos et émissions de courte durée',weekend:'Sélection de programmes du week-end',musique:'Clips, musique et concerts',meteo:'Bulletins et prévisions météo',service:'Conseils et émissions de service',cuisine:'Recettes et émissions culinaires',bricolage:'Travaux, astuces et bricolage',mecanique:'Mécanique et entretien',sciences:'Sciences et découvertes scientifiques',jeunesse:'Programmes destinés à la jeunesse',soutien_scolaire:'Cours et soutien scolaire',docufiction:'Documentaires mis en scène'
 };
-const palette=['radial-gradient(ellipse at top right,#356b5b,#103c39 58%,#071527)','radial-gradient(ellipse at top right,#896f43,#55472d 55%,#161e21)','radial-gradient(ellipse at top right,#4d7193,#203b54 55%,#071527)','radial-gradient(ellipse at top right,#756189,#423852 55%,#071527)'];
 function bouquetsFor(channel){
  if(channel.id==='general')return [];
  if(channel.id==='religion')return religion.buckets;
@@ -64,10 +63,14 @@ function bouquetsFor(channel){
  return ids.map(id=>({id,title:cats.find(c=>c[0]===id)?.[1]||channel.title,description:descriptions[id]||'Programmes de cette rubrique'}));
 }
 function bouquetArt(channel,bouquet,index){
- if(channel.id==='religion')return religionArt(el('span','replay-card-art'),bouquet.id);
- const picture=el('span','replay-card-art religion-card-art');
- picture.style.background=palette[index%palette.length];
- picture.append(el('span','religion-art-label',bouquet.title));return picture;
+ // Conserver les illustrations d’origine, y compris les anciennes chaînes fusionnées.
+ const picture=categoryArt(bouquet.id);
+ if(channel.id==='religion'){
+  picture.classList.add('religion-illustrated-art');
+  picture.style.backgroundPosition='center '+(index*100/3)+'%';
+ }
+ picture.setAttribute('aria-hidden','true');
+ return picture;
 }
 bouquetBack.addEventListener('click',()=>showChannelList(true));
 bouquetAll.addEventListener('click',()=>tuneChannel(selectedChannel));
