@@ -18,3 +18,17 @@
 .viewer-footer #share-channel:hover,.viewer-footer #install-app:hover{filter:brightness(1.12)}
 .viewer-footer #share-channel:focus-visible,.viewer-footer #install-app:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(forced-colors:active){.viewer-footer #share-channel,.viewer-footer #install-app{background-image:none;color:ButtonText;background-color:ButtonFace;border:1px solid ButtonText;font-size:.85rem;padding:4px}}
+
+/* Troisième cartouche de soutien : les trois boutons restent alignés. */
+.viewer-footer #share-channel,.viewer-footer #install-app,.viewer-footer #support-channel{
+  width:min(270px,calc((100vw - 36px) / 3));
+}
+.viewer-footer #support-channel{
+  box-sizing:border-box;display:inline-block;flex:0 0 auto;aspect-ratio:768 / 280;min-height:44px;
+  padding:0;border:0;border-radius:12px;background-color:transparent;
+  background-image:url('soutenir-ystv.webp');background-repeat:no-repeat;background-position:center;background-size:100% auto;
+  font-size:0;text-decoration:none;vertical-align:middle;cursor:pointer;
+}
+.viewer-footer #support-channel:hover{filter:brightness(1.12)}
+.viewer-footer #support-channel:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(forced-colors:active){.viewer-footer #support-channel{background-image:none;color:ButtonText;background-color:ButtonFace;border:1px solid ButtonText;font-size:.85rem;padding:4px;display:grid;place-items:center}}
