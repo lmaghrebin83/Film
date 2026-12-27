@@ -65,7 +65,6 @@ zapNext.type=zapPrev.type='button';zapNext.setAttribute('aria-label','Chaîne su
 zapControls.append(zapNext,zapPrev);zapControls.hidden=true;channelMenu.before(zapControls);
 let activeChannel=channels[0],activeBouquet=null,channelTimer;
 const channelButtons=new Map();
-const coranModeButtons=[];
 // Toutes les antennes thématiques utilisent la présentation des bouquets Religion.
 const bouquetMenu=el('section','religion-bouquet-menu');bouquetMenu.hidden=true;channelGrid.after(bouquetMenu);
 const bouquetActions=el('div','channel-head'),bouquetBack=el('button','replay-action','‹ Retour aux chaînes'),bouquetAll=el('button','replay-action','Regarder toute la chaîne');
@@ -77,7 +76,7 @@ const descriptions={
 };
 function bouquetsFor(channel){
  if(channel.id==='general')return [];
- if(channel.id==='religion_coran')return religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id));
+ if(channel.id==='religion_coran')return religion.buckets.filter(b=>b.id==='religion_coran_audio');
  if(channel.id==='religion')return selectedReligiousGroup==='religion_coran'?religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id)):religion.thematicChannels;
  const ids=groups.byId(channel.id)?.categories||[channel.id];
  return ids.map(id=>({id,title:cats.find(c=>c[0]===id)?.[1]||channel.title,description:descriptions[id]||'Programmes de cette rubrique'}));
@@ -130,15 +129,6 @@ for(const family of families){
  const group=el('section','channel-family'),title=el('h3','',family.id==='religion'?'Religion':family.title),grid=el('div','channel-grid');
  for(const channel of channels.filter(c=>c.family===family.id)){
   grid.append(makeChannelCard(channel));
-  if(channel.id==='religion_coran'){
-   const modes=el('div','coran-mode-links');modes.setAttribute('role','group');modes.setAttribute('aria-label','Modes de lecture du Coran');
-   for(const [id,label] of [['religion_coran_images','Pages du Coran']]){
-    const b=el('button','replay-action',label);b.type='button';
-    b.addEventListener('click',()=>tuneChannel(channel,religion.buckets.find(x=>x.id===id)));
-    modes.append(b);coranModeButtons.push(b);
-   }
-   grid.append(modes);
-  }
  }
  group.append(title,grid);channelGrid.append(group)
 }
@@ -159,7 +149,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  channelToggle.title='YS.TV — Liste des chaînes';
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','31');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','32');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
