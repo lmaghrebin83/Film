@@ -1,0 +1,30 @@
+name: YS.TV Android TV - prototype
+on:
+  push:
+    branches: [ystv-android-tv-test]
+    paths:
+      - 'ys-tv/android-tv/**'
+      - '.github/workflows/ystv-android-tv-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier syntaxe JavaScript
+        run: node --check ys-tv/android-tv/assets/remote.js
+      - name: Construire et vérifier APK
+        run: bash ys-tv/android-tv/build.sh
+      - name: Publier prototype signé (préversion)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=ystv-android-tv-v0.1.0-test
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "La préversion existe déjà : aucune substitution de signature."
+          else
+            gh release create "$tag" ys-tv/android-tv/dist/YS.TV-AndroidTV-test.apk ys-tv/android-tv/dist/YS.TV-AndroidTV-test.apk.sha256 --target "$GITHUB_SHA" --prerelease --title "YS.TV Android TV — prototype gratuit" --notes "APK de test signé, non certifié Google Play. Android TV / Google TV compatibles. Tests physiques à réaliser. Pour installer : autoriser uniquement l'installation de cette application depuis une source de confiance ; la clé de ce prototype n'est pas réutilisable pour une mise à jour."
+          fi
