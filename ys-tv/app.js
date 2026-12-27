@@ -269,7 +269,7 @@ const religious=chosen.every(i=>religion.isBucket(i.category));
 let sorted=uniqueRotationItems(categories.includes('publicite')?chosen:religious?generalReligionOrder(chosen,seed):preferOwned(ordered(chosen,seed)));
 // YS1 utilise les mêmes programmes que les chaînes thématiques, exclusivement dans leur tranche d'origine.
 const known=sorted.every(i=>durationOf(i)>0),key=s.start+'-'+end;
-if(!known||rotationState?.key===key&&rotationState.current){
+if(!known||rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd)){
  return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key,pool:sorted,loop:categories.includes('publicite'),ads}};
 }
 // Ne jamais faire tourner une unique vidéo en boucle pendant une tranche de YS1.
