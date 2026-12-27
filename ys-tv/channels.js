@@ -87,7 +87,7 @@ function bouquetArt(channel,bouquet,index){
  if(channel.family==='religion'){
   const artIndex={religion_coran:0,religion_coran_audio:0,religion_coran_images:1,religion_histoires:2,religion_fetes:3}[bouquet.id];
   if(artIndex!==undefined){picture.classList.add('religion-illustrated-art');picture.style.backgroundPosition='center '+(artIndex*100/3)+'%';}
-  else if(bouquet.id==='religion_mangas'){picture.classList.add('religion-manga-art');imageStyle(picture,cats.findIndex(([id])=>id==='animation'));picture.style.setProperty('background-size',picture.style.backgroundSize,'important');}
+  else if(bouquet.id==='religion_mangas'){picture.classList.add('religion-manga-art');picture.replaceChildren();}
  }
  picture.setAttribute('aria-hidden','true');
  return picture;
