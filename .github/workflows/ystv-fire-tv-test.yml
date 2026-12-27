@@ -1,0 +1,32 @@
+name: YS.TV Fire TV - prototype
+on:
+  push:
+    branches: [ystv-fire-tv-test]
+    paths:
+      - 'ys-tv/fire-tv/**'
+      - '.github/workflows/ystv-fire-tv-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier syntaxe
+        run: |
+          bash -n ys-tv/fire-tv/build.sh
+          node --check ys-tv/android-tv/assets/remote.js
+      - name: Construire et vérifier APK Fire TV
+        run: bash ys-tv/fire-tv/build.sh
+      - name: Publier préversion Fire TV
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=ystv-fire-tv-v0.1.0-test
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "La préversion existe déjà : aucune substitution."
+          else
+            gh release create "$tag" ys-tv/fire-tv/dist/YS.TV-FireTV-test.apk ys-tv/fire-tv/dist/YS.TV-FireTV-test.apk.sha256 --target "$GITHUB_SHA" --prerelease --title "YS.TV Amazon Fire TV — prototype gratuit" --notes "APK de test signé pour Amazon Fire TV sous Fire OS compatible Android 6+. Vega OS non compatible. Installation manuelle, hors Amazon Appstore. Test physique restant à effectuer. La clé de test ne convient pas à une mise à jour régulière."
+          fi
