@@ -7,7 +7,7 @@ const note=playerBox?.parentElement.querySelector('.hint');
 const badge=document.querySelector('#direct .section-header .tag');
 const labels={"film":"Film","serie":"Série","telefilm":"Téléfilm","shortcom":"Format court de fiction (shortcom)","documentaires":"Documentaire","animation":"Animation","spectacles":"Spectacle / captation","evenements":"Événement spécial","archives":"Archives","info":"JT / Information","flash_info":"Flash info","edition_speciale":"Édition spéciale","reportage":"Reportage","live":"Live / Direct","magazines":"Magazine","jeux":"Jeu télévisé","divertissement":"Divertissement et variétés","telerealite":"Téléréalité","musique":"Musique","sports":"Sport","meteo":"Météo","service":"Émission de service","cuisine":"Cuisine","bricolage":"Bricolage","mecanique":"Mécanique","formats_courts":"Programme court","sciences":"Sciences","jeunesse":"Jeunesse","weekend":"Programme du week-end","soutien_scolaire":"Soutien scolaire","infotainment":"Info-divertissement","docufiction":"Docufiction","publicite":"Publicité","autre":"Autre"};
 const religion=window.YSTVReligion,groups=window.YSTVGroups;
-const PAID_AD='publicite_revenus';labels[PAID_AD]='Publicité avec revenus';const isAdvertising=i=>['publicite',PAID_AD].includes(i?.category);
+const PAID_AD='publicite_revenus';labels[PAID_AD]='Publicité';const isAdvertising=i=>['publicite',PAID_AD].includes(i?.category);
 for(const bouquet of religion.buckets)labels[bouquet.id]=bouquet.title;
 labels.religion=religion.title;
 for(const ch of religion.thematicChannels||[])labels[ch.id]=ch.title;
@@ -17,7 +17,7 @@ const channelParams=new URLSearchParams(location.search);
 const parentChannel=groups.canonical(channelParams.get('channel'));
 const requestedBouquet=channelParams.get('bouquet');
 // Le choix explicite d’une sous-rubrique ne doit pas être redirigé vers sa chaîne fusionnée.
-const requestedChannel=parentChannel==='publicite'&&requestedBouquet===PAID_AD?PAID_AD:groups.byId(parentChannel)?.categories.includes(requestedBouquet)?requestedBouquet:parentChannel;
+const requestedChannel=parentChannel===PAID_AD||parentChannel==='publicite'?'publicite':groups.byId(parentChannel)?.categories.includes(requestedBouquet)?requestedBouquet:parentChannel;
 const channelCategory=Object.prototype.hasOwnProperty.call(labels,requestedChannel)?requestedChannel:null;
 const channelTitle=channelCategory?'YS.TV · '+labels[channelCategory]:'YS1';
 // Horloge de diffusion commune : Date HTTPS du serveur, corrigée du délai réseau.
@@ -88,7 +88,7 @@ let previousYoutubeVolume=null;
 setInterval(()=>{if(!yt){previousYoutubeVolume=null;return}try{const current=yt.getVolume()+':'+yt.isMuted();if(previousYoutubeVolume!==null&&current!==previousYoutubeVolume)notifyViewerActivity();previousYoutubeVolume=current}catch{}},500);
 function stop(){if(youtubeSession)clearTimeout(youtubeSession.metadataTimer);youtubeSession=null;hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){playerBox.classList.add('landscape-standby');const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}playBlocked=false;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
-function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>channelCategory?groups.accepts(channelCategory,i.category):i.category!==PAID_AD)){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
+function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>channelCategory==='publicite'?isAdvertising(i)&&publicSafe(i):channelCategory?groups.accepts(channelCategory,i.category):i.category!==PAID_AD)){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
 // Spots vidéo publiés dans le dépôt GitHub : chemin local strict, sans source extérieure.
 const localAdPath=/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/;
 function parseLocalAd(i){
@@ -129,7 +129,10 @@ function regularAdCycle(all,seed){const priority=priorityAds(all,seed,false),ids
 function adCycle(all,seed){
  // Le film officiel rassemble déjà les 41 cartouches : éviter de les rediffuser une par une sur l'antenne Pub.
  // La chaîne Publicité conserve son propre identifiant et toutes les campagnes prioritaires.
- return [groupPromo,ownChannelPromo('publicite'),...regularAdCycle(all,seed)].filter(Boolean);
+ const regular=regularAdCycle(all,seed),seen=new Set(regular.map(i=>i.id));
+ // Même antenne pour tous les spots publiés ; aucune distinction commerciale côté téléspectateur.
+ const remaining=ordered(all.filter(i=>isAdvertising(i)&&publicSafe(i)&&['mp4','youtube','banner','ystv-promo'].includes(i.source)&&!seen.has(i.id)),seed);
+ return uniqueRotationItems([groupPromo,ownChannelPromo('publicite'),...regular,...remaining].filter(Boolean));
 }
 function themeAdsFor(channel,all){
  const preferred=priorityAds(all,0),own=ownChannelPromo(channel);
@@ -460,7 +463,7 @@ function themePlanAt(t,all,channel=channelCategory,preview=false){
 
 /* Guide en lecture seule : aucune lecture en arrière-plan, aucun changement de chaîne. */
 function programmeGuide(channelId){
- const channel=channelId==='general'?null:channelId;
+ const channel=channelId==='general'?null:channelId===PAID_AD?'publicite':channelId;
  if(channel!==null&&!Object.prototype.hasOwnProperty.call(labels,channel))return {rows:[],note:'Chaîne indisponible.'};
  const now=broadcastNow(),isActive=channel===channelCategory,rows=[];
  const itemOf=p=>p?.item?.programme||p?.item;
@@ -543,7 +546,7 @@ function holdYoutubeTransition(plan,key,force){
  const end=activeSegment.end;
  return !Number.isFinite(end)||broadcastNow()<end+120000;
 }
-function clockTick(force=false){if(!hasLoaded&&!localWeatherAvailable())return;const p=scheduledNow(),key=segmentKey(p);if(holdYoutubeTransition(p,key,force))return;if(!key){if(activeId||!activeSegment){activeSegment=p;standby(channelCategory===PAID_AD?'Aucune publicité partenaire publiée pour le moment.':channelCategory?'Aucun programme disponible sur cette chaîne pour le moment.':'Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(broadcastNow()-lastSync>10000){lastSync=broadcastNow();alignMedia()}}
+function clockTick(force=false){if(!hasLoaded&&!localWeatherAvailable())return;const p=scheduledNow(),key=segmentKey(p);if(holdYoutubeTransition(p,key,force))return;if(!key){if(activeId||!activeSegment){activeSegment=p;standby(channelCategory?'Aucun programme disponible sur cette chaîne pour le moment.':'Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(broadcastNow()-lastSync>10000){lastSync=broadcastNow();alignMedia()}}
 function followingScheduled(){
  const p=activeSegment||scheduledNow();
  if(p.item?.source==='ystv-intro')return p.item.programme;
@@ -689,7 +692,7 @@ async function probeDuration(item){
 async function primeDurations(items){
  if(probeRunning||activeId)return;probeRunning=true;
  try{
-  const pending=uniqueRotationItems(items.filter(i=>publicSafe(i)&&!durationOf(i)&&['mp4','youtube'].includes(i.source)&&(!channelCategory||groups.accepts(channelCategory,i.category))));
+  const pending=uniqueRotationItems(items.filter(i=>publicSafe(i)&&!durationOf(i)&&['mp4','youtube'].includes(i.source)&&(!channelCategory||(channelCategory==='publicite'?isAdvertising(i):groups.accepts(channelCategory,i.category)))));
   for(let n=0;n<pending.length;n+=1){
    if(activeId)break;
    await Promise.all(pending.slice(n,n+1).map(async i=>{const key=rotationMediaKey(i);if(durationOf(i)||(probing.get(key)||0)>broadcastNow()-300000)return;probing.set(key,broadcastNow());await probeDuration(i);}));
