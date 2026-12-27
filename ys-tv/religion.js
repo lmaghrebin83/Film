@@ -10,7 +10,7 @@ const buckets=[
  {id:'religion_fetes',title:'Autres religions, fêtes et événements',tag:'RELIGIONS',description:'Judaïsme, christianisme, Noël, Hanoukka et autres traditions'}
 ];
 const ids=buckets.map(b=>b.id), aliases={'coran_audio':ids[0],'coran_images':ids[1],'histoires_islamiques':ids[2],'mangas_islamiques':'religion_mangas','religions_fetes':'religion_fetes'};
-const thematicChannels=[{id:'religion_coran',title:'Coran',description:'Récitations et lecture des pages',categories:[ids[0],ids[1]]},...buckets.slice(2).map(b=>({...b,categories:[b.id]}))];
+const thematicChannels=[{id:'religion_coran',title:'Coran',description:'Récitations du Coran',categories:[ids[0]]},...buckets.slice(2).map(b=>({...b,categories:[b.id]})),{...buckets[1],title:'Regardez le Coran',description:'Pages du Coran lisibles dans l’ordre',categories:[ids[1]]}];
 const mangaTitle=/\b(mangas?|dessins?\s+animes?|animation|cartoons?)\b/i;
 const quranPageBase='https://www.quranhub.app/quran-pages-images/ayat/warsh/';
 const quranPages=()=>Array.from({length:604},(_,i)=>({id:'quran-warsh-page-'+String(i+1).padStart(3,'0'),category:'religion_coran_images',source:'quran-page',title:'Coran — Warsh · Page '+(i+1)+' / 604',url:quranPageBase+(i+1)+'.png',sourceName:'QuranHub — Ayat / Warsh',religionOrder:i+1,duration:120,published:true,ageRating:'TP'}));
@@ -32,7 +32,7 @@ function normalize(item){
  const title=match?item.title.slice(match[0].length).trim():item.title;
  return {...item,category:id,title:title||buckets.find(b=>b.id===id).title,religionOrder:ordered?order:null,...(id===ids[1]&&item.source==='banner'?{durationSeconds:120}:{})}
 }
-function accepts(channel,category){return channel==='religion'?isBucket(category):channel==='religion_coran'?['religion_coran_audio','religion_coran_images'].includes(category):channel===category}
+function accepts(channel,category){return channel==='religion'?isBucket(category):channel==='religion_coran'?category===ids[0]:channel===category}
 function orderItems(items){
  return [...items].sort((a,b)=>{
  const group=ids.indexOf(a.category)-ids.indexOf(b.category);
@@ -45,7 +45,7 @@ function orderItems(items){
 function generalOrder(items,seed=0,channels=thematicChannels){
  // Chaque thématique a une sélection tournante, pour éviter des heures de Coran avant les autres rubriques.
  const pick=(p,n)=>{if(!p.length)return [];const offset=((seed*n)%p.length+p.length)%p.length;return [...p.slice(offset),...p.slice(0,offset)].slice(0,Math.min(n,p.length))};
- const pools=channels.map(ch=>ch.id==='religion_coran'?[...pick(orderItems(items.filter(i=>i.category===ids[0])),2),...pick(orderItems(items.filter(i=>i.category===ids[1])),1)]:pick(orderItems(items.filter(i=>ch.categories.includes(i.category))),3));
+ const pools=channels.map(ch=>pick(orderItems(items.filter(i=>ch.categories.includes(i.category))),3));
  return Array.from({length:3},(_,n)=>pools.map(p=>p[n]).filter(Boolean)).flat();
 }
 function isImageSource(category){return isBucket(category)&&category!==ids[0]}
