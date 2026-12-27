@@ -11,7 +11,11 @@ for(const bouquet of religion.buckets)labels[bouquet.id]=bouquet.title;
 labels.religion=religion.title;
 for(const group of groups.groups)labels[group.id]=group.title;
 // Chaque chaîne thématique utilise exclusivement les programmes publiés de sa catégorie ou de son bouquet.
-const requestedChannel=groups.canonical(new URLSearchParams(location.search).get('channel'));
+const channelParams=new URLSearchParams(location.search);
+const parentChannel=groups.canonical(channelParams.get('channel'));
+const requestedBouquet=channelParams.get('bouquet');
+// Le choix explicite d’une sous-rubrique ne doit pas être redirigé vers sa chaîne fusionnée.
+const requestedChannel=groups.byId(parentChannel)?.categories.includes(requestedBouquet)?requestedBouquet:parentChannel;
 const channelCategory=Object.prototype.hasOwnProperty.call(labels,requestedChannel)?requestedChannel:null;
 const channelTitle=channelCategory?'YS.TV · '+labels[channelCategory]:'YS1';
 // Horloge de diffusion commune : Date HTTPS du serveur, corrigée du délai réseau.
