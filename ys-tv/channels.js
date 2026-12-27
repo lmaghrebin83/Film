@@ -86,6 +86,54 @@ const bouquetActions=el('div','channel-head'),bouquetBack=el('button','replay-ac
 bouquetBack.type='button';bouquetAll.type='button';bouquetActions.append(bouquetBack,bouquetAll);bouquetMenu.append(bouquetActions);
 const bouquetGrid=el('div','channel-grid');bouquetMenu.append(bouquetGrid);
 let selectedChannel=null,selectedReligiousGroup=null;
+
+/* Mini-guide en lecture seule : la diffusion actuelle continue. */
+const gs=el('style');gs.textContent=`
+#ystv-mini-guide{position:absolute;z-index:24;right:0;top:52px;width:min(48%,600px);max-height:calc(100% - 65px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#102b44,#07101f 80%);color:white;border:1px solid #d6b46d;border-radius:10px 0 0 10px;box-shadow:-12px 0 40px #0009;padding:16px;touch-action:pan-y;font:500 14px/1.35 system-ui}
+#ystv-mini-guide[hidden]{display:none!important}
+#ystv-mini-guide .guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #d6b46d;padding-bottom:10px}
+#ystv-mini-guide h2{margin:0;color:#eccc83;font-size:clamp(17px,2vw,28px)}
+#ystv-mini-guide .guide-row{padding:10px 0;border-bottom:1px solid #31516a}
+#ystv-mini-guide small{display:block;color:#a8e8f4;font-size:.82em}
+#ystv-mini-guide strong{display:block;font-size:1.04em;margin-top:3px;overflow-wrap:anywhere}
+#ystv-mini-guide p{margin:12px 0;color:#c5d5e0;font-size:.85em}
+#ystv-mini-guide button{color:white;background:#102840;border:1px solid #d6b46d;border-radius:7px;padding:8px 12px;font:600 1em system-ui;cursor:pointer}
+#channel-picker .channel-card{touch-action:pan-y}
+#channel-picker .guide-hint{margin:0 0 8px;font:600 12px system-ui;color:#b9daef}
+.ystv-smart-tv #ystv-mini-guide{top:0;width:clamp(320px,44vw,800px);max-height:100%;padding:2.5vh 1.5vw;font-size:clamp(17px,1.65vw,27px)}
+.ystv-smart-tv #ystv-mini-guide h2{font-size:clamp(21px,2.4vw,36px)}
+.ystv-smart-tv #channel-picker .guide-hint{display:none}
+@media(max-width:620px){html:not(.ystv-smart-tv) #ystv-mini-guide{width:calc(100% - 16px);right:8px;top:56px;max-height:calc(100% - 65px);border-radius:10px;padding:12px}}
+`;document.head.append(gs);
+const guide=el('section');guide.id='ystv-mini-guide';guide.hidden=true;guide.setAttribute('role','region');guide.setAttribute('aria-label','Programme à venir');guide.tabIndex=-1;
+const gh=el('div','guide-head'),gt=el('h2','','Programme à venir'),gc=el('button','','‹ Retour');gc.type='button';gh.append(gt,gc);
+const gr=el('div'),gn=el('p'),gw=el('button','','Regarder la chaîne');gw.type='button';guide.append(gh,gr,gn,gw);channelMenu.after(guide);
+channelGrid.before(el('p','guide-hint','→ Programme à venir : glissez à droite sur une cartouche (ou utilisez la flèche droite).'));
+let guideTarget=null,guideOrigin=null,guideSig='',guideTimer=null;
+const gf=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function refreshGuide(){
+ if(!guideTarget||guide.hidden)return;
+ let d;try{d=live.contentWindow?.YSTVGuide?.get(guideTarget.bouquet?.id||guideTarget.channel.id)}catch{}
+ d=d||{rows:[],note:'Chargement de la programmation…'};
+ const sig=JSON.stringify(d);if(sig===guideSig)return;guideSig=sig;gr.replaceChildren();
+ for(const r of d.rows||[]){const line=el('div','guide-row');line.append(el('small','',(Number.isFinite(r.at)?gf.format(new Date(r.at))+' · ':'')+r.label),el('strong','',r.title));gr.append(line);}
+ gn.textContent=d.note||'';
+}
+function closeGuide(restore=false){if(guide.hidden)return;guide.hidden=true;clearInterval(guideTimer);guideTimer=null;guideTarget=null;guideSig='';const o=guideOrigin;guideOrigin=null;if(restore&&o?.isConnected)o.focus({preventScroll:true})}
+function openGuide(channel,bouquet=null,origin=null,keyboard=false){if(!channel)return;closeGuide();guideTarget={channel,bouquet};guideOrigin=origin;gt.textContent=channelLabel(channel)+' · '+(bouquet?.title||channel.title);guide.hidden=false;guide.scrollTop=0;refreshGuide();guideTimer=setInterval(refreshGuide,2500);if(keyboard)guide.focus({preventScroll:true})}
+function tuneGuide(){const t=guideTarget;if(t)tuneChannel(t.channel,t.bouquet||null)}
+gc.addEventListener('click',()=>closeGuide(true));gw.addEventListener('click',tuneGuide);
+function bindGuideCard(card,channel,bouquet=null){card._guideSelection={channel,bouquet};card.setAttribute('aria-keyshortcuts','ArrowRight');let p=null,suppress=0;
+ card.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){p={x:e.clientX,y:e.clientY,id:e.pointerId};try{card.setPointerCapture(e.pointerId)}catch{}}});
+ card.addEventListener('pointercancel',()=>{p=null});
+ card.addEventListener('pointerup',e=>{if(!p||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p=null;if(dx>45&&dx>Math.abs(dy)*1.25){suppress=Date.now()+650;openGuide(channel,bouquet,card);}});
+ card.addEventListener('click',e=>{if(Date.now()<suppress){e.preventDefault();e.stopImmediatePropagation()}},true);
+}
+let gp=null;guide.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')gp={x:e.clientX,y:e.clientY}});
+guide.addEventListener('pointerup',e=>{if(!gp)return;const dx=e.clientX-gp.x,dy=e.clientY-gp.y;gp=null;if(dx< -45&&-dx>Math.abs(dy)*1.25)closeGuide(true)});
+guide.addEventListener('pointercancel',()=>{gp=null});
+function guideFromFocus(){const card=document.activeElement,s=card?._guideSelection;if(!s)return false;openGuide(s.channel,s.bouquet,card,true);return true}
+
 const descriptions={
  film:'Films et longs métrages',serie:'Séries et épisodes',telefilm:'Téléfilms et fictions télévisées',shortcom:'Fictions de courte durée',documentaires:'Documentaires et découvertes',animation:'Dessins animés et films d’animation',spectacles:'Spectacles et captations',evenements:'Événements et programmes spéciaux',info:'Journaux télévisés et actualité',flash_info:'Bulletins et flashs d’information',edition_speciale:'Éditions spéciales de la rédaction',reportage:'Reportages et enquêtes',live:'Émissions en direct',infotainment:'Actualité et divertissement',magazines:'Magazines et émissions thématiques',jeux:'Jeux et quiz télévisés',divertissement:'Émissions de divertissement et variétés',telerealite:'Émissions de téléréalité',sports:'Sport et programmes sportifs',formats_courts:'Vidéos et émissions de courte durée',weekend:'Sélection de programmes du week-end',musique:'Clips, musique et concerts',meteo:'Bulletins et prévisions météo',service:'Conseils et émissions de service',cuisine:'Recettes et émissions culinaires',bricolage:'Travaux, astuces et bricolage',mecanique:'Mécanique et entretien',sciences:'Sciences et découvertes scientifiques',jeunesse:'Programmes destinés à la jeunesse',soutien_scolaire:'Cours et soutien scolaire',docufiction:'Documentaires mis en scène'
 };
@@ -111,11 +159,13 @@ function goBackBouquet(){if(selectedReligiousGroup){showBouquetChoices(selectedC
 bouquetBack.addEventListener('click',goBackBouquet);
 bouquetAll.addEventListener('click',()=>tuneChannel(selectedChannel,selectedReligiousGroup?religion.thematicChannels.find(b=>b.id===selectedReligiousGroup):null));
 function showChannelList(focus=false){
+ closeGuide();
  const previous=selectedChannel;selectedChannel=null;selectedReligiousGroup=null;
  channelGrid.hidden=false;bouquetMenu.hidden=true;channelHeading.textContent='Choisir une chaîne';
  if(focus){const card=channelButtons.get(previous?.id||activeChannel.id);card?.focus({preventScroll:true});card?.scrollIntoView({block:'nearest',inline:'nearest'})}
 }
 function showBouquetChoices(channel,subgroup=null){
+ closeGuide();
  selectedChannel=channel;selectedReligiousGroup=subgroup;
  bouquetBack.textContent=subgroup?'‹ Retour à Religion':'‹ Retour aux chaînes';
  bouquetAll.textContent=subgroup?'Regarder toute la chaîne Coran':'Regarder toute la chaîne';
@@ -128,7 +178,7 @@ function showBouquetChoices(channel,subgroup=null){
   const b=el('button','channel-card');b.type='button';b.setAttribute('aria-label',bouquet.title);
   b.setAttribute('aria-pressed',String(activeChannel.id===channel.id&&(activeBouquet?.id===bouquet.id||(!activeBouquet&&bouquet.id===channel.id))));
   b.append(bouquetArt(channel,bouquet,index),el('span','replay-card-name',bouquet.description));
-  b.addEventListener('click',()=>bouquet.id==='religion_coran'&&!subgroup?showBouquetChoices(channel,'religion_coran'):tuneChannel(channel,bouquet.id===channel.id?null:bouquet));bouquetGrid.append(b)
+  b.addEventListener('click',()=>bouquet.id==='religion_coran'&&!subgroup?showBouquetChoices(channel,'religion_coran'):tuneChannel(channel,bouquet.id===channel.id?null:bouquet));bindGuideCard(b,channel,bouquet.id===channel.id?null:bouquet);bouquetGrid.append(b)
  });
  channelMenu.scrollTop=0;bouquetBack.focus({preventScroll:true})
 }
@@ -136,7 +186,7 @@ function makeChannelCard(channel){
  const b=el('button','channel-card');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
  const picture=channel.id==='general'?el('span','replay-card-art channel-main-art',''):channel.id==='religion'?el('span','replay-card-art channel-religion-art'):channel.family==='religion'?bouquetArt(channel,channel,0):categoryArt(channel.id);
  picture.setAttribute('aria-hidden','true');b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
- b.addEventListener('click',()=>tuneChannel(channel));channelButtons.set(channel.id,b);return b
+ b.addEventListener('click',()=>tuneChannel(channel));channelButtons.set(channel.id,b);bindGuideCard(b,channel);return b
 }
 const firstGroup=el('div','channel-grid');firstGroup.append(makeChannelCard(channels[0]));channelGrid.append(firstGroup);
 for(const family of families){
@@ -148,6 +198,7 @@ for(const family of families){
  group.append(title,grid);channelGrid.append(group)
 }
 function setChannelMenu(open,focus=false){
+ if(!open)closeGuide();
  if(open){channelToast.hidden=true;showChannelList()}
  channelMenu.hidden=!open;zapControls.hidden=true;channelToggle.setAttribute('aria-expanded',String(open));revealChannelBadge();
  if(focus){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
@@ -164,7 +215,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  channelToggle.title='YS.TV — Liste des chaînes';
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL('embed.html',location.href);url.searchParams.set('v','40');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL('embed.html',location.href);url.searchParams.set('v','42');if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
@@ -216,7 +267,7 @@ if(smartTV){
  @media(max-width:850px){.ystv-smart-tv #channel-picker{width:37vw;min-width:215px}.ystv-smart-tv #channel-picker .channel-card .replay-card-name{font-size:14px}}
  `;document.head.append(css);
  // Le logo unique est déjà le bouton d'ouverture du menu, au-dessus du lecteur.
- const help=el('div','tv-help','↑ ↓ Naviguer  ·  OK Regarder');const help2=el('div','','← / Retour Fermer');help.append(help2);channelMenu.append(help);
+ const help=el('div','tv-help','↑ ↓ Naviguer  ·  → Programme  ·  OK Regarder');const help2=el('div','','← / Retour Fermer');help.append(help2);channelMenu.append(help);
  const hint=el('div','tv-remote-hint','OK / ← Chaînes  ·  ↑ ↓ Zapper');hint.hidden=true;channelMenu.before(hint);
  live.tabIndex=-1;
  let idleTimer,infoTimer,digits='',digitTimer;
@@ -229,9 +280,9 @@ if(smartTV){
   root.classList.add('ystv-tv-info');hint.textContent=message;hint.hidden=false;
   clearTimeout(infoTimer);infoTimer=setTimeout(()=>{root.classList.remove('ystv-tv-info');hint.hidden=true},5500);
  }
- function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},15000);}
+ function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},guide.hidden?15000:60000);}
  function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?0:(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
- function back(){if(menuOpen()&&!bouquetMenu.hidden){goBackBouquet();resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
+ function back(){if(!guide.hidden){closeGuide(true);resetIdle();return}if(menuOpen()&&!bouquetMenu.hidden){goBackBouquet();resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
  live.addEventListener('load',retainFocus);
  new MutationObserver(resetIdle).observe(channelMenu,{attributes:true,attributeFilter:['hidden']});
  channelMenu.addEventListener('focusin',resetIdle);channelMenu.addEventListener('click',resetIdle);
@@ -253,9 +304,10 @@ if(smartTV){
   if(['MediaPlayPause','MediaPlay'].includes(key))return;
   if(menuOpen()){
    resetIdle();
-   if(key==='ArrowUp'||key==='ArrowDown'||key==='Tab'){chooseOption(key==='ArrowUp'||key==='Tab'&&e.shiftKey?-1:1);return}
+   if(!guide.hidden){if(key==='ArrowLeft'){closeGuide(true);resetIdle();return}if(['Enter','Accept','Select'].includes(key)){if(document.activeElement===gc)closeGuide(true);else tuneGuide();resetIdle();return}if(key==='ArrowUp'||key==='ArrowDown'){guide.scrollBy({top:key==='ArrowUp'?-120:120,behavior:'auto'});return}return}
+    if(key==='ArrowUp'||key==='ArrowDown'||key==='Tab'){chooseOption(key==='ArrowUp'||key==='Tab'&&e.shiftKey?-1:1);return}
    if(key==='ArrowLeft'){back();return}
-   if(key==='ArrowRight'){if(bouquetMenu.hidden){const ch=channels.find(c=>channelButtons.get(c.id)===document.activeElement);if(ch&&groups.byId(ch.id))showBouquetChoices(ch);}return}
+   if(key==='ArrowRight'){guideFromFocus();resetIdle();return}
    if(['Enter','Accept','Select'].includes(key)){const list=visibleOptions();const selected=list.includes(document.activeElement)?document.activeElement:list[0];selected?.click();resetIdle();showInfo();return}
   }else{
    if(key==='ArrowUp'||key==='ArrowDown'){zap(key==='ArrowUp'?1:-1);resetIdle();showInfo();return}
@@ -268,6 +320,6 @@ if(smartTV){
  channelToggle.addEventListener('focus',()=>{if(!menuOpen())root.classList.remove('ystv-tv-menu')});
  setChannelMenu(false,false);retainFocus();syncMenu();
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!channelMenu.hidden){e.preventDefault();e.stopImmediatePropagation();if(!bouquetMenu.hidden)goBackBouquet();else setChannelMenu(false,true)}},true);
+document.addEventListener('keydown',e=>{if(!smartTV&&!channelMenu.hidden){if(e.key==='ArrowRight'&&guide.hidden&&guideFromFocus()){e.preventDefault();e.stopImmediatePropagation();return}if(!guide.hidden&&['Escape','ArrowLeft'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();closeGuide(true);return}if(!guide.hidden&&e.key==='Enter'&&document.activeElement===guide){e.preventDefault();e.stopImmediatePropagation();tuneGuide();return}}if(e.key==='Escape'&&!channelMenu.hidden){e.preventDefault();e.stopImmediatePropagation();if(!bouquetMenu.hidden)goBackBouquet();else setChannelMenu(false,true)}},true);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');channelToggle.title='YS.TV — Liste des chaînes';
 })();
