@@ -123,17 +123,12 @@ function priorityAds(all,seed=0,includeOther=true){
 const channelPromotions=[{"id":"general","title":"YS1","number":1,"path":"promos/01-general.webp"},{"id":"film","title":"Film","number":2,"path":"promos/02-film.webp"},{"id":"serie","title":"Série","number":3,"path":"promos/03-serie.webp"},{"id":"telefilm","title":"Téléfilm","number":4,"path":"promos/04-telefilm.webp"},{"id":"shortcom","title":"Format court de fiction","number":5,"path":"promos/05-shortcom.webp"},{"id":"animation","title":"Animation","number":6,"path":"promos/06-animation.webp"},{"id":"musique","title":"Musique","number":7,"path":"promos/07-musique.webp"},{"id":"spectacles","title":"Spectacle / captation","number":8,"path":"promos/08-spectacles.webp"},{"id":"evenements","title":"Événement spécial","number":9,"path":"promos/09-evenements.webp"},{"id":"info","title":"JT / Information","number":10,"path":"promos/10-info.webp"},{"id":"flash_info","title":"Flash info","number":11,"path":"promos/11-flash-info.webp"},{"id":"edition_speciale","title":"Édition spéciale","number":12,"path":"promos/12-edition-speciale.webp"},{"id":"reportage","title":"Reportage","number":13,"path":"promos/13-reportage.webp"},{"id":"live","title":"Live / Direct","number":14,"path":"promos/14-live.webp"},{"id":"infotainment","title":"Info-divertissement","number":15,"path":"promos/15-infotainment.webp"},{"id":"documentaires","title":"Documentaire","number":16,"path":"promos/16-documentaires.webp"},{"id":"sciences","title":"Sciences","number":17,"path":"promos/17-sciences.webp"},{"id":"archives","title":"Archives","number":18,"path":"promos/18-archives.webp"},{"id":"docufiction","title":"Docufiction","number":19,"path":"promos/19-docufiction.webp"},{"id":"magazines","title":"Magazine","number":20,"path":"promos/20-magazines.webp"},{"id":"jeux","title":"Jeu télévisé","number":21,"path":"promos/21-jeux.webp"},{"id":"divertissement","title":"Divertissement et variétés","number":22,"path":"promos/22-divertissement.webp"},{"id":"telerealite","title":"Téléréalité","number":23,"path":"promos/23-telerealite.webp"},{"id":"sports","title":"Sport","number":24,"path":"promos/24-sports.webp"},{"id":"formats_courts","title":"Programme court","number":25,"path":"promos/25-formats-courts.webp"},{"id":"weekend","title":"Programme du week-end","number":26,"path":"promos/26-weekend.webp"},{"id":"bricolage","title":"Bricolage","number":27,"path":"promos/27-bricolage.webp"},{"id":"mecanique","title":"Mécanique","number":28,"path":"promos/28-mecanique.webp"},{"id":"meteo","title":"Météo","number":29,"path":"promos/29-meteo.webp"},{"id":"service","title":"Émission de service","number":30,"path":"promos/30-service.webp"},{"id":"cuisine","title":"Cuisine","number":31,"path":"promos/31-cuisine.webp"},{"id":"jeunesse","title":"Jeunesse","number":32,"path":"promos/32-jeunesse.webp"},{"id":"soutien_scolaire","title":"Soutien scolaire","number":33,"path":"promos/33-soutien-scolaire.webp"},{"id":"publicite","title":"Publicité","number":34,"path":"promos/34-publicite.webp"},{"id":"autre","title":"Autre","number":35,"path":"promos/35-autre.webp"},{"id":"religion","title":"Religion","number":36,"path":"promos/36-religion.webp"},{"id":"religion_coran","title":"Coran","number":37,"path":"promos/37-religion-coran.webp"},{"id":"religion_histoires","title":"Le Prophète et ses compagnons","number":38,"path":"promos/38-religion-histoires.webp"},{"id":"religion_mangas","title":"Mangas et dessins animés islamiques","number":39,"path":"promos/39-religion-mangas.webp"},{"id":"religion_fetes","title":"Autres religions, fêtes et événements","number":40,"path":"promos/40-religion-fetes.webp"},{"id":"religion_coran_images","title":"Regardez le Coran","number":41,"path":"promos/41-religion-coran-images.webp"}];
 const channelPromoItems=channelPromotions.map(c=>({id:'ystv-channel-promo-'+c.id,title:'YS.TV '+String(c.number).padStart(2,'0')+' — '+c.title,channel:c.id,category:'publicite',source:'ystv-channel-promo',url:new URL(c.path,location.href).href,durationSeconds:8,ageRating:'TP'}));
 const ownChannelPromo=id=>channelPromoItems.find(c=>c.channel===(id==='religion_coran_audio'?'religion_coran':id));
-const groupPromo={id:'ystv-groupe-younivers',title:'Le groupe younivers vous remercie — toutes les chaînes YS.TV',category:'publicite',source:'mp4',url:new URL('promos/groupe-younivers.mp4',location.href).href,durationSeconds:86,ageRating:'TP'};
+const groupPromo={id:'ystv-groupe-younivers',title:'Le groupe younivers vous remercie — toutes les chaînes YS.TV',category:'publicite',source:'mp4',url:new URL('promos/groupe-younivers-officiel.mp4',location.href).href,durationSeconds:102.066667,ageRating:'TP'};
 function regularAdCycle(all,seed){const priority=priorityAds(all,seed,false),ids=new Set(priority.map(i=>i.id));return [...priority,...ordered(all.filter(i=>usableAd(i)&&!ids.has(i.id)),seed)]}
 function adCycle(all,seed){
- const priority=priorityAds(all,seed,false),ids=new Set(priority.map(i=>i.id));
- const rest=ordered(all.filter(i=>usableAd(i)&&!ids.has(i.id)),seed);
- // Les 41 chaînes passent dans l'ordre officiel, intercalées avec les quatre campagnes.
- const fleet=[];for(let i=0;i<channelPromoItems.length;i++){
-  fleet.push(channelPromoItems[i]);
-  if(i%10===0&&priority.length)fleet.push(priority.shift());
- }
- return [...fleet,...priority,...rest];
+ // Le film officiel rassemble déjà les 41 cartouches : éviter de les rediffuser une par une sur l'antenne Pub.
+ // La chaîne Publicité conserve son propre identifiant et toutes les campagnes prioritaires.
+ return [groupPromo,ownChannelPromo('publicite'),...regularAdCycle(all,seed)].filter(Boolean);
 }
 function themeAdsFor(channel,all){
  const preferred=priorityAds(all,0),own=ownChannelPromo(channel);
@@ -309,7 +304,7 @@ function planAt(t,all){const s=timeSlot(t),[,label,categories,part]=s.row;const 
 if(categories.includes('publicite')){
   const groupEnd=Math.min(s.end,s.start+Math.round(durationOf(groupPromo)*1000));
   if(t<groupEnd)return {item:groupPromo,start:s.start,end:groupEnd,label:'Publicité',slot:s,repeat:false};
-  const others=regularAdCycle(safe,seed);
+  const others=[ownChannelPromo('general'),...regularAdCycle(safe,seed)].filter(Boolean);
   return cycleAt(others,t,groupEnd,s.end,{label,slot:s,start:groupEnd,end:s.end});
  }
  let chosen=safe.filter(i=>categories.includes(i.category));
@@ -320,7 +315,7 @@ if(categories.includes('meteo')){
 }
 if(part){const explicit=chosen.filter(i=>newsMatch(i,part));if(explicit.length)chosen=explicit;else {const generic=chosen.filter(i=>!['matin','midi','soir'].some(p=>newsMatch(i,p)));const idx=['matin','midi','soir'].indexOf(part);chosen=generic.length>=3?[ordered(generic,s.day)[idx]]:[];}}
 if(!chosen.length)return {item:null,start:s.start,end:s.end,label,slot:s};
-const end=s.end,ads=categories.includes('publicite')?[]:priorityAds(safe,seed);
+const end=s.end,ads=categories.includes('publicite')?[]:[ownChannelPromo('general'),...priorityAds(safe,seed)].filter(Boolean);
 // La chaîne 01 mutualise le catalogue publié : toutes les catégories ont un créneau.
 const religious=chosen.every(i=>religion.isBucket(i.category));
 let sorted=uniqueRotationItems(categories.includes('publicite')?chosen:religious?generalReligionOrder(chosen,seed):preferOwned(ordered(chosen,seed)));
