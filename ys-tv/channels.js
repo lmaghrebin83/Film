@@ -45,6 +45,19 @@ function categoryArt(id){
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
 const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'}]);
 const channelLabel=c=>String(c.number).padStart(2,'0');
+const channelName=el('span','current-channel-name','YS1');channelToggle.replaceChildren(channelNumber,channelName);
+const zapStyle=el('style');zapStyle.textContent=`
+#viewer-channels{max-width:min(65vw,330px)}
+#viewer-channels .current-channel-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer-zap-controls{position:absolute;z-index:12;right:max(12px,env(safe-area-inset-right));bottom:max(86px,calc(env(safe-area-inset-bottom) + 86px));display:flex;gap:6px;align-items:center}
+.viewer-zap-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #65e8a4;border-radius:50%;background:#092a1fea;color:#fff;font:800 14px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.viewer-zap-controls button:hover,.viewer-zap-controls button:focus-visible{background:#075637;outline:2px solid #65e8a4;outline-offset:2px}
+@media(max-width:620px){.viewer-zap-controls{right:8px;bottom:max(70px,calc(env(safe-area-inset-bottom) + 70px))}.viewer-zap-controls button{width:42px;height:42px}}
+`;document.head.append(zapStyle);
+const zapControls=el('div','viewer-zap-controls');zapControls.setAttribute('role','group');zapControls.setAttribute('aria-label','Zapping des chaînes');
+const zapNext=el('button','','P+'),zapPrev=el('button','','P−');
+zapNext.type=zapPrev.type='button';zapNext.setAttribute('aria-label','Chaîne suivante');zapPrev.setAttribute('aria-label','Chaîne précédente');
+zapControls.append(zapNext,zapPrev);channelMenu.before(zapControls);
 let activeChannel=channels[0],activeBouquet=null,channelTimer;
 const channelButtons=new Map();
 // Toutes les antennes thématiques utilisent la présentation des bouquets Religion.
@@ -109,17 +122,17 @@ for(const family of families){
 }
 function setChannelMenu(open,focus=false){
  if(open){channelToast.hidden=true;showChannelList()}
- channelMenu.hidden=!open;channelToggle.setAttribute('aria-expanded',String(open));
+ channelMenu.hidden=!open;zapControls.hidden=open;channelToggle.setAttribute('aria-expanded',String(open));
  if(focus){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
 }
-function tuneChannel(channel,bouquet=null){
+function tuneChannel(channel,bouquet=null,focus=true){
  if(!channel)return;
  const changed=channel.id!==activeChannel.id||bouquet?.id!==activeBouquet?.id;
- setChannelMenu(false,true);
+ setChannelMenu(false,focus);
  activeChannel=channel;activeBouquet=bouquet;
  for(const [id,b] of channelButtons)b.setAttribute('aria-pressed',String(id===channel.id));
  const title=channel.title+(bouquet?' · '+bouquet.title:'');
- channelNumber.textContent=channelLabel(channel);
+ channelNumber.textContent=channelLabel(channel);channelName.textContent=channel.title;
  channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(channel)+' '+title);
  channelToggle.title=channelLabel(channel)+' · '+title;
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
@@ -129,11 +142,12 @@ function tuneChannel(channel,bouquet=null){
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
 }
-function zap(step){const i=channels.indexOf(activeChannel);tuneChannel(channels[(i+step+channels.length)%channels.length]);}
+function zap(step,focus=true){const i=channels.indexOf(activeChannel);tuneChannel(channels[(i+step+channels.length)%channels.length],null,focus);}
+zapNext.addEventListener('click',()=>zap(1,false));zapPrev.addEventListener('click',()=>zap(-1,false));
 channelToggle.addEventListener('click',()=>setChannelMenu(channelMenu.hidden,true));
 $('channel-close').addEventListener('click',()=>setChannelMenu(false,true));
 $('channel-prev').addEventListener('click',()=>zap(-1));
 $('channel-next').addEventListener('click',()=>zap(1));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!channelMenu.hidden){e.preventDefault();e.stopImmediatePropagation();if(!bouquetMenu.hidden)showChannelList(true);else setChannelMenu(false,true)}},true);
-channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');
+channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');channelToggle.title='01 · YS1';
 })();
