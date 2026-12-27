@@ -57,7 +57,14 @@ document.addEventListener('keydown',resumeAudio,true);
 function stop(){youtubeSession=null;clearTimeout(audioRetryTimer);audioRetryTimer=null;hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){playerBox.classList.add('landscape-standby');const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}playBlocked=false;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
 function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>!channelCategory||groups.accepts(channelCategory,i.category))){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
-function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='quran-page')return i.category==='religion_coran_images'&&Number.isInteger(i.religionOrder)&&i.religionOrder>=1&&i.religionOrder<=604&&i.url===religion.quranPageBase+i.religionOrder+'.png'&&i.duration===120;if(i.source==='banner'){try{const u=new URL(i.url);return (i.category==='publicite'||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
+// Spots vidéo publiés dans le dépôt GitHub : chemin local strict, sans source extérieure.
+const localAdPath=/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/;
+function parseLocalAd(i){
+ if(!i||typeof i.id!=='string'||typeof i.title!=='string'||i.category!=='publicite'||i.source!=='mp4'||i.published!==true||typeof i.path!=='string'||!localAdPath.test(i.path)||!Number.isFinite(i.durationSeconds)||i.durationSeconds<=0||i.durationSeconds>60)return null;
+ return {...i,url:new URL(i.path,location.href).href};
+}
+function validLocalAd(i){const parsed=parseLocalAd(i);return !!parsed&&parsed.url===i.url}
+function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='quran-page')return i.category==='religion_coran_images'&&Number.isInteger(i.religionOrder)&&i.religionOrder>=1&&i.religionOrder<=604&&i.url===religion.quranPageBase+i.religionOrder+'.png'&&i.duration===120;if(i.source==='banner'){try{const u=new URL(i.url);return (i.category==='publicite'||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){if(validLocalAd(i))return true;try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
 function programmes(){return playlist.filter(i=>i.category!=='publicite')}
 
 /* Grille YS.TV validée : heure civile Europe/Paris, même programme pour chaque visiteur. */
@@ -203,10 +210,10 @@ let sorted=uniqueRotationItems(religious?generalReligionOrder(chosen,seed):prefe
 // YS1 utilise les mêmes programmes que les chaînes thématiques, exclusivement dans leur tranche d'origine.
 const known=sorted.every(i=>durationOf(i)>0),key=s.start+'-'+end;
 if(!known||rotationState?.key===key&&rotationState.current){
- return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key,pool:sorted}};
+ return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key,pool:sorted,loop:categories.includes('publicite')}};
 }
 // Ne jamais faire tourner une unique vidéo en boucle pendant une tranche de YS1.
-if(sorted.length===1&&t>=s.start+(durationOf(sorted[0])+(introductionFor(sorted[0],s)?INTRO_SECONDS:0))*1000)return {item:null,start:s.start,end,label,slot:s};
+if(!categories.includes('publicite')&&sorted.length===1&&t>=s.start+(durationOf(sorted[0])+(introductionFor(sorted[0],s)?INTRO_SECONDS:0))*1000)return {item:null,start:s.start,end,label,slot:s};
 const opened=sorted.flatMap(item=>{const intro=introductionFor(item,s);return intro?[intro,item]:[item]});
 return cycleAt(opened,t,s.start,end,{label,slot:s,start:s.start,end});
 }
@@ -306,7 +313,7 @@ function themePlanAt(t,all){
  if(!sorted.length)return {...base,item:null};
  // Une chaîne avec une seule vidéo ne la répète pas indéfiniment. Une fenêtre de trois heures
  // autorise un passage, puis une attente si aucun complément n'est disponible.
- if(!weather&&sorted.length===1){
+ if(!weather&&channelCategory!=='publicite'&&sorted.length===1){
   const duration=durationOf(sorted[0]),period=Math.max(10800000,Math.ceil(duration*1000));
   const start=THEME_EPOCH+Math.floor((t-THEME_EPOCH)/period)*period,end=start+period,key='singleton-'+channelCategory+'-'+start;
   if(!duration||rotationState?.key===key&&rotationState.current)return {...base,start,end,item:sorted[0],rotation:{key,pool:sorted,loop:false}};
@@ -499,14 +506,14 @@ function combinePublishedCatalogs(catalogs,now){
 async function loadPlaylist(){
  if(catalogRequest)return catalogRequest;
  catalogRequest=(async()=>{
-  const sources=['playlist','replays','religion-youtube','provisional-youtube'];
+  const sources=['playlist','replays','ads','religion-youtube','provisional-youtube'];
   const results=await Promise.allSettled(sources.map(async name=>{
-   const local=name==='religion-youtube'||name==='provisional-youtube';
+   const local=name==='ads'||name==='religion-youtube'||name==='provisional-youtube';
    const r=await fetch(local?name+'.json':YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit'});
    if(!r.ok)throw Error(name);
    const data=await r.json();if(!Array.isArray(data.items))throw Error(name);
    // Les vidéos extérieures sont des liens YouTube explicitement sélectionnés, jamais des copies.
-   publicCatalogs.set(name,name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
+   publicCatalogs.set(name,name==='ads'?data.items.map(parseLocalAd).filter(Boolean):name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
   }));
   if(results.every(r=>r.status==='rejected')&&!hasLoaded&&!['religion','religion_coran','religion_coran_images'].includes(channelCategory)){
    if(localWeatherAvailable())clockTick();else standby('La programmation est momentanément inaccessible.');
