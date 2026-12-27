@@ -419,20 +419,29 @@ function combinePublishedCatalogs(catalogs,now){
 async function loadPlaylist(){
  if(catalogRequest)return catalogRequest;
  catalogRequest=(async()=>{
-  const sources=['playlist','replays','religion-youtube'];
+  const sources=['playlist','replays','religion-youtube','provisional-youtube'];
   const results=await Promise.allSettled(sources.map(async name=>{
-   const local=name==='religion-youtube';
-   const r=await fetch(local?'religion-youtube.json':YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit'});
+   const local=name==='religion-youtube'||name==='provisional-youtube';
+   const r=await fetch(local?name+'.json':YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit'});
    if(!r.ok)throw Error(name);
    const data=await r.json();if(!Array.isArray(data.items))throw Error(name);
    // Les vidéos extérieures sont des liens YouTube explicitement sélectionnés, jamais des copies.
-   publicCatalogs.set(name,local?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):data.items);
+   publicCatalogs.set(name,name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
   }));
   if(results.every(r=>r.status==='rejected')&&!hasLoaded){
    if(localWeatherAvailable())clockTick();else standby('La programmation est momentanément inaccessible.');
    return;
   }
-  playlist=combinePublishedCatalogs(sources.map(name=>publicCatalogs.get(name)||[]),broadcastNow());
+  const now=broadcastNow();
+  const ownedCatalogs=sources.filter(name=>name!=='provisional-youtube').map(name=>publicCatalogs.get(name)||[]);
+  const owned=combinePublishedCatalogs(ownedCatalogs,now);
+  const ownCategories=new Set(owned.filter(publicSafe).map(i=>i.category));
+  // Les vidéos provisoires ne remplacent ni les publications du propriétaire ni les bulletins météo.
+  const excluded=new Set(['film','serie','musique','meteo','publicite','archives','autre','religion_coran_audio','religion_coran_images']);
+  const provisional=(publicCatalogs.get('provisional-youtube')||[]).filter(i=>
+   !excluded.has(i.category)&&!ownCategories.has(i.category)&&
+   (!i.expiresAt||(Number.isFinite(Date.parse(i.expiresAt))&&Date.parse(i.expiresAt)>now)));
+  playlist=combinePublishedCatalogs([...ownedCatalogs,provisional],now);
   hasLoaded=true;renderSchedule();clockTick();nextLabel();primeDurations(playlist)
  })().finally(()=>{catalogRequest=null});
  return catalogRequest
