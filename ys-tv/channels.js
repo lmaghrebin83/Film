@@ -132,7 +132,7 @@ for(const family of families){
   grid.append(makeChannelCard(channel));
   if(channel.id==='religion_coran'){
    const modes=el('div','coran-mode-links');modes.setAttribute('role','group');modes.setAttribute('aria-label','Modes de lecture du Coran');
-   for(const [id,label] of [['religion_coran_audio','Récitations'],['religion_coran_images','Pages du Coran']]){
+   for(const [id,label] of [['religion_coran_images','Pages du Coran']]){
     const b=el('button','replay-action',label);b.type='button';
     b.addEventListener('click',()=>tuneChannel(channel,religion.buckets.find(x=>x.id===id)));
     modes.append(b);coranModeButtons.push(b);
