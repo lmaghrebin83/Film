@@ -984,7 +984,7 @@ async function loadPlaylist(){
   // Compléter les petites bibliothèques sans écarter les publications du propriétaire.
   const excluded=new Set(['film','serie',...musicCategories,'meteo','publicite',PAID_AD,'archives','autre','religion_coran_audio','religion_coran_images']);
   const provisional=(publicCatalogs.get('provisional-youtube')||[]).filter(i=>
-   !excluded.has(i.category)&&(ownedCount.get(i.category)||0)<(religion.isBucket(i.category)?6:10)&&
+   (!excluded.has(i.category)||(i.category===MUSIC_RAP&&i.source==='youtube'&&i.license==='CC0-1.0'&&i.distributionAuthorized===true&&typeof i.licenseSourceUrl==='string'&&durationOf(i)>0))&&(ownedCount.get(i.category)||0)<(religion.isBucket(i.category)?6:10)&&
    (!i.expiresAt||(Number.isFinite(Date.parse(i.expiresAt))&&Date.parse(i.expiresAt)>now)));
   const pageNumbers=new Set(owned.filter(i=>i.category==='religion_coran_images').map(i=>i.religionOrder));
   const pages=typeof religion.quranPages==='function'?religion.quranPages().filter(i=>!pageNumbers.has(i.religionOrder)):[];
