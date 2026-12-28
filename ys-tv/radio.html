@@ -6,7 +6,7 @@
 </style></head>
 <body><main><header><h1>YS.<span>RADIO</span></h1><a class="back" href="./">‹ Retour TV</a></header>
 <h2>Choisir une station</h2><section class="stations" id="stations" aria-label="Stations de radio"></section>
-<section class="player" aria-label="Lecteur radio"><h2 id="stationName">YS.Radio Oriental</h2><p id="track">Chargement du catalogue…</p><p id="status" role="status" aria-live="polite"></p>
+<section class="player" aria-label="Lecteur radio"><h2 id="stationName">YS Radio Généraliste</h2><p id="track">Chargement du catalogue…</p><p id="status" role="status" aria-live="polite"></p>
 <audio id="audio" preload="none" controls aria-label="Lecteur audio YS.RADIO"></audio>
 <div class="controls"><button id="prev" type="button" disabled>‹ Précédent</button><button id="play" type="button" disabled>Écouter</button><button id="next" type="button" disabled>Suivant ›</button></div>
 <p class="note" id="sourceNote"></p><p class="note">Démarrez l'écoute avant de verrouiller votre téléphone. La lecture en arrière-plan et les commandes de l'écran verrouillé dépendent du navigateur et du système. Ne fermez pas la page pendant l'écoute.</p>
@@ -15,23 +15,65 @@
 <script>
 'use strict';
 const stations=[
-{id:'oriental',name:'YS.Radio Oriental',glyph:'♫',category:'musique_orient'},
-{id:'international',name:'YS.Radio International',glyph:'♪',category:'musique_international'},
+{id:'general',name:'YS Radio Généraliste',glyph:'♫',category:'musique'},
+{id:'oriental',name:'YS Radio Oriental',glyph:'♫',category:'musique_orient'},
+{id:'rap_rnb',name:'YS Radio Rap & RnB',glyph:'♪',category:'musique_rap_rnb'},
+{id:'pop_kpop',name:'YS Radio Pop & K-Pop',glyph:'♪',category:'musique_pop_kpop'},
+{id:'original',name:'YS Radio Original',glyph:'✦',category:'musique_original'},
 {id:'info',name:'YS.Radio Info',glyph:'◉'},
 {id:'religion',name:'YS.Radio Religion',glyph:'☾'},
 {id:'detente',name:'YS.Radio Détente',glyph:'≋'}];
+const musicCategories=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_international"];
+const musicStations=['general','oriental','rap_rnb','pop_kpop','original','international'];
+const MUSIC_ORIENT='musique_orient',MUSIC_INTL='musique_international',MUSIC_RAP='musique_rap_rnb',MUSIC_POP='musique_pop_kpop',MUSIC_ORIGINAL='musique_original',isMusic=i=>musicCategories.includes(i?.category);
+const YSTV_HOST='https://bible-officielle-you-space.neighborlygem16.chatgpt.site';
+const legacyMusicRouting=Object.freeze({"fdd9bbfb-ace5-4053-a5df-680603283c8f":"musique_orient","f8ec46fa-404e-4159-8c94-0e0247279b6d":"musique_orient","b7adb20a-164d-47da-955e-0ffacdf8465a":"musique_orient","fde036f1-edc3-47ad-9854-5afe2a0494a5":"musique_orient","1b142700-9ddf-4ff6-ae4c-3f30dac8f959":"musique_international","49d0fabc-9f3e-439f-a902-3e3f771c0bba":"musique_international","1b2fbda5-0524-44bd-877f-629f21ebb6b4":"musique_international","2ced3954-05af-46a3-b635-3ac8e9a1d9d4":"musique_international","07fb5e17-6220-4b8c-a182-54e0a4fb538f":"musique_international"});
+function classifyMusic(item){
+ if(!isMusic(item))return item;
+ if([MUSIC_RAP,MUSIC_POP,MUSIC_ORIGINAL].includes(item.category))return item;
+ const norm=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const explicit=norm(item.musicChannel??item.music_channel??item.musicRegion??item.music_region);
+ const genre=norm(item.genre??item.musicGenre??item.music_genre);
+ const country=norm(item.artistCountry??item.artist_country??item.musicCountry??item.music_country??item.country);
+ const original=item.isOriginal===true||item.ownerOriginal===true||/^(musique_original|original|creation originale|ys music original)$/.test(explicit);
+ let category;
+ if(original)category=MUSIC_ORIGINAL;
+ else if(item.category===MUSIC_ORIENT)category=MUSIC_ORIENT;
+ else if(/^(musique_rap_rnb|rap|rnb|r&b|hip hop|hip-hop|ys music rap & rnb)$/.test(explicit)||/\brap\b|\btrap\b|hip[- ]?hop|r\s*&\s*b|\brnb\b/.test(genre))category=MUSIC_RAP;
+ else if(/^(musique_pop_kpop|pop|k-pop|kpop|ys music pop & k-pop)$/.test(explicit))category=MUSIC_POP;
+ else if(/^(orient|oriental|orientale|arabe|arabic|maghreb|musique_orient|ys music orient|ys music oriental)$/.test(explicit)||/rai|chaabi|gnawa|gnaaoua|andalou|musique arabe|arabic pop|pop arabe|musique orientale/.test(genre))category=MUSIC_ORIENT;
+ else if(/pop/.test(genre))category=MUSIC_POP;
+ else if(/^(ma|dz|tn|ly|eg|mr|lb|sy|iq|jo|ps|sa|ae|qa|kw|om|bh|ye|sd|morocco|maroc|algeria|algerie|tunisia|tunisie|libye|egypt|egypte|liban|syrie|irak|jordanie|palestine|arabie saoudite)$/.test(country)||legacyMusicRouting[item.id]===MUSIC_ORIENT)category=MUSIC_ORIENT;
+ // Les anciennes musiques sans style vérifié restent dans l'antenne généraliste.
+ return category?{...item,category}:item;
+}
+
+function publishedForAntenna(i,now){
+ if(!i||typeof i.title!=='string')return false;
+ const state=String(i.status??i.state??'').toLowerCase(),visibility=String(i.visibility??'').toLowerCase();
+ if(['draft','brouillon','unpublished','private','deleted','archived','pending','disabled'].includes(state)||['private','draft','hidden'].includes(visibility)||i.published===false||i.isPublished===false||i.draft===true||i.isDraft===true)return false;
+ if(i.onAir===false&&i.replay===false)return false;
+ for(const starts of [i.startsAt,i.publishAt,i.scheduledAt].filter(Boolean)){const when=Date.parse(starts);if(!Number.isFinite(when)||when>now)return false}
+ return true;
+}
+function publishedRemoteMusic(raw){if(!publishedForAntenna(raw,Date.now())||raw.source!=='mp4'||raw.provisional===true||!['','TP'].includes(String(raw.ageRating??raw.age_rating??'')))return null;
+ let item=raw;const m=String(raw.title).match(/^\s*\[YSTV:([a-z_]+):([^\]]{0,240})\]\s*/);if(m&&musicCategories.includes(m[1]))item={...raw,category:m[1],title:raw.title.slice(m[0].length).trim()};
+ if(!isMusic(item)||!item.title)return null;
+ try{const u=new URL(item.url);if(u.origin!==YSTV_HOST||!/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname))return null;return {...classifyMusic(item),url:u.href,kind:'mp4'}}catch{return null}
+}
+async function ownerMusic(){try{const results=await Promise.allSettled(['playlist','replays'].map(async name=>{const response=await fetch(YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit',...(typeof AbortSignal?.timeout==='function'?{signal:AbortSignal.timeout(6000)}:{})});if(!response.ok)throw Error(name);const data=await response.json();return Array.isArray(data.items)?data.items.map(publishedRemoteMusic).filter(Boolean):[]}));return results.flatMap(r=>r.status==='fulfilled'?r.value:[])}catch{return []}}
 const $=id=>document.getElementById(id),audio=$('audio'),session=navigator.mediaSession;
 const items=new Map(stations.map(s=>[s.id,[]])),buttons=new Map();
 let selected=stations[0],index=0,loaded=false,catalogFailed=false,request=0;
 function current(){return items.get(selected.id)[index]}
 function safeMusic(i){return i&&i.published===true&&i.source==='mp4'&&(!i.ageRating||i.ageRating==='TP')&&typeof i.title==='string'&&typeof i.path==='string'&&/^music\/[a-z0-9][a-z0-9-]*\.mp4$/.test(i.path)}
-function safeRadio(i){return i&&i.published===true&&i.ageRating==='TP'&&typeof i.title==='string'&&typeof i.path==='string'&&/^radio\/[a-z0-9][a-z0-9-]*\.(mp3|m4a|aac|ogg|opus|wav)$/.test(i.path)&&stations.some(s=>s.id===i.station)}
+function safeRadio(i){return i&&i.published===true&&i.ageRating==='TP'&&typeof i.title==='string'&&typeof i.path==='string'&&/^radio\/[a-z0-9][a-z0-9-]*\.(mp3|m4a|aac|ogg|opus|wav)$/.test(i.path)&&(stations.some(s=>s.id===i.station)||i.station==='international')}
 function status(t){$('status').textContent=t}
 function updateButtons(){const available=!!current();$('prev').disabled=$('next').disabled=!available||items.get(selected.id).length<2;$('play').disabled=!available;$('play').textContent=audio.paused?'Écouter':'Pause';audio.hidden=!available;for(const [id,b] of buttons){b.button.setAttribute('aria-pressed',String(id===selected.id));const n=items.get(id).length;b.note.textContent=!loaded?'Chargement…':n?n+' programme'+(n>1?'s':''):'À venir'}}
 function updateMediaSession(){if(!session)return;try{session.metadata=current()?new MediaMetadata({title:current().title,artist:selected.name,album:'YS.RADIO'}):null;session.playbackState=current()?(audio.paused?'paused':'playing'):'none'}catch{}}
 function renderList(){const list=$('list');list.replaceChildren();items.get(selected.id).forEach((item,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=item.title;b.setAttribute('aria-current',String(i===index));b.addEventListener('click',()=>selectTrack(i,true));li.append(b);list.append(li)});$('programmes').hidden=!current()}
-function showTrack(){const item=current();$('stationName').textContent=selected.name;$('track').textContent=item?item.title:!loaded?'Chargement du catalogue…':'Aucun programme audio disponible';$('sourceNote').textContent=item?.kind==='mp4'?'Lecture sonore des clips YS.TV déjà publiés. Le fichier vidéo d’origine peut consommer plus de données qu’un flux audio dédié.':item?'Source audio dédiée.':'';updateButtons();renderList();updateMediaSession()}
-function setTrack(){const item=current();request++;audio.pause();audio.removeAttribute('src');if(item)audio.src=new URL(item.path,location.href).href;audio.load();showTrack();status(!loaded?'Chargement…':item?'Prêt à écouter.':catalogFailed?'Catalogue partiellement indisponible. Réessayez plus tard.':'Cette station attend ses premiers programmes.')}
+function showTrack(){const item=current();$('stationName').textContent=selected.name;$('track').textContent=item?item.title:!loaded?'Chargement du catalogue…':'En maintenance, nous revenons';$('sourceNote').textContent=item?.kind==='mp4'?'Lecture sonore des clips YS.TV déjà publiés. Le fichier vidéo d’origine peut consommer plus de données qu’un flux audio dédié.':item?'Source audio dédiée.':'';updateButtons();renderList();updateMediaSession()}
+function setTrack(){const item=current();request++;audio.pause();audio.removeAttribute('src');if(item)audio.src=item.url||new URL(item.path,location.href).href;audio.load();showTrack();status(!loaded?'Chargement…':item?'Prêt à écouter.':catalogFailed?'Catalogue partiellement indisponible. Réessayez plus tard.':'Cette station attend ses premiers programmes.')}
 async function play(){if(!current())return;const token=request;try{await audio.play()}catch(e){if(token!==request||e?.name==='AbortError')return;status('Lecture impossible pour le moment. Touchez Écouter pour réessayer.');updateButtons()}}
 function selectTrack(i,start){const q=items.get(selected.id);if(!q.length)return;index=(i+q.length)%q.length;setTrack();if(start)play()}
 function selectStation(s){selected=s;index=0;setTrack()}
@@ -45,6 +87,6 @@ audio.addEventListener('ended',()=>selectTrack(index+1,true));
 audio.addEventListener('error',()=>{if(current()){status('Ce programme est indisponible. Vous pouvez réessayer ou choisir Suivant.');updateButtons()}});
 if(session){const handlers={play:()=>play(),pause:()=>audio.pause(),previoustrack:()=>selectTrack(index-1,true),nexttrack:()=>selectTrack(index+1,true),stop:()=>{audio.pause();if(Number.isFinite(audio.duration))audio.currentTime=0}};for(const [action,handler] of Object.entries(handlers)){try{session.setActionHandler(action,handler)}catch{}}}
 async function loadJSON(file){const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw Error(file);const data=await r.json();if(!Array.isArray(data.items))throw Error(file);return data.items}
-async function load(){const results=await Promise.allSettled([loadJSON('music.json'),loadJSON('radio.json')]);catalogFailed=results.some(r=>r.status==='rejected');const music=results[0].status==='fulfilled'?results[0].value:[],radio=results[1].status==='fulfilled'?results[1].value:[];for(const s of stations){const dedicated=radio.filter(i=>safeRadio(i)&&i.station===s.id).map(i=>({...i,kind:'audio'}));const fallback=s.category?music.filter(i=>safeMusic(i)&&i.category===s.category).map(i=>({...i,kind:'mp4'})):[];items.set(s.id,[...new Map((dedicated.length?dedicated:fallback).map(i=>[i.path,i])).values()])}loaded=true;setTrack()}
+async function load(){const results=await Promise.allSettled([loadJSON('music.json'),loadJSON('radio.json'),ownerMusic()]);catalogFailed=results.some(r=>r.status==='rejected');const music=results[0].status==='fulfilled'?results[0].value:[],radio=results[1].status==='fulfilled'?results[1].value:[],remote=results[2].status==='fulfilled'?results[2].value:[];for(const s of stations){const dedicated=radio.filter(i=>safeRadio(i)&&(s.id==='general'?musicStations.includes(i.station):i.station===s.id)).map(i=>({...i,kind:'audio'}));const fallback=s.category?[...music.filter(safeMusic).map(i=>({...classifyMusic(i),kind:'mp4'})),...remote].filter(i=>s.id==='general'?musicCategories.includes(i.category):i.category===s.category):[];items.set(s.id,[...dedicated,...fallback].filter((i,n,list)=>list.findIndex(j=>(j.id||j.path||j.url)===(i.id||i.path||i.url))===n))}loaded=true;setTrack()}
 updateButtons();load();
 </script></body></html>

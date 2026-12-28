@@ -7,8 +7,8 @@ const note=playerBox?.parentElement.querySelector('.hint');
 const badge=document.querySelector('#direct .section-header .tag');
 const labels={"film":"Film","serie":"Série","telefilm":"Téléfilm","shortcom":"Format court de fiction (shortcom)","documentaires":"Documentaire","animation":"Animation","spectacles":"Spectacle / captation","evenements":"Événement spécial","archives":"Archives","info":"JT / Information","flash_info":"Flash info","edition_speciale":"Édition spéciale","reportage":"Reportage","live":"Live / Direct","magazines":"Magazine","jeux":"Jeu télévisé","divertissement":"Divertissement et variétés","telerealite":"Téléréalité","musique":"Musique","sports":"Sport","meteo":"Météo","service":"Émission de service","cuisine":"Cuisine","bricolage":"Bricolage","mecanique":"Mécanique","formats_courts":"Programme court","sciences":"Sciences","jeunesse":"Jeunesse","weekend":"Programme du week-end","soutien_scolaire":"Soutien scolaire","infotainment":"Info-divertissement","docufiction":"Docufiction","publicite":"Publicité","autre":"Autre"};
 const religion=window.YSTVReligion,groups=window.YSTVGroups;
-const MUSIC_ORIENT='musique_orient',MUSIC_INTL='musique_international',musicCategories=['musique',MUSIC_ORIENT,MUSIC_INTL],isMusic=i=>musicCategories.includes(i?.category);
-labels[MUSIC_ORIENT]='YS Music Orient';labels[MUSIC_INTL]='YS Music International';
+const MUSIC_ORIENT='musique_orient',MUSIC_INTL='musique_international',MUSIC_RAP='musique_rap_rnb',MUSIC_POP='musique_pop_kpop',MUSIC_ORIGINAL='musique_original',musicCategories=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_international"],isMusic=i=>musicCategories.includes(i?.category);
+labels.musique='YS Music Généraliste';labels[MUSIC_INTL]='YS Music International (catalogue historique)';labels["musique_orient"]="YS Music Oriental";labels["musique_rap_rnb"]="YS Music Rap & RnB";labels["musique_pop_kpop"]="YS Music Pop & K-Pop";labels["musique_original"]="YS Music Original";
 const PAID_AD='publicite_revenus';labels[PAID_AD]='Publicité';const isAdvertising=i=>['publicite',PAID_AD].includes(i?.category);
 for(const bouquet of religion.buckets)labels[bouquet.id]=bouquet.title;
 labels.religion=religion.title;
@@ -17,10 +17,10 @@ for(const group of groups.groups)labels[group.id]=group.title;
 // Chaque chaîne thématique utilise exclusivement les programmes publiés de sa catégorie ou de son bouquet.
 const channelParams=new URLSearchParams(location.search);
 const rawChannel=groups.canonical(channelParams.get('channel'));
-const parentChannel=rawChannel==='musique'?MUSIC_INTL:rawChannel==='autre'?null:rawChannel;
+const parentChannel=rawChannel===MUSIC_INTL?'musique':rawChannel==='autre'?null:rawChannel;
 const requestedBouquet=channelParams.get('bouquet');
 // Le choix explicite d’une sous-rubrique ne doit pas être redirigé vers sa chaîne fusionnée.
-const requestedChannel=parentChannel===PAID_AD||parentChannel==='publicite'?'publicite':groups.byId(parentChannel)?.categories.includes(requestedBouquet)?requestedBouquet:parentChannel;
+const requestedChannel=parentChannel===PAID_AD||parentChannel==='publicite'?'publicite':(groups.byId(parentChannel)?.categories.includes(requestedBouquet)||parentChannel==='musique'&&musicCategories.includes(requestedBouquet))?requestedBouquet:parentChannel;
 const channelCategory=Object.prototype.hasOwnProperty.call(labels,requestedChannel)?requestedChannel:null;
 const channelTitle=channelCategory?'YS.TV · '+labels[channelCategory]:'YS1';
 // Horloge de diffusion commune : Date HTTPS du serveur, corrigée du délai réseau.
@@ -102,7 +102,7 @@ function validLocalAd(i){const parsed=parseLocalAd(i);return !!parsed&&parsed.ur
 // Clips musicaux fournis par le propriétaire et publiés dans le dépôt GitHub.
 const localMusicPath=/^music\/[a-z0-9][a-z0-9-]*\.mp4$/;
 function parseLocalMusic(i){
- if(!i||typeof i.id!=='string'||typeof i.title!=='string'||![MUSIC_ORIENT,MUSIC_INTL].includes(i.category)||i.source!=='mp4'||i.published!==true||typeof i.path!=='string'||!localMusicPath.test(i.path)||!Number.isFinite(i.durationSeconds)||i.durationSeconds<=0||i.durationSeconds>86400)return null;
+ if(!i||typeof i.id!=='string'||typeof i.title!=='string'||!musicCategories.includes(i.category)||i.source!=='mp4'||i.published!==true||typeof i.path!=='string'||!localMusicPath.test(i.path)||!Number.isFinite(i.durationSeconds)||i.durationSeconds<=0||i.durationSeconds>86400)return null;
  return {...i,url:new URL(i.path,location.href).href};
 }
 function validLocalMusic(i){const parsed=parseLocalMusic(i);return !!parsed&&parsed.url===i.url}
@@ -136,7 +136,7 @@ function priorityAds(all,seed=0,includeOther=true){
  return priority;
 }
 // Cartouches publicitaires du bouquet, numérotation officielle du sélecteur au 27/12.
-const channelPromotions=[{"id":"general","title":"YS1","number":1,"path":"promos/01-general.webp"},{"id":"film","title":"Film","number":2,"path":"promos/02-film.webp"},{"id":"serie","title":"Série","number":3,"path":"promos/03-serie.webp"},{"id":"telefilm","title":"Téléfilm","number":4,"path":"promos/04-telefilm.webp"},{"id":"shortcom","title":"Format court de fiction","number":5,"path":"promos/05-shortcom.webp"},{"id":"animation","title":"Animation","number":6,"path":"promos/06-animation.webp"},{"id":"musique_orient","title":"YS Music Orient","path":"promos/music-duo.png","artSide":"left","number":7},{"id":"musique_international","title":"YS Music International","path":"promos/music-duo.png","artSide":"right","number":8},{"id":"spectacles","title":"Spectacle / captation","number":9,"path":"promos/08-spectacles.webp"},{"id":"evenements","title":"Événement spécial","number":10,"path":"promos/09-evenements.webp"},{"id":"info","title":"JT / Information","number":11,"path":"promos/10-info.webp"},{"id":"flash_info","title":"Flash info","number":12,"path":"promos/11-flash-info.webp"},{"id":"edition_speciale","title":"Édition spéciale","number":13,"path":"promos/12-edition-speciale.webp"},{"id":"reportage","title":"Reportage","number":14,"path":"promos/13-reportage.webp"},{"id":"live","title":"Live / Direct","number":15,"path":"promos/14-live.webp"},{"id":"infotainment","title":"Info-divertissement","number":16,"path":"promos/15-infotainment.webp"},{"id":"documentaires","title":"Documentaire","number":17,"path":"promos/16-documentaires.webp"},{"id":"sciences","title":"Sciences","number":18,"path":"promos/17-sciences.webp"},{"id":"archives","title":"Archives","number":19,"path":"promos/18-archives.webp"},{"id":"docufiction","title":"Docufiction","number":20,"path":"promos/19-docufiction.webp"},{"id":"magazines","title":"Magazine","number":21,"path":"promos/20-magazines.webp"},{"id":"jeux","title":"Jeu télévisé","number":22,"path":"promos/21-jeux.webp"},{"id":"divertissement","title":"Divertissement et variétés","number":23,"path":"promos/22-divertissement.webp"},{"id":"telerealite","title":"Téléréalité","number":24,"path":"promos/23-telerealite.webp"},{"id":"sports","title":"Sport","number":25,"path":"promos/24-sports.webp"},{"id":"formats_courts","title":"Programme court","number":26,"path":"promos/25-formats-courts.webp"},{"id":"weekend","title":"Programme du week-end","number":27,"path":"promos/26-weekend.webp"},{"id":"bricolage","title":"Bricolage","number":28,"path":"promos/27-bricolage.webp"},{"id":"mecanique","title":"Mécanique","number":29,"path":"promos/28-mecanique.webp"},{"id":"meteo","title":"Météo","number":30,"path":"promos/29-meteo.webp"},{"id":"service","title":"Émission de service","number":31,"path":"promos/30-service.webp"},{"id":"cuisine","title":"Cuisine","number":32,"path":"promos/31-cuisine.webp"},{"id":"jeunesse","title":"Jeunesse","number":33,"path":"promos/32-jeunesse.webp"},{"id":"soutien_scolaire","title":"Soutien scolaire","number":34,"path":"promos/33-soutien-scolaire.webp"},{"id":"publicite","title":"Publicité","number":35,"path":"promos/34-publicite.webp"},{"id":"religion","title":"Religion","number":36,"path":"promos/36-religion.webp"},{"id":"religion_coran","title":"Coran","number":37,"path":"promos/37-religion-coran.webp"},{"id":"religion_histoires","title":"Le Prophète et ses compagnons","number":38,"path":"promos/38-religion-histoires.webp"},{"id":"religion_mangas","title":"Mangas et dessins animés islamiques","number":39,"path":"promos/39-religion-mangas.webp"},{"id":"religion_fetes","title":"Autres religions, fêtes et événements","number":40,"path":"promos/40-religion-fetes.webp"},{"id":"religion_coran_images","title":"Regardez le Coran","number":41,"path":"promos/41-religion-coran-images.webp"}];
+const channelPromotions=[{"id":"general","title":"YS1","number":1,"path":"promos/01-general.webp"},{"id":"film","title":"Film","number":2,"path":"promos/02-film.webp"},{"id":"serie","title":"Série","number":3,"path":"promos/03-serie.webp"},{"id":"telefilm","title":"Téléfilm","number":4,"path":"promos/04-telefilm.webp"},{"id":"shortcom","title":"Format court de fiction","number":5,"path":"promos/05-shortcom.webp"},{"id":"animation","title":"Animation","number":6,"path":"promos/06-animation.webp"},{"id":"musique","title":"YS Music Généraliste","path":"promos/music-duo.png","artSide":"right","number":7},{"id":"musique_orient","title":"YS Music Oriental","path":"promos/music-duo.png","artSide":"left","number":7},{"id":"musique_rap_rnb","title":"YS Music Rap & RnB","path":"promos/music-duo.png","artSide":"right","number":7},{"id":"musique_pop_kpop","title":"YS Music Pop & K-Pop","path":"promos/music-duo.png","artSide":"right","number":7},{"id":"musique_original","title":"YS Music Original","path":"promos/music-duo.png","artSide":"right","number":7},{"id":"spectacles","title":"Spectacle / captation","number":8,"path":"promos/08-spectacles.webp"},{"id":"evenements","title":"Événement spécial","number":9,"path":"promos/09-evenements.webp"},{"id":"info","title":"JT / Information","number":10,"path":"promos/10-info.webp"},{"id":"flash_info","title":"Flash info","number":11,"path":"promos/11-flash-info.webp"},{"id":"edition_speciale","title":"Édition spéciale","number":12,"path":"promos/12-edition-speciale.webp"},{"id":"reportage","title":"Reportage","number":13,"path":"promos/13-reportage.webp"},{"id":"live","title":"Live / Direct","number":14,"path":"promos/14-live.webp"},{"id":"infotainment","title":"Info-divertissement","number":15,"path":"promos/15-infotainment.webp"},{"id":"documentaires","title":"Documentaire","number":16,"path":"promos/16-documentaires.webp"},{"id":"sciences","title":"Sciences","number":17,"path":"promos/17-sciences.webp"},{"id":"archives","title":"Archives","number":18,"path":"promos/18-archives.webp"},{"id":"docufiction","title":"Docufiction","number":19,"path":"promos/19-docufiction.webp"},{"id":"magazines","title":"Magazine","number":20,"path":"promos/20-magazines.webp"},{"id":"jeux","title":"Jeu télévisé","number":21,"path":"promos/21-jeux.webp"},{"id":"divertissement","title":"Divertissement et variétés","number":22,"path":"promos/22-divertissement.webp"},{"id":"telerealite","title":"Téléréalité","number":23,"path":"promos/23-telerealite.webp"},{"id":"sports","title":"Sport","number":24,"path":"promos/24-sports.webp"},{"id":"formats_courts","title":"Programme court","number":25,"path":"promos/25-formats-courts.webp"},{"id":"weekend","title":"Programme du week-end","number":26,"path":"promos/26-weekend.webp"},{"id":"bricolage","title":"Bricolage","number":27,"path":"promos/27-bricolage.webp"},{"id":"mecanique","title":"Mécanique","number":28,"path":"promos/28-mecanique.webp"},{"id":"meteo","title":"Météo","number":29,"path":"promos/29-meteo.webp"},{"id":"service","title":"Émission de service","number":30,"path":"promos/30-service.webp"},{"id":"cuisine","title":"Cuisine","number":31,"path":"promos/31-cuisine.webp"},{"id":"jeunesse","title":"Jeunesse","number":32,"path":"promos/32-jeunesse.webp"},{"id":"soutien_scolaire","title":"Soutien scolaire","number":33,"path":"promos/33-soutien-scolaire.webp"},{"id":"publicite","title":"Publicité","number":34,"path":"promos/34-publicite.webp"},{"id":"religion","title":"Religion","number":35,"path":"promos/36-religion.webp"},{"id":"religion_coran","title":"Coran","number":36,"path":"promos/37-religion-coran.webp"},{"id":"religion_histoires","title":"Le Prophète et ses compagnons","number":37,"path":"promos/38-religion-histoires.webp"},{"id":"religion_mangas","title":"Mangas et dessins animés islamiques","number":38,"path":"promos/39-religion-mangas.webp"},{"id":"religion_fetes","title":"Autres religions, fêtes et événements","number":39,"path":"promos/40-religion-fetes.webp"},{"id":"religion_coran_images","title":"Regardez le Coran","number":40,"path":"promos/41-religion-coran-images.webp"}];
 const channelPromoItems=channelPromotions.map(c=>({id:'ystv-channel-promo-'+c.id,title:'YS.TV '+String(c.number).padStart(2,'0')+' — '+c.title,channel:c.id,number:c.number,artSide:c.artSide,category:'publicite',source:'ystv-channel-promo',url:new URL(c.path,location.href).href,durationSeconds:8,ageRating:'TP'}));
 const ownChannelPromo=id=>channelPromoItems.find(c=>c.channel===(id==='religion_coran_audio'?'religion_coran':id));
 const groupPromo={id:'ystv-groupe-younivers',title:'Le groupe younivers vous remercie — toutes les chaînes YS.TV',category:'publicite',source:'ystv-group-promo',slides:channelPromoItems,durationSeconds:channelPromoItems.length*2.5,ageRating:'TP'};
@@ -476,7 +476,7 @@ function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  const ads=['publicite',PAID_AD].includes(channel)?[]:themeAdsFor(channel,all);
  // Une chaîne avec une seule vidéo ne la répète pas indéfiniment. Une fenêtre de trois heures
  // autorise un passage, puis une attente si aucun complément n'est disponible.
- if(!weather&&!['publicite',PAID_AD,MUSIC_ORIENT,MUSIC_INTL].includes(channel)&&sorted.length===1&&!sorted[0].regieMode){
+ if(!weather&&!['publicite',PAID_AD,...musicCategories].includes(channel)&&sorted.length===1&&!sorted[0].regieMode){
   const duration=durationOf(sorted[0]),period=Math.max(10800000,Math.ceil(duration*1000));
   const start=THEME_EPOCH+Math.floor((t-THEME_EPOCH)/period)*period,end=start+period,key='singleton-'+channel+'-'+start;
   if(!duration||!preview&&rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd))return {...base,start,end,item:sorted[0],rotation:{key,pool:sorted,loop:false,ads}};
@@ -502,7 +502,7 @@ const regieCivil=t=>regieCivilFmt.format(new Date(t)).replace(' ','T');
 const regieMediaPath=/^(?:regie-media|ads|music|weather\/media)\/(?:[a-zA-Z0-9][a-zA-Z0-9_-]*\/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(?:mp4|png|jpe?g|webp)$/i;
 function parseRegieItem(i){
  if(!i||!/^regie-[0-9a-f-]{36}$/.test(i.id)||typeof i.title!=='string'||i.published!==true||
-    !Object.hasOwn(labels,i.category)||['musique','religion','autre'].includes(i.category)||groups.byId(i.category)||
+    !Object.hasOwn(labels,i.category)||['religion','autre'].includes(i.category)||groups.byId(i.category)||
     !['loop','slot','replay'].includes(i.regieMode)||!publicSafe(i))return null;
  const d=durationOf(i);
  if(d<=0||(isAdvertising(i)&&d>60)||(i.category==='meteo'&&(d>300||!/^\d{4}-\d{2}-\d{2}$/.test(i.forecastDate||''))))return null;
@@ -556,7 +556,7 @@ function regieWeatherValid(item,day){
 function regieMediaIdentity(item){return item.url?'url:'+item.url:rotationMediaKey(item)}
 function regieConflict(item,list){
  const media=regieMediaIdentity(item);
- const music=[MUSIC_ORIENT,MUSIC_INTL];
+ const music=musicCategories;
  return list.some(other=>regieMediaIdentity(other)===media&&(
   religion.isBucket(item.category)!==religion.isBucket(other.category)||
   music.includes(item.category)&&music.includes(other.category)&&item.category!==other.category||
@@ -616,7 +616,7 @@ function themePlanAt(t,all,channel=channelCategory,preview=false){return regiePl
 
 /* Guide en lecture seule : aucune lecture en arrière-plan, aucun changement de chaîne. */
 function programmeGuide(channelId){
- const channel=channelId==='general'||channelId==='autre'?null:channelId===PAID_AD?'publicite':channelId==='musique'?MUSIC_INTL:channelId;
+ const channel=channelId==='general'||channelId==='autre'?null:channelId===PAID_AD?'publicite':channelId===MUSIC_INTL?'musique':channelId;
  if(channel!==null&&!Object.prototype.hasOwnProperty.call(labels,channel))return {rows:[],note:'Chaîne indisponible.'};
  const now=broadcastNow(),isActive=channel===channelCategory,rows=[];
  const itemOf=p=>p?.item?.programme||p?.item;
@@ -740,7 +740,7 @@ const introArtCategories=['film','serie','telefilm','shortcom','documentaires','
 const introArtBounds=[[[0,335,672,1008,1344,1672],0,144],[[0,335,672,1008,1344,1672],144,288],[[0,335,672,1008,1344,1672],288,430],[[0,334,672,1007,1344,1672],430,561],[[0,334,666,1007,1344,1672],561,683],[[0,334,666,1007,1344,1672],683,807],[[0,420,837,1255],807,941]];
 function programmeArt(node,category){
  const index=introArtCategories.indexOf(category==='mecanique'?'bricolage':category);
- if([MUSIC_ORIENT,MUSIC_INTL].includes(category)){node.className='ystv-programme-art';node.style.backgroundImage="url('promos/music-duo.png?v=1')";node.style.backgroundSize='200% auto';node.style.backgroundPosition=category===MUSIC_ORIENT?'left center':'right center';node.textContent='';return;}
+ if(musicCategories.includes(category)){node.className='ystv-programme-art';node.style.backgroundImage="linear-gradient(#07152766,#071527cc),url('promos/music-duo.png?v=1')";node.style.backgroundSize='cover,200% auto';node.style.backgroundPosition='center,'+(category===MUSIC_ORIENT?'left center':'right center');node.textContent=labels[category];return;}
  node.className='ystv-programme-art';node.style.backgroundImage='';node.style.backgroundSize='';node.style.backgroundPosition='';node.textContent='';
  if(index>=0){const r=Math.floor(index/5),c=index%5,[xs,y0,y1]=introArtBounds[r],x=xs[c]+2,y=y0+2,w=xs[c+1]-xs[c]-4,h=y1-y0-4;
  node.style.backgroundImage='var(--replay-art)';node.style.backgroundSize=(1672/w*100)+'% '+(941/h*100)+'%';node.style.backgroundPosition=(x/(1672-w)*100)+'% '+(y/(941-h)*100)+'%';}
@@ -896,16 +896,23 @@ function routePublication(raw){
 // Classement initial des publications déjà présentes dans la régie (titres/indices de style), modifiable via le préfixe de publication ou les métadonnées explicites.
 const legacyMusicRouting=Object.freeze({"fdd9bbfb-ace5-4053-a5df-680603283c8f":"musique_orient","f8ec46fa-404e-4159-8c94-0e0247279b6d":"musique_orient","b7adb20a-164d-47da-955e-0ffacdf8465a":"musique_orient","fde036f1-edc3-47ad-9854-5afe2a0494a5":"musique_orient","1b142700-9ddf-4ff6-ae4c-3f30dac8f959":"musique_international","49d0fabc-9f3e-439f-a902-3e3f771c0bba":"musique_international","1b2fbda5-0524-44bd-877f-629f21ebb6b4":"musique_international","2ced3954-05af-46a3-b635-3ac8e9a1d9d4":"musique_international","07fb5e17-6220-4b8c-a182-54e0a4fb538f":"musique_international"});
 function classifyMusic(item){
- if(item.category!=='musique')return item;
+ if(!isMusic(item))return item;
+ if([MUSIC_RAP,MUSIC_POP,MUSIC_ORIGINAL].includes(item.category))return item;
  const norm=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- const explicit=norm(item.musicRegion??item.music_region??item.musicChannel??item.music_channel);
- const oriental=/^(orient|oriental|orientale|arabe|arabic|maghreb|musique_orient|ys music orient)$/;const international=/^(international|internationale|occidental|occidentale|europe|american|americain|musique_international|ys music international)$/;
- const country=norm(item.artistCountry??item.artist_country??item.musicCountry??item.music_country??item.country);
- const east=/^(ma|dz|tn|ly|eg|mr|lb|sy|iq|jo|ps|sa|ae|qa|kw|om|bh|ye|sd|morocco|maroc|algeria|algerie|tunisia|tunisie|libye|egypt|egypte|liban|syrie|irak|jordanie|palestine|arabie saoudite)$/;
- const west=/^(fr|gb|uk|us|usa|ca|de|es|it|pt|be|nl|ie|ch|at|se|no|dk|fi|gr|pl|france|united states|etats-unis|united kingdom|royaume-uni|canada|allemagne|espagne|italie|portugal|belgique|pays-bas|suisse)$/;
+ const explicit=norm(item.musicChannel??item.music_channel??item.musicRegion??item.music_region);
  const genre=norm(item.genre??item.musicGenre??item.music_genre);
- const region=oriental.test(explicit)?MUSIC_ORIENT:international.test(explicit)?MUSIC_INTL:east.test(country)?MUSIC_ORIENT:west.test(country)?MUSIC_INTL:/^(rai|chaabi|gnawa|gnaaoua|andalou|musique arabe|arabic pop|pop arabe|musique orientale)$/.test(genre)?MUSIC_ORIENT:legacyMusicRouting[item.id]||null;
- return region?{...item,category:region}:item;
+ const country=norm(item.artistCountry??item.artist_country??item.musicCountry??item.music_country??item.country);
+ const original=item.isOriginal===true||item.ownerOriginal===true||/^(musique_original|original|creation originale|ys music original)$/.test(explicit);
+ let category;
+ if(original)category=MUSIC_ORIGINAL;
+ else if(item.category===MUSIC_ORIENT)category=MUSIC_ORIENT;
+ else if(/^(musique_rap_rnb|rap|rnb|r&b|hip hop|hip-hop|ys music rap & rnb)$/.test(explicit)||/\brap\b|\btrap\b|hip[- ]?hop|r\s*&\s*b|\brnb\b/.test(genre))category=MUSIC_RAP;
+ else if(/^(musique_pop_kpop|pop|k-pop|kpop|ys music pop & k-pop)$/.test(explicit))category=MUSIC_POP;
+ else if(/^(orient|oriental|orientale|arabe|arabic|maghreb|musique_orient|ys music orient|ys music oriental)$/.test(explicit)||/rai|chaabi|gnawa|gnaaoua|andalou|musique arabe|arabic pop|pop arabe|musique orientale/.test(genre))category=MUSIC_ORIENT;
+ else if(/pop/.test(genre))category=MUSIC_POP;
+ else if(/^(ma|dz|tn|ly|eg|mr|lb|sy|iq|jo|ps|sa|ae|qa|kw|om|bh|ye|sd|morocco|maroc|algeria|algerie|tunisia|tunisie|libye|egypt|egypte|liban|syrie|irak|jordanie|palestine|arabie saoudite)$/.test(country)||legacyMusicRouting[item.id]===MUSIC_ORIENT)category=MUSIC_ORIENT;
+ // Les anciennes musiques sans style vérifié restent dans l'antenne généraliste.
+ return category?{...item,category}:item;
 }
 function combinePublishedCatalogs(catalogs,now){
  const accepted=[];const restrictions=new Map();

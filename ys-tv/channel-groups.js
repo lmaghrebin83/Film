@@ -4,7 +4,7 @@ const groups=[{"id":"jeunesse_education","anchor":"jeunesse","title":"Jeunesse &
 const byId=id=>groups.find(g=>g.id===id);
 const forCategory=category=>groups.find(g=>g.categories.includes(category));
 function canonical(id){return id}
-function accepts(channel,category){const g=byId(channel);return g?g.categories.includes(category):window.YSTVReligion.accepts(channel,category)}
+function accepts(channel,category){if(channel==='musique')return ["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_international"].includes(category);const g=byId(channel);return g?g.categories.includes(category):window.YSTVReligion.accepts(channel,category)}
 // Conserver chaque catégorie comme une chaîne autonome et rétablir les numéros historiques.
 function collapse(channels){return channels.map((ch,i)=>({...ch,number:i+1}))}
 window.YSTVGroups=Object.freeze({groups:Object.freeze(groups),byId,forCategory,canonical,accepts,collapse});
