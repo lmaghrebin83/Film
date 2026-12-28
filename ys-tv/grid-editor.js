@@ -6,8 +6,8 @@ if(owner){$('page-title').textContent='Organiser la grille officielle';$('descri
 if(api.radioMode){
  $('page-title').textContent=owner?'Organiser la grille officielle des radios':'Organiser mes radios';
  $('description').textContent=owner?'Prépare l’ordre de présentation commun à tous les auditeurs.':'Choisis l’emplacement de chaque station. Ton ordre reste propre à cet appareil.';
- $('back').href=owner?'regie.html':'radio.html';$('back').textContent=owner?'‹ Retour à la régie':'‹ Retour aux radios';
- $('return').href=owner?'regie.html':'radio.html';$('return').textContent=owner?'Retour à la régie':'Retour aux radios';
+ $('back').href=owner?'regie.html':'radio/';$('back').textContent=owner?'‹ Retour à la régie':'‹ Retour aux radios';
+ $('return').href=owner?'regie.html':'radio/';$('return').textContent=owner?'Retour à la régie':'Retour aux radios';
  document.querySelector('label[for="channel"]').textContent='Radio à déplacer';
  document.querySelector('#owner-panel p').innerHTML='Seul le propriétaire ou une personne autorisée sur GitHub peut modifier la grille visible par tous. Copie la configuration, ouvre GitHub, remplace le contenu de <b>radio-grille.json</b> et valide le commit sur la branche principale.';
  $('github').href='https://github.com/lmaghrebin83/Film/edit/main/ys-tv/radio-grille.json';
