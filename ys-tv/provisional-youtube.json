@@ -2577,6 +2577,32 @@
       "reviewDate": "2026-12-28",
       "expiresAt": "2027-01-28T00:00:00+01:00",
       "sourcePolicy": "Lecteur officiel YouTube uniquement ; retirer automatiquement si la lecture intégrée n'est pas disponible."
+    },
+    {
+      "id": "provisoire-youtube-yrR7jYyQuko",
+      "source": "youtube",
+      "category": "musique_rap_rnb",
+      "youtubeId": "yrR7jYyQuko",
+      "title": "Winter LoFi — Holizna (5 titres hip-hop / soul RnB)",
+      "artist": "HoliznaCC0",
+      "genre": "Lo-fi Hip-Hop / Soul-RnB",
+      "showTitle": "YS Music Rap & RnB",
+      "sourceName": "Moody Makers / HoliznaCC0",
+      "sourceUrl": "https://www.youtube.com/watch?v=yrR7jYyQuko",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseSourceUrl": "https://freemusicarchive.org/music/holiznacc0/winter-lofi",
+      "rightsEvidence": "Licence CC0 annoncée dans la description YouTube et confirmée par la fiche de l’album du créateur sur Free Music Archive.",
+      "distributionAuthorized": true,
+      "mediaUnmodified": true,
+      "durationSeconds": 873,
+      "durationSource": "Durée affichée par le lecteur YouTube : 14:33",
+      "verifiedOn": "2026-12-29",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "ownerOriginal": false
     }
   ]
 }
