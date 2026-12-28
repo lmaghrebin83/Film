@@ -235,7 +235,7 @@ channelGrid.append(favoriteEntry);
 // Entrée unique YSR : page audio de premier niveau, au lieu du lecteur vidéo.
 const radioEntry=el('button','channel-card ystv-radio-entry');radioEntry.type='button';
 radioEntry.setAttribute('aria-label','YSR — choisir une station de radio');
-const radioArt=el('span','ystv-radio-shortcut-icon','♫');radioArt.setAttribute('aria-hidden','true');radioEntry.append(radioArt,el('span','ystv-radio-shortcut-name','YSR'));
+const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-hidden','true');radioEntry.append(radioArt,el('span','ystv-radio-shortcut-name','YSR'));
 radioEntry.addEventListener('click',()=>location.assign(new URL('radio/',location.href).href));
 const radioShortcutGrid=el('div','ystv-radio-shortcut-grid');radioShortcutGrid.append(radioEntry);channelGrid.append(radioShortcutGrid);
 const orderEntry=el('button','channel-card ystv-favorites-entry','Organiser ma grille');orderEntry.type='button';orderEntry.addEventListener('click',()=>location.assign(new URL('grille.html',location.href).href));channelGrid.append(orderEntry);
@@ -346,7 +346,7 @@ if(smartTV){
  .ystv-smart-tv #channel-picker .channel-grid{display:flex;flex-direction:column;gap:1vh}
  .ystv-smart-tv #channel-picker .channel-family{margin-top:1vh}
  .ystv-smart-tv #channel-picker .channel-family h3{display:none}
- .ystv-smart-tv #channel-picker .channel-card{display:flex;flex:none;align-items:center;min-height:clamp(58px,11vh,125px);height:clamp(58px,11vh,125px);padding:0 7px;isolation:isolate;border:1px solid #9a8159;border-radius:8px;background:#07101c;overflow:hidden}
+ .ystv-smart-tv #channel-picker .channel-card{display:flex;flex:none;align-items:center;min-height:clamp(48px,8.5vh,92px);height:clamp(48px,8.5vh,92px);padding:0 7px;isolation:isolate;border:1px solid #9a8159;border-radius:8px;background:#07101c;overflow:hidden}
  .ystv-smart-tv #channel-picker .channel-card .replay-card-art{position:absolute;inset:0 0 0 auto;width:56%;height:100%;aspect-ratio:auto;opacity:.78;z-index:-1}
  .ystv-smart-tv #channel-picker .channel-card:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08121f 22%,#08121feb 44%,#08121f30 100%)}
  .ystv-smart-tv #channel-picker .channel-card .channel-num{position:static;flex:none;background:none;border:0;border-right:1px solid #d0aa60;border-radius:0;color:#ebc579;padding:0 .45em 0 .1em;font-size:clamp(19px,2.3vw,42px)}

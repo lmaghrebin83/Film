@@ -19,6 +19,13 @@ main{max-width:960px}.radio-header-actions{display:flex;align-items:center;justi
 .install-feedback{margin:-12px 0 14px;padding:8px 12px;border:1px solid #36576c;border-radius:8px}
 .player{margin-bottom:20px}.station-title-row{margin-top:4px}#sourceNote:empty{display:none}
 @media(max-width:480px){main{padding:13px}header{margin-bottom:14px;gap:8px}h1{font-size:clamp(23px,6.6vw,34px)}.radio-header-actions{gap:5px}.radio-header-actions button,.radio-header-actions .back{padding:7px 8px;min-height:36px;font-size:.72rem}.player{padding:13px;margin-bottom:16px}}
+</style>
+<style>
+/* Cartouches des stations réduits, sans toucher au lecteur audio. */
+.stations{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.station strong{font-size:.74rem;line-height:1.2;min-height:2.4em;padding:4px 5px}
+@media(min-width:350px) and (max-width:620px){.stations{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.station strong{font-size:.7rem;padding:4px}}
+@media(max-width:349px){.stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body><main><header><h1>YS<span>R</span></h1><nav class="radio-header-actions" aria-label="Accès et installation"><button id="install-radio" type="button">Installer YSR</button><a class="back" href="./">YST</a></nav></header><p class="note install-feedback" id="radio-install-feedback" role="status" hidden></p>
 <section class="player" aria-label="Lecteur radio"><h2 id="stationName">YSR Généraliste</h2><p id="stationProgrammeCount" class="note" aria-live="polite"></p><p id="track">Chargement du catalogue…</p><p id="status" role="status" aria-live="polite"></p>

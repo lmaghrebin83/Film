@@ -148,6 +148,24 @@ html.ystv-smart-tv #viewer-frame #channel-picker .tv-brand{display:none!importan
 
 /* Compatibilité avec le prototype Fire TV déjà installé : ne pas afficher son bouton injecté. */
 #viewer-frame > button.viewer-share[aria-label="Activer ou couper le son et relancer la lecture"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<style>
+/* Cartouches YST / YSR : densité accrue, images et noms conservés. */
+.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;align-items:start}
+.channel-family{margin-top:9px}
+.channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.74rem;line-height:1.2;min-height:2.4em;padding:4px 5px}
+.channel-card .channel-num{top:3px;left:3px;padding:2px 4px;font-size:.73rem}
+.replay-card{flex-basis:clamp(125px,14vw,195px)}.replay-rail{gap:6px}
+.ystv-radio-shortcut-grid .ystv-radio-entry,#channel-picker .ystv-radio-shortcut-grid .ystv-radio-entry{position:relative;justify-content:flex-start;gap:0;width:min(135px,100%)!important;max-width:135px;padding:0 10px!important;min-height:44px!important;height:44px!important;background:#071426}
+.ystv-radio-shortcut-art{position:absolute;inset:0;background:#071426 url("ysr-art.webp?v=1") center/cover no-repeat;z-index:0;pointer-events:none}
+.ystv-radio-shortcut-name{position:relative;z-index:1;color:#f6fcff;text-shadow:0 2px 3px #000;font-weight:800;font-size:.9rem}
+.ystv-smart-tv #channel-picker .channel-card .replay-card-name{min-height:0;padding:0 .45em}
+@media(min-width:350px) and (max-width:620px){
+ .channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.7rem;line-height:1.2;min-height:2.4em;padding:4px}
+ .replay-card{flex-basis:32%}
+}
+@media(max-width:349px){.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 
 <main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YST"><div class="viewer-frame" id="viewer-frame"><iframe id="live-iframe" title="YST — diffusion en boucle" src="embed.html?v=47" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-replays-link" id="viewer-channels" type="button" aria-controls="channel-picker" aria-expanded="false"><span class="viewer-brand-mark" aria-hidden="true">YS<em>T</em></span><span id="channel-number">01</span></button><button hidden class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><div id="channel-tuned" class="channel-tuned" role="status" hidden></div><section id="channel-picker" hidden tabindex="-1" aria-labelledby="channel-heading"><div class="channel-head"><button type="button" class="replay-home replay-action" id="channel-close">Fermer</button><h2 id="channel-heading">Choisir une chaîne</h2><button class="replay-arrow" id="channel-prev" type="button" aria-label="Chaîne précédente">‹</button><button class="replay-arrow" id="channel-next" type="button" aria-label="Chaîne suivante">›</button></div><div id="channel-grid"></div></section></div></section></main>
@@ -193,4 +211,4 @@ installButton.addEventListener('click',async()=>{
 });
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
-</script><script src="religion.js?v=4" defer></script><script src="channel-groups.js?v=7" defer></script><script src="world.js?v=1" defer></script><script src="grid-order.js?v=4" defer></script><script src="channels.js?v=39" defer></script><script src="audience.js?v=2" defer></script></body></html>
+</script><script src="religion.js?v=4" defer></script><script src="channel-groups.js?v=7" defer></script><script src="world.js?v=1" defer></script><script src="grid-order.js?v=4" defer></script><script src="channels.js?v=40" defer></script><script src="audience.js?v=2" defer></script></body></html>
