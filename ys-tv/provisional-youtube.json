@@ -1,6 +1,6 @@
 {
   "description": "Catalogue provisoire YS.TV : liens vers les vidéos publiques mises à disposition par leurs éditeurs, via le lecteur YouTube d’origine. Priorité systématique au catalogue propriétaire. Ne pas télécharger/re-publier les vidéos. Les bulletins météo et le Coran en images conservent leurs règles propres.",
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "items": [
     {
       "id": "provisoire-youtube-Q2MQcRHo4_0",
@@ -870,9 +870,9 @@
     {
       "id": "provisoire-youtube-G7rGX0o_C1o",
       "source": "youtube",
-      "category": "edition_speciale",
+      "category": "archives",
       "youtubeId": "G7rGX0o_C1o",
-      "title": "🎂 France 24 fête ses 20 ans cette semaine ! • FRANCE 24 (rediffusion)",
+      "title": "Archives — 🎂 France 24 fête ses 20 ans cette semaine ! • FRANCE 24 (rediffusion)",
       "sourceName": "FRANCE 24",
       "sourceUrl": "https://www.youtube.com/watch?v=G7rGX0o_C1o",
       "published": true,
@@ -2416,6 +2416,63 @@
       "ratingProvisional": true,
       "durationSeconds": 408,
       "referenceUrl": "https://learnislamforkids.com/fr/dessins-animes/madrassanimee/"
+    },
+    {
+      "id": "provisoire-youtube-J7CwPxUDpOg",
+      "source": "youtube",
+      "category": "info",
+      "youtubeId": "J7CwPxUDpOg",
+      "title": "L’info du jour — 28/12/2026, matin · euronews",
+      "sourceName": "euronews",
+      "sourceUrl": "https://www.youtube.com/watch?v=J7CwPxUDpOg",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "expiresAt": "2026-12-29T00:00:00+01:00",
+      "broadcastSlot": "matin"
+    },
+    {
+      "id": "provisoire-youtube-n2q8tCoT9oQ",
+      "source": "youtube",
+      "category": "edition_speciale",
+      "youtubeId": "n2q8tCoT9oQ",
+      "title": "Cuba frappée par les États-Unis — 28/12/2026 · FRANCE 24",
+      "sourceName": "FRANCE 24",
+      "sourceUrl": "https://www.youtube.com/watch?v=n2q8tCoT9oQ",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "expiresAt": "2026-12-29T00:00:00+01:00"
+    },
+    {
+      "id": "provisoire-youtube-yLrcexSBQts",
+      "source": "youtube",
+      "category": "flash_info",
+      "youtubeId": "yLrcexSBQts",
+      "title": "Les États-Unis lancent une frappe contre Cuba — 28/12/2026 · RMC",
+      "sourceName": "RMC",
+      "sourceUrl": "https://www.youtube.com/watch?v=yLrcexSBQts",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "expiresAt": "2026-12-29T00:00:00+01:00"
+    },
+    {
+      "id": "provisoire-youtube-nTCV768KEV8",
+      "source": "youtube",
+      "category": "edition_speciale",
+      "youtubeId": "nTCV768KEV8",
+      "title": "Cuba : analyse de la frappe américaine — 28/12/2026 · franceinfo",
+      "sourceName": "franceinfo",
+      "sourceUrl": "https://www.youtube.com/watch?v=nTCV768KEV8",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "expiresAt": "2026-12-29T00:00:00+01:00"
     }
   ]
 }
