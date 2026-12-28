@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "YS TV — YOU Space",
-  "short_name": "YS TV",
+  "name": "RTY — YS.TV & YS.Radio",
+  "short_name": "RTY",
   "start_url": "./?v=15",
   "scope": "./",
   "display": "standalone",
@@ -10,7 +10,19 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "rty-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "rty-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg?v=rty1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

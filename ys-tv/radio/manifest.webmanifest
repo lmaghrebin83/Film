@@ -1,7 +1,7 @@
 {
   "id": "/Film/ys-tv/radio/",
-  "name": "YS.Radio — la radio de younivers",
-  "short_name": "YS.Radio",
+  "name": "RTY — YS.Radio",
+  "short_name": "RTY Radio",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,16 +10,16 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "../rty-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "../rty-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
