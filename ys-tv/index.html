@@ -193,6 +193,27 @@ html.ystv-smart-tv #viewer-frame #channel-picker .tv-brand{display:none!importan
  .replay-card{flex-basis:32%}
 }
 @media(max-width:279px){.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+/* Cartouches des chaînes YST et raccourci YSR : +25 %, sans modifier le lecteur. */
+.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,131.25px),1fr))}
+.channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.9rem;min-height:2.4em;padding:3.75px 5px}
+.channel-card .channel-num{font-size:.85rem}
+.ystv-quick-actions{max-width:543.75px}
+#channel-picker .ystv-quick-actions .ystv-favorites-entry,#channel-picker .ystv-quick-actions .ystv-radio-entry{height:55px!important;min-height:55px!important}
+#channel-picker .ystv-quick-actions .ystv-radio-shortcut-name{font-size:1.025rem}
+.ystv-radio-shortcut-grid .ystv-radio-entry,#channel-picker .ystv-radio-shortcut-grid .ystv-radio-entry{width:min(168.75px,100%)!important;max-width:168.75px;height:55px!important;min-height:55px!important}
+#channel-picker .ystv-quick-actions .ystv-radio-entry{width:100%!important;max-width:none}
+@media(min-width:350px) and (max-width:620px){
+ .channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(3,minmax(0,calc(31.25% - 3.75px)));justify-content:center}
+ .channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.85rem;padding:3.75px}
+}
+@media(min-width:280px) and (max-width:349px){
+ .channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(2,minmax(0,calc(41.6667% - 3.3333px)));justify-content:center}
+ .channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.85rem;padding:3.75px}
+}
+@media(max-width:279px){.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:1fr}}
+html.ystv-smart-tv #channel-picker .channel-card:not(.ystv-favorites-entry):not(.ystv-radio-entry){min-height:clamp(55px,9.375vh,100px);height:clamp(55px,9.375vh,100px)}
 </style></head><body>
 
 <main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YST"><div class="viewer-frame" id="viewer-frame"><iframe id="live-iframe" title="YST — diffusion en boucle" src="embed.html?v=47" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-replays-link" id="viewer-channels" type="button" aria-controls="channel-picker" aria-expanded="false"><span class="viewer-brand-mark" aria-hidden="true">YS<em>T</em></span><span id="channel-number">01</span></button><button hidden class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><div id="channel-tuned" class="channel-tuned" role="status" hidden></div><section id="channel-picker" hidden tabindex="-1" aria-labelledby="channel-heading"><div class="channel-head"><button type="button" class="replay-home replay-action" id="channel-close">Fermer</button><h2 id="channel-heading">Choisir une chaîne</h2><button class="replay-arrow" id="channel-prev" type="button" aria-label="Chaîne précédente">‹</button><button class="replay-arrow" id="channel-next" type="button" aria-label="Chaîne suivante">›</button></div><div id="channel-grid"></div></section></div></section></main>
