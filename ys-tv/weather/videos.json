@@ -1,21 +1,3 @@
 {
-  "items": [
-    {
-      "id": "ys-meteo-2026-12-27-ines",
-      "title": "Météo PACA du 27/12/2026 — Inès",
-      "category": "meteo",
-      "source": "mp4",
-      "forecastDate": "2026-12-27",
-      "durationSeconds": 41.033333,
-      "ageRating": "TP",
-      "showId": "meteo-1",
-      "slots": [
-        360,
-        805,
-        1135,
-        1260
-      ],
-      "path": "weather/media/meteo-2026-12-27.mp4"
-    }
-  ]
+  "items": []
 }
