@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('credit').textContent=selected.title+' · '+selected.country+' · Diffuseur officiel';
  if(selected.embed){
    const url=new URL(selected.embed);
-   if(url.hostname==='www.youtube.com'){url.searchParams.set('autoplay','1');url.searchParams.set('playsinline','1');url.searchParams.set('rel','0');}
+   if(url.hostname==='www.youtube.com'||url.hostname==='www.youtube-nocookie.com'){url.hostname='www.youtube-nocookie.com';url.searchParams.set('autoplay','1');url.searchParams.set('playsinline','1');url.searchParams.set('rel','0');}
    const frame=$('player');frame.title='Lecteur officiel — '+selected.title;frame.hidden=false;$('notice').hidden=true;frame.src=url.href;
    // Ne pas contourner un blocage du diffuseur. Le lien officiel reste toujours visible.
    frame.addEventListener('error',()=>{frame.hidden=true;frame.removeAttribute('src');$('notice').hidden=false;$('message').textContent='Le lecteur intégré est indisponible. Ouvrez le direct officiel.';});
