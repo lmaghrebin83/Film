@@ -3,12 +3,21 @@ const api=window.YSTVGridOrder,$=id=>document.getElementById(id),catalog=api.cat
 const owner=new URLSearchParams(location.search).get('mode')==='officiel';
 let official=defaults.slice(),order=defaults.slice(),selected=defaults[0],ready=false,officialOk=false;
 if(owner){$('page-title').textContent='Organiser la grille officielle';$('description').textContent='Prépare l’ordre de présentation commun à tous les téléspectateurs. Les numéros d’antenne restent stables.';$('back').href='regie.html';$('back').textContent='‹ Retour à la régie';$('return').href='regie.html';$('return').textContent='Retour à la régie';$('owner-panel').hidden=false;$('save').hidden=true;$('reset').textContent='Rétablir la grille publiée'}
+if(api.radioMode){
+ $('page-title').textContent=owner?'Organiser la grille officielle des radios':'Organiser mes radios';
+ $('description').textContent=owner?'Prépare l’ordre de présentation commun à tous les auditeurs.':'Choisis l’emplacement de chaque station. Ton ordre reste propre à cet appareil.';
+ $('back').href=owner?'regie.html':'radio.html';$('back').textContent=owner?'‹ Retour à la régie':'‹ Retour aux radios';
+ $('return').href=owner?'regie.html':'radio.html';$('return').textContent=owner?'Retour à la régie':'Retour aux radios';
+ document.querySelector('label[for="channel"]').textContent='Radio à déplacer';
+ document.querySelector('#owner-panel p').innerHTML='Seul le propriétaire ou une personne autorisée sur GitHub peut modifier la grille visible par tous. Copie la configuration, ouvre GitHub, remplace le contenu de <b>radio-grille.json</b> et valide le commit sur la branche principale.';
+ $('github').href='https://github.com/lmaghrebin83/Film/edit/main/ys-tv/radio-grille.json';
+}
 function say(text){$('status').textContent=text}
 function paint(){
  const sel=$('channel');sel.replaceChildren();for(const id of order){const c=byId.get(id),o=document.createElement('option');o.value=id;o.textContent=(order.indexOf(id)+1)+' · '+c.title;sel.append(o)}sel.value=selected;
  const i=order.indexOf(selected);$('position').value=i+1;$('position').max=order.length;
  $('up').disabled=!ready||i<=0;$('down').disabled=!ready||i>=order.length-1;$('move').disabled=!ready;$('reset').disabled=!ready;$('save').disabled=!ready;$('copy').disabled=!ready||!officialOk;
- const list=$('order-list'),scroll=list.scrollTop;list.replaceChildren();for(const [n,id] of order.entries()){const c=byId.get(id),row=document.createElement('div'),pos=document.createElement('span'),btn=document.createElement('button'),num=document.createElement('span');row.className='row'+(id===selected?' selected':'');row.setAttribute('role','listitem');pos.className='position';pos.textContent=n+1;btn.textContent=c.title;btn.type='button';btn.setAttribute('aria-label','Sélectionner '+c.title+', emplacement '+(n+1));btn.onclick=()=>{selected=id;paint();$('channel').focus()};num.className='channel-number';num.textContent='N° '+String(c.number).padStart(2,'0');row.append(pos,btn,num);list.append(row)}list.scrollTop=scroll;
+ const list=$('order-list'),scroll=list.scrollTop;list.replaceChildren();for(const [n,id] of order.entries()){const c=byId.get(id),row=document.createElement('div'),pos=document.createElement('span'),btn=document.createElement('button'),num=document.createElement('span');row.className='row'+(id===selected?' selected':'');row.setAttribute('role','listitem');pos.className='position';pos.textContent=n+1;btn.textContent=c.title;btn.type='button';btn.setAttribute('aria-label','Sélectionner '+c.title+', emplacement '+(n+1));btn.onclick=()=>{selected=id;paint();$('channel').focus()};num.className='channel-number';num.textContent=api.radioMode?'':'N° '+String(c.number).padStart(2,'0');row.append(pos,btn,num);list.append(row)}list.scrollTop=scroll;
  if(owner)$('json').value=JSON.stringify({version:1,order},null,2)+'\n';
 }
 function move(pos){const n=Number(pos);if(!Number.isInteger(n)||n<1||n>order.length){say('Choisis un emplacement de 1 à '+order.length+'.');return;}order=api.move(order,selected,n);paint();say(byId.get(selected).title+' déplacée à l’emplacement '+n+'. '+(owner?'La configuration reste à publier.':'Enregistre ta grille pour conserver ce changement.'))}

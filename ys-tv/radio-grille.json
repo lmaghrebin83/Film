@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "order": [
+    "general",
+    "oriental",
+    "rap_rnb",
+    "pop_kpop",
+    "original",
+    "generations",
+    "world",
+    "electro",
+    "rock",
+    "jazz_classique",
+    "info",
+    "religion",
+    "detente"
+  ]
+}
