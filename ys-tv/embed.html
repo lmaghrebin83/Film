@@ -42,75 +42,41 @@ html,body{background:#071810}
 .next-notice h2{color:#9fe7b8}
 </style><style>.festive-garland{background-size:180px 100%!important;animation:festive-flow 8s linear infinite,festive-glow 2.8s ease-in-out infinite alternate}.festive-garland:before,.festive-garland:after{content:'✦';position:absolute;top:50%;color:#ffe7a0;animation:festive-star 1.8s ease-in-out infinite alternate}.festive-garland:before{left:5%}.festive-garland:after{right:5%;animation-delay:.9s}@keyframes festive-flow{to{background-position:180px 0}}@keyframes festive-glow{from{text-shadow:0 2px 3px #000}to{text-shadow:0 0 8px #ffda80,0 2px 3px #000}}@keyframes festive-star{from{opacity:.35;transform:translateY(-50%) scale(.65)}to{opacity:1;transform:translateY(-50%) scale(1.15)}}@media(prefers-reduced-motion:reduce){.festive-garland,.festive-garland:before,.festive-garland:after{animation:none}}</style><link rel="stylesheet" href="standby-landscapes.css?v=1"><link rel="stylesheet" href="replay-art.css?v=1"><style>.ystv-intro{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:clamp(8px,2vh,20px);padding:4%;background:radial-gradient(ellipse at 50% 45%,#123b5b,#071527 65%,#030710);overflow:hidden;color:#fff;text-align:center}.ystv-intro .ystv-programme-art{width:min(78%,1000px);aspect-ratio:2.55/1;border:1px solid #d6b66e;border-radius:12px;box-shadow:0 0 35px #65e8ff50;animation:ystv-title-reveal .6s ease-out both}.ystv-programme-art{display:grid;place-items:center;aspect-ratio:2.55/1;background-color:#071527;background-repeat:no-repeat;color:#fff;font:800 clamp(12px,3vw,32px) system-ui;overflow:hidden}.ystv-intro-label{font:800 clamp(14px,3vw,42px)/1.1 system-ui;color:#eac374;text-transform:uppercase;letter-spacing:.045em}.ystv-intro-title{font:700 clamp(14px,2.4vw,36px)/1.22 system-ui;color:#fff;margin:0;max-width:85%;text-wrap:balance}.next-notice .ystv-programme-art{width:100%;margin-bottom:6px;border-radius:4px}.next-notice .ystv-programme-art[hidden]{display:none}.ys1-next-notice{max-width:min(29%,320px)}@keyframes ystv-title-reveal{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.ystv-intro .ystv-programme-art{animation:none}}@media(max-width:620px){.ystv-intro .ystv-programme-art{width:85%}.ys1-next-notice{max-width:36%}}</style></head><body><div class="screen-stage"><main class="wrap landscape-standby" id="live-player"><div class="center"><div class="logo">YS.<b>TV</b></div><p>Chargement de la chaîne…</p></div></main><div id="ystv-standby-gallery" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div><section class="broadcast-notice flash-notice" id="broadcast-flash" aria-live="polite" hidden><h2>Flash info</h2><p id="broadcast-flash-title"></p><small>Prochain journal diffusé</small></section><section class="broadcast-notice next-notice" id="broadcast-next" aria-live="polite" hidden><h2>Programme à suivre</h2><p id="broadcast-next-title"></p></section><span class="age-rating" id="age-rating" hidden></span></div><div class="prayer-ticker" id="prayer-ticker" hidden aria-label="Horaires de prière de Saint-Mandrier-sur-Mer"><span class="prayer-label">PRIÈRES</span><div class="prayer-track"><span class="prayer-text" id="prayer-text" role="status"></span></div></div><div class="holiday-ticker" id="holiday-ticker" aria-label="Calendrier des fêtes religieuses" hidden><div class="holiday-rail" id="holiday-rail"><span class="lion-walk" aria-hidden="true"><i class="lion-tail"></i><i class="lion-leg l1"></i><i class="lion-leg l2"></i><i class="lion-leg l3"></i><i class="lion-leg l4"></i><i class="lion-body"></i><i class="lion-mane"></i><i class="lion-ear"></i><i class="lion-head"></i></span><span id="holiday-text" role="status"></span></div></div><script src="religion.js?v=4" defer></script><script src="channel-groups.js?v=4" defer></script><script src="app.js?v=47" defer></script><script src="prayer.js?v=2" defer></script><script src="holidays.js?v=2" defer></script><script>(()=>{ 
 const bulletin={
-  "date": "2026-12-26",
-  "label": "Samedi 26 décembre 2026",
-  "title": "Prévisions de la journée",
+  "date": "2026-12-28",
+  "label": "Lundi 28 décembre 2026",
+  "title": "Synthèse journalière partielle vérifiée",
   "rows": [
     [
       "83 — Var",
-      "Toulon : 8 à 19 °C · éclaircies · vent O 10 km/h | Saint-Mandrier-sur-Mer : 7 à 18 °C · éclaircies · vent O 20 km/h | La Valette-du-Var : 8 à 19 °C · éclaircies · vent O 10 km/h | La Seyne-sur-Mer : 7 à 19 °C · éclaircies · vent ONO 15 km/h | Hyères : 8 à 17 °C · éclaircies · vent O 15 km/h | Fréjus : 5 à 18 °C · éclaircies · vent NO 5 km/h | Saint-Raphaël : 7 à 18 °C · éclaircies · vent NO 5 km/h | Draguignan : 6 à 17 °C · éclaircies · vent ONO 5 km/h | Brignoles : 2 à 17 °C · éclaircies · vent O 10 km/h | Bandol : 4 à 19 °C · éclaircies · vent ONO 10 km/h | Sanary-sur-Mer : 4 à 19 °C · éclaircies · vent ONO 10 km/h"
+      "Toulon, Saint-Mandrier-sur-Mer, La Valette-du-Var, La Seyne-sur-Mer, Hyères, Fréjus, Saint-Raphaël, Draguignan, Brignoles, Bandol, Sanary-sur-Mer : détails locaux indisponibles"
     ],
     [
       "13 — Bouches-du-Rhône",
-      "Marseille : 6 à 19 °C · éclaircies · vent NO 10 km/h | Port-de-Bouc : 7 à 16 °C · éclaircies · vent NO 5 km/h | Martigues : 6 à 15 °C · éclaircies · vent NO 5 km/h | Aix-en-Provence : 2 à 17 °C · éclaircies · vent 5 km/h | Istres : 7 à 16 °C · très nuageux · vent NO 5 km/h | Arles : 8 à 15 °C · éclaircies · vent NNE 5 km/h | Aubagne : 6 à 18 °C · éclaircies · vent 5 km/h | Salon-de-Provence : 4 à 16 °C · éclaircies · vent NNE 5 km/h | Marignane : 3 à 16 °C · éclaircies · vent NO 5 km/h | La Ciotat : 6 à 19 °C · éclaircies · vent NO 10 km/h | Cassis : 5 à 19 °C · éclaircies · vent NO 10 km/h"
+      "Marseille : 9 à 15 °C ; Port-de-Bouc, Martigues, Aix-en-Provence, Istres, Arles, Aubagne, Salon-de-Provence, Marignane, La Ciotat, Cassis : détails locaux indisponibles"
     ],
     [
       "04 — Alpes-de-Haute-Provence",
-      "Digne-les-Bains : 2 à 16 °C · éclaircies · vent 5 km/h"
+      "Digne-les-Bains : détails locaux indisponibles"
     ],
     [
       "05 — Hautes-Alpes",
-      "Gap : 2 à 16 °C · éclaircies · vent 5 km/h"
+      "Gap : détails locaux indisponibles"
     ],
     [
       "06 — Alpes-Maritimes",
-      "Nice : 8 à 18 °C · éclaircies · vent NNE 5 km/h"
+      "Nice : 8 à 16 °C"
     ],
     [
       "84 — Vaucluse",
-      "Avignon : 6 à 15 °C · éclaircies · vent 5 km/h"
+      "Avignon : détails locaux indisponibles"
     ]
   ],
-  "summary": "Éclaircies sur la plupart des villes ; Istres très nuageux. Vigilance du 26/12 à 16 h : vert dans les six départements PACA. Cumuls et probabilités de pluie non fournis dans la synthèse journalière.",
+  "summary": "Soleil dominant dans le Sud-Est. Mistral fort : rafales régionales de 60 à 80 km/h, ponctuellement 90 le matin ; 50 à 70, localement 80 l’après-midi. Vigilance du 27/12 à 16 h pour le 28/12 : jaune vent dans le 13 et le 84, vert dans le 83, 04, 05 et 06. Vents et précipitations par commune non vérifiés.",
   "source": "https://meteofrance.com/previsions-meteo-france/provence-alpes-cote-d-azur/12",
   "gapSource": "https://meteofrance.com/previsions-meteo-france/gap/05000",
   "vigilance": "https://vigilance.meteofrance.fr/fr/vigilance-accessible"
 };
-const tomorrowBulletin={
-  "date": "2026-12-27",
-  "label": "Dimanche 27 décembre 2026",
-  "title": "Prévisions du dimanche 27 décembre",
-  "rows": [
-    [
-      "83 — Var",
-      "Toulon : 10 à 17 °C · ciel voilé · vent NO 30 km/h (rafales 95 km/h) | Saint-Mandrier-sur-Mer : 11 à 16 °C · ciel voilé · vent NO 45 km/h (rafales 100 km/h) | La Valette-du-Var : 9 à 17 °C · ciel voilé · vent NO 35 km/h (rafales 95 km/h) | La Seyne-sur-Mer : 11 à 16 °C · ciel voilé · vent NO 40 km/h (rafales 95 km/h) | Hyères : 8 à 18 °C · ciel voilé · vent NO 30 km/h (rafales 75 km/h) | Fréjus : 7 à 16 °C · ciel voilé · vent NNO 30 km/h (rafales 55 km/h) | Saint-Raphaël : 7 à 16 °C · ciel voilé · vent NO 20 km/h (rafales 40 km/h) | Draguignan : 4 à 17 °C · ciel voilé · vent NO 20 km/h (rafales 65 km/h) | Brignoles : 7 à 15 °C · ciel voilé · vent NO 35 km/h (rafales 75 km/h) | Bandol : 8 à 16 °C · ciel voilé · vent NO 30 km/h (rafales 75 km/h) | Sanary-sur-Mer : 9 à 16 °C · ciel voilé · vent NO 35 km/h (rafales 85 km/h)"
-    ],
-    [
-      "13 — Bouches-du-Rhône",
-      "Marseille : 10 à 14 °C · ciel voilé · vent NO 45 km/h (rafales 95 km/h) | Port-de-Bouc : 9 à 14 °C · ciel voilé · vent NNO 45 km/h (rafales 80 km/h) | Martigues : 8 à 14 °C · ciel voilé · vent NNO 30 km/h (rafales 80 km/h) | Aix-en-Provence : 4 à 14 °C · ciel voilé · vent NO 30 km/h (rafales 70 km/h) | Istres : 7 à 13 °C · ciel voilé · vent NNO 45 km/h (rafales 75 km/h) | Arles : 5 à 15 °C · ciel voilé · vent NNO 30 km/h (rafales 55 km/h) | Aubagne : 7 à 14 °C · ciel voilé · vent NO 35 km/h (rafales 75 km/h) | Salon-de-Provence : 7 à 13 °C · ciel voilé · vent NNO 45 km/h (rafales 85 km/h) | Marignane : 6 à 13 °C · ciel voilé · vent NO 50 km/h (rafales 90 km/h) | La Ciotat : 8 à 14 °C · ciel voilé · vent NO 35 km/h (rafales 85 km/h) | Cassis : 9 à 15 °C · ciel voilé · vent NO 35 km/h (rafales 95 km/h)"
-    ],
-    [
-      "04 — Alpes-de-Haute-Provence",
-      "Digne-les-Bains : 1 à 13 °C · ciel voilé · vent NO 15 km/h"
-    ],
-    [
-      "05 — Hautes-Alpes",
-      "Gap : 3 à 12 °C · ciel voilé · vent NNO 20 km/h (rafales 60 km/h)"
-    ],
-    [
-      "06 — Alpes-Maritimes",
-      "Nice : 9 à 16 °C · éclaircies · vent NE 10 km/h"
-    ],
-    [
-      "84 — Vaucluse",
-      "Avignon : 5 à 14 °C · ciel voilé · vent NNO 30 km/h (rafales 65 km/h)"
-    ]
-  ],
-  "summary": "Ciel souvent voilé, éclaircies à Nice. Vigilance du 26/12 à 16 h : jaune vent dans le Var (83), les Bouches-du-Rhône (13), les Alpes-de-Haute-Provence (04) et les Hautes-Alpes (05) ; vert dans les Alpes-Maritimes (06) et le Vaucluse (84). Rafales prévues jusqu’à 100 km/h à Saint-Mandrier-sur-Mer. Cumuls et probabilités de pluie non fournis dans la synthèse journalière.",
-  "source": "https://meteofrance.com/previsions-meteo-france/provence-alpes-cote-d-azur/12",
-  "gapSource": "https://meteofrance.com/previsions-meteo-france/gap/05000",
-  "vigilance": "https://vigilance.meteofrance.fr/fr/vigilance-accessible"
-};
+const tomorrowBulletin=null;
 const stage=document.querySelector('.screen-stage'),archive=new URLSearchParams(location.search).has('weatherArchive');
 const style=document.createElement('style');style.textContent=`
 .ys-weather-ticker{position:absolute;z-index:7;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;min-height:32px;background:rgba(0,0,0,.24);color:#fff;font:700 clamp(11px,1.8vw,16px)/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #000,0 -1px 2px #000;pointer-events:none}
