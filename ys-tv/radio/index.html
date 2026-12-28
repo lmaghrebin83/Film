@@ -42,6 +42,22 @@ main{max-width:960px}.radio-header-actions{display:flex;align-items:center;justi
 @media(min-width:350px) and (max-width:620px){.stations{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.station strong{font-size:.68rem;line-height:1.15;padding:3px}}
 @media(min-width:280px) and (max-width:349px){.stations{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.station strong{font-size:.68rem;line-height:1.15;padding:3px}}
 @media(max-width:279px){.stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+/* Cartouches des stations YSR et accès YST : +25 %, lecteur inchangé. */
+.stations{grid-template-columns:repeat(auto-fill,minmax(min(100%,131.25px),1fr))}
+.station strong{font-size:.9rem;min-height:2.4em;padding:3.75px 5px}
+.radio-header-actions a.ysr-tv-shortcut{width:137.5px;height:50px;min-height:50px}
+.ysr-tv-shortcut span{font-size:1.125rem}
+@media(min-width:350px) and (max-width:620px){
+ .stations{grid-template-columns:repeat(3,minmax(0,calc(31.25% - 3.75px)));justify-content:center}
+ .station strong{font-size:.85rem;padding:3.75px}
+}
+@media(min-width:280px) and (max-width:349px){
+ .stations{grid-template-columns:repeat(2,minmax(0,calc(41.6667% - 3.3333px)));justify-content:center}
+ .station strong{font-size:.85rem;padding:3.75px}
+}
+@media(max-width:279px){.stations{grid-template-columns:1fr}}
 </style></head>
 <body><main><header><h1>YS<span>R</span></h1><nav class="radio-header-actions" aria-label="Accès et installation"><button id="install-radio" type="button">Installer YSR</button><a class="back ysr-tv-shortcut" href="./" aria-label="Retour à la télévision YST"><span>YST</span></a></nav></header><p class="note install-feedback" id="radio-install-feedback" role="status" hidden></p>
 <section class="player" aria-label="Lecteur radio"><h2 id="stationName">YSR Généraliste</h2><p id="stationProgrammeCount" class="note" aria-live="polite"></p><p id="track">Chargement du catalogue…</p><p id="status" role="status" aria-live="polite"></p>
