@@ -228,6 +228,14 @@ try{const saved=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(Array.isA
 const favoriteEntry=el('button','channel-card ystv-favorites-entry');favoriteEntry.type='button';
 const favoriteEntryTitle=el('span','','★  Mes favoris'),favoriteCount=el('span','ystv-favorite-count');favoriteEntry.append(favoriteEntryTitle,favoriteCount);
 channelGrid.append(favoriteEntry);
+// Entrée unique YS.RADIO : page audio de premier niveau, au lieu du lecteur vidéo.
+const radioEntry=el('button','channel-card ystv-radio-entry');radioEntry.type='button';
+radioEntry.setAttribute('aria-label','YS.RADIO — choisir une station de radio');
+const radioArt=el('span','replay-card-art','♫  YS.RADIO');
+radioArt.style.cssText='display:grid;place-items:center;aspect-ratio:2.55/1;background:radial-gradient(ellipse at 80% 10%,#245c70,#0c2338 60%,#071426);color:#65e8ff;letter-spacing:.04em;font:700 clamp(14px,2.4vw,22px) system-ui,sans-serif';
+radioEntry.append(radioArt,el('span','replay-card-name','Écouter les radios'));
+radioEntry.addEventListener('click',()=>location.assign(new URL('radio.html',location.href).href));
+channelGrid.append(radioEntry);
 const favoritesPanel=el('section','ystv-favorites-panel');favoritesPanel.hidden=true;channelGrid.after(favoritesPanel);
 const favoritesHeader=el('div','channel-head'),favoritesBack=el('button','replay-action','‹ Retour aux chaînes'),favoritesEdit=el('button','replay-action','Modifier mes favoris');
 favoritesBack.type=favoritesEdit.type='button';favoritesHeader.append(favoritesBack,favoritesEdit);
