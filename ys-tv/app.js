@@ -122,7 +122,7 @@ function normalizeAdTitle(title){return String(title||'').normalize('NFD').repla
 function priorityAds(all,seed=0,includeOther=true){
  const available=ordered(all.filter(usableAd),seed),selected=new Set();
  const priority=preferredCampaigns.map(c=>{
-  const matching=available.find(i=>!selected.has(i.id)&&c.match.test(normalizeAdTitle(i.title)));
+  const matching=available.find(i=>!selected.has(i.id)&&i.campaign===c.id)||available.find(i=>!selected.has(i.id)&&!i.campaign&&c.match.test(normalizeAdTitle(i.title)));
   if(matching){selected.add(matching.id);return matching}
   return {id:'ystv-promo-'+c.id,category:'publicite',title:c.title,copy:c.copy,detail:c.detail,campaign:c.id,source:'ystv-promo',durationSeconds:8,ageRating:'TP'};
  });
@@ -145,7 +145,12 @@ function adCycle(all,seed){
  return uniqueRotationItems([groupPromo,ownChannelPromo('publicite'),...regular,...remaining].filter(Boolean));
 }
 function themeAdsFor(channel,all){
- const preferred=priorityAds(all,0),own=ownChannelPromo(channel);
+ let preferred=priorityAds(all,0);const own=ownChannelPromo(channel);
+ // HTM est sponsor thématique de Bricolage : plus de passages, jamais comme émission.
+ if(channel==='bricolage'){
+  const htm=preferred.find(i=>i.campaign==='htm');
+  if(htm){const others=preferred.filter(i=>i!==htm);preferred=[htm,...others.slice(0,2),htm,...others.slice(2)];}
+ }
  if(!own)return preferred;
  return preferred.flatMap(ad=>[own,ad]);
 }

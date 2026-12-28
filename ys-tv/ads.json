@@ -9,6 +9,39 @@
       "durationSeconds": 10.005333,
       "ageRating": "TP",
       "published": true
+    },
+    {
+      "id": "ys-ad-sponsors-20261228",
+      "title": "YS.TV est sponsorisée par HTM Services et YOU & TEX",
+      "category": "publicite",
+      "source": "mp4",
+      "path": "ads/ystv-sponsors-20261228.mp4",
+      "durationSeconds": 8,
+      "ageRating": "TP",
+      "published": true,
+      "campaign": "ys-tv"
+    },
+    {
+      "id": "ys-ad-htm-20261228",
+      "title": "HTM Services",
+      "category": "publicite",
+      "source": "mp4",
+      "path": "ads/htm-services-20261228.mp4",
+      "durationSeconds": 10.026,
+      "ageRating": "TP",
+      "published": true,
+      "campaign": "htm"
+    },
+    {
+      "id": "ys-ad-you-tex-20261228",
+      "title": "YOU & TEX",
+      "category": "publicite",
+      "source": "mp4",
+      "path": "ads/you-tex-20261228.mp4",
+      "durationSeconds": 10.026,
+      "ageRating": "TP",
+      "published": true,
+      "campaign": "you-tex"
     }
   ]
 }
