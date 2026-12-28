@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>YS.TV — MONDE</title>
+<title>YST — MONDE</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#03070d;color:#eef8ff;font-family:system-ui,-apple-system,sans-serif}
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const world=window.YSTVWorld;
  const selected=world?.byId(new URLSearchParams(location.search).get('station'))||world?.byId(world.defaultId);
  const $=id=>document.getElementById(id);
- if(!selected){$('message').textContent='Chaîne indisponible. Choisissez une autre chaîne dans YS.TV.';$('action').hidden=$('official').hidden=true;return}
+ if(!selected){$('message').textContent='Chaîne indisponible. Choisissez une autre chaîne dans YST.';$('action').hidden=$('official').hidden=true;return}
  document.title='YS MONDE — '+selected.title;
  $('flag').textContent=selected.flag;$('name').textContent=selected.title;
  $('note').textContent=selected.note;$('action').href=$('official').href=selected.url;

@@ -1,4 +1,4 @@
-/* YS.TV — sélecteur des chaînes, bouquets et cartouches illustrées. */
+/* YST — sélecteur des chaînes, bouquets et cartouches illustrées. */
 (()=>{'use strict';
 const art='var(--replay-art)';
 const tvParam=new URLSearchParams(location.search).get('tv');
@@ -232,10 +232,10 @@ try{const saved=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(Array.isA
 const favoriteEntry=el('button','channel-card ystv-favorites-entry');favoriteEntry.type='button';
 const favoriteEntryTitle=el('span','','★  Mes favoris'),favoriteCount=el('span','ystv-favorite-count');favoriteEntry.append(favoriteEntryTitle,favoriteCount);
 channelGrid.append(favoriteEntry);
-// Entrée unique YS.RADIO : page audio de premier niveau, au lieu du lecteur vidéo.
+// Entrée unique YSR : page audio de premier niveau, au lieu du lecteur vidéo.
 const radioEntry=el('button','channel-card ystv-radio-entry');radioEntry.type='button';
-radioEntry.setAttribute('aria-label','YS.RADIO — choisir une station de radio');
-const radioArt=el('span','ystv-radio-shortcut-icon','♫');radioArt.setAttribute('aria-hidden','true');radioEntry.append(radioArt,el('span','ystv-radio-shortcut-name','YS.Radio'));
+radioEntry.setAttribute('aria-label','YSR — choisir une station de radio');
+const radioArt=el('span','ystv-radio-shortcut-icon','♫');radioArt.setAttribute('aria-hidden','true');radioEntry.append(radioArt,el('span','ystv-radio-shortcut-name','YSR'));
 radioEntry.addEventListener('click',()=>location.assign(new URL('radio/',location.href).href));
 const radioShortcutGrid=el('div','ystv-radio-shortcut-grid');radioShortcutGrid.append(radioEntry);channelGrid.append(radioShortcutGrid);
 const orderEntry=el('button','channel-card ystv-favorites-entry','Organiser ma grille');orderEntry.type='button';orderEntry.addEventListener('click',()=>location.assign(new URL('grille.html',location.href).href));channelGrid.append(orderEntry);
@@ -307,8 +307,8 @@ function tuneChannel(channel,bouquet=null,focus=true){
  const title=channel.title+(bouquet?' · '+bouquet.title:'');
  channelNumber.textContent=channelLabel(channel);channelName.textContent=['religion','monde','musique'].includes(channel.id)&&bouquet?bouquet.title:channel.title;
  channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(channel)+' '+title);
- channelToggle.title='YS.TV — Liste des chaînes';
- live.title='YS.TV — '+channelLabel(channel)+' '+title;
+ channelToggle.title='YST — Liste des chaînes';
+ live.title='YST — '+channelLabel(channel)+' '+title;
  if(changed){
   const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'54');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
@@ -441,5 +441,5 @@ const favoritesCSS=el('style');favoritesCSS.textContent=`
 .ystv-smart-tv .ystv-favorites-panel .channel-head{display:flex;flex-direction:column;align-items:stretch}
 .ystv-smart-tv .ystv-favorites-panel .replay-action{min-height:44px;font-size:clamp(15px,1.35vw,25px)}
 `;document.head.append(favoritesCSS);
-channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');channelToggle.title='YS.TV — Liste des chaînes';
+channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');channelToggle.title='YST — Liste des chaînes';
 })();

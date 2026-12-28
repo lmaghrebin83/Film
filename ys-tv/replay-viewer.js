@@ -1,4 +1,4 @@
-/* YS.TV – un rail de rubriques et un lecteur replay dans le cadre TV. */
+/* YST – un rail de rubriques et un lecteur replay dans le cadre TV. */
 (()=>{'use strict';
 const host='https://bible-officielle-you-space.neighborlygem16.chatgpt.site';
 const art='var(--replay-art)';
@@ -161,7 +161,7 @@ live.addEventListener('load',()=>{if(current)muteLive(true)});
 /* Les anciennes rubriques deviennent aussi des chaînes linéaires, numérotées par famille.
    Le Replay reste disponible à la demande ; il ne change pas l'antenne sélectionnée. */
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading');
-const channels=[{id:'general',title:'YS.TV généraliste',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion',number:36}];
+const channels=[{id:'general',title:'YST généraliste',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion',number:36}];
 const channelLabel=c=>String(c.number).padStart(2,'0');
 let activeChannel=channels[0],activeBouquet=null,channelTimer;
 const channelButtons=new Map();
@@ -185,7 +185,7 @@ function showReligionChoices(){
 }
 function makeChannelCard(channel){
  const b=el('button','channel-card');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
- const picture=channel.id==='general'?el('span','replay-card-art channel-main-art','YS.TV'):channel.id==='religion'?religionArt(el('span','replay-card-art'),'religion'):categoryCards.get(channel.id).querySelector('.replay-card-art').cloneNode(true);
+ const picture=channel.id==='general'?el('span','replay-card-art channel-main-art','YST'):channel.id==='religion'?religionArt(el('span','replay-card-art'),'religion'):categoryCards.get(channel.id).querySelector('.replay-card-art').cloneNode(true);
  picture.setAttribute('aria-hidden','true');b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
  b.addEventListener('click',()=>channel.id==='religion'?showReligionChoices():tuneChannel(channel));channelButtons.set(channel.id,b);return b
 }
@@ -211,7 +211,7 @@ function tuneChannel(channel,bouquet=null){
  channelNumber.textContent=channelLabel(channel);
  channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(channel)+' '+title);
  channelToggle.title=channelLabel(channel)+' · '+title;
- live.title='YS.TV — '+channelLabel(channel)+' '+title;
+ live.title='YST — '+channelLabel(channel)+' '+title;
  if(changed){
   const url=new URL('embed.html',location.href);url.searchParams.set('v','23');if(channel.id!=='general')url.searchParams.set('channel',bouquet?.id||channel.id);
   live.src=url.href;
@@ -225,5 +225,5 @@ $('channel-prev').addEventListener('click',()=>zap(-1));
 $('channel-next').addEventListener('click',()=>zap(1));
 window.addEventListener('ystv:hide-channel-menu',()=>setChannelMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!channelMenu.hidden){e.preventDefault();e.stopImmediatePropagation();if(!religionMenu.hidden)showChannelList(true);else setChannelMenu(false,true)}},true);
-channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS.TV généraliste');
+channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YST généraliste');
 })();

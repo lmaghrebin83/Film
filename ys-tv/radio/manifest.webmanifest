@@ -1,7 +1,7 @@
 {
   "id": "/Film/ys-tv/radio/",
-  "name": "RTY — YS.Radio",
-  "short_name": "RTY Radio",
+  "name": "RTY — YSR",
+  "short_name": "YSR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
