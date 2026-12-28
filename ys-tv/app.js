@@ -127,7 +127,12 @@ function priorityAds(all,seed=0,includeOther=true){
   return {id:'ystv-promo-'+c.id,category:'publicite',title:c.title,copy:c.copy,detail:c.detail,campaign:c.id,source:'ystv-promo',durationSeconds:8,ageRating:'TP'};
  });
  const other=available.filter(i=>!selected.has(i.id)&&!preferredCampaigns.some(c=>c.match.test(normalizeAdTitle(i.title))));
- if(includeOther&&other.length)priority.push(other[0]);
+ if(includeOther&&other.length){priority.push(other[0]);selected.add(other[0].id);}
+ // Les autopromotions validées restent disponibles dans les intercalaires,
+ // même si plusieurs spots relèvent de la même campagne YS.TV.
+ if(includeOther)for(const item of available){
+  if(item.includeInBreaks===true&&!selected.has(item.id)){priority.push(item);selected.add(item.id);}
+ }
  return priority;
 }
 // Cartouches publicitaires du bouquet, numérotation officielle du sélecteur au 27/12.
@@ -151,6 +156,10 @@ function themeAdsFor(channel,all){
   const htm=preferred.find(i=>i.campaign==='htm');
   if(htm){const others=preferred.filter(i=>i!==htm);preferred=[htm,...others.slice(0,2),htm,...others.slice(2)];}
  }
+ // Les spots ciblés passent en tête de la rotation thématique, sans remplacer
+ // les émissions ni être ajoutés une deuxième fois au catalogue publicitaire.
+ const targeted=preferred.filter(i=>Array.isArray(i.targetChannels)&&i.targetChannels.includes(channel));
+ if(targeted.length)preferred=[...targeted,...preferred.filter(i=>!targeted.includes(i))];
  if(!own)return preferred;
  return preferred.flatMap(ad=>[own,ad]);
 }

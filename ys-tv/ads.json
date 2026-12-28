@@ -42,6 +42,33 @@
       "ageRating": "TP",
       "published": true,
       "campaign": "you-tex"
+    },
+    {
+      "id": "ys-ad-ystv-artisans-commercants-20261228",
+      "title": "YS.TV — Artisans et commerçants",
+      "category": "publicite",
+      "source": "mp4",
+      "path": "ads/ystv-artisans-commercants-20261228.mp4",
+      "durationSeconds": 10.027,
+      "ageRating": "TP",
+      "published": true,
+      "campaign": "ys-tv",
+      "includeInBreaks": true
+    },
+    {
+      "id": "ys-ad-ystv-metiers-travaux-20261228",
+      "title": "YS.TV — Métiers du bâtiment et services",
+      "category": "publicite",
+      "source": "mp4",
+      "path": "ads/ystv-metiers-travaux-20261228.mp4",
+      "durationSeconds": 10.027,
+      "ageRating": "TP",
+      "published": true,
+      "campaign": "ys-tv",
+      "includeInBreaks": true,
+      "targetChannels": [
+        "bricolage"
+      ]
     }
   ]
 }

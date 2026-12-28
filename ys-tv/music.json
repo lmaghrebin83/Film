@@ -100,6 +100,103 @@
       "durationSeconds": 181.1,
       "published": true,
       "showTitle": "YS Music International"
+    },
+    {
+      "id": "ystv-music-masques-d-argile",
+      "title": "Masques d'argile",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/masques-d-argile.mp4",
+      "durationSeconds": 161.833,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "Le prix de la trahison",
+      "genre": "French Trap"
+    },
+    {
+      "id": "ystv-music-plus-haut-que-tous",
+      "title": "Plus haut que tous",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/plus-haut-que-tous.mp4",
+      "durationSeconds": 162.933,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "Horizon de Béton",
+      "genre": "French Melodic Rap"
+    },
+    {
+      "id": "ystv-music-le-trone-invisible",
+      "title": "Le trône invisible",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/le-trone-invisible.mp4",
+      "durationSeconds": 160.367,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "Ombres sur l'empire",
+      "genre": "French Urban Pop & R&B"
+    },
+    {
+      "id": "ystv-music-plus-haut-que-vous-tous-horizon-d-or",
+      "title": "Plus haut que vous tous — Horizon d'Or",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/plus-haut-que-vous-tous-horizon-d-or.mp4",
+      "durationSeconds": 152.733,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "Horizon d'Or",
+      "genre": "Francophone Urban Pop"
+    },
+    {
+      "id": "ystv-music-plus-haut-que-vous-tous-ascension-des-oublies",
+      "title": "Plus haut que vous tous — L'ascension des oubliés",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/plus-haut-que-vous-tous-ascension-des-oublies.mp4",
+      "durationSeconds": 178.9,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "L'ascension des oubliés",
+      "genre": "Jersey Club-Hyperpop Fusion"
+    },
+    {
+      "id": "ystv-music-le-trone-plus-haut",
+      "title": "Le Trône Plus Haut",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/le-trone-plus-haut.mp4",
+      "durationSeconds": 151.133,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "Vision Majeure",
+      "genre": "French Urban Pop"
+    },
+    {
+      "id": "ystv-music-commandant-de-ma-destinee",
+      "title": "Commandant de ma destinée",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/commandant-de-ma-destinee.mp4",
+      "durationSeconds": 160.3,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "Hors de portée",
+      "genre": "Futuristic Hip-Hop & R&B"
+    },
+    {
+      "id": "ystv-music-a-l-ombre-des-decombres",
+      "title": "À l'ombre des décombres",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/a-l-ombre-des-decombres.mp4",
+      "durationSeconds": 162.8,
+      "published": true,
+      "showTitle": "YS Music International",
+      "album": "Serments sous le bitume",
+      "genre": "Pop-Rap / R&B",
+      "ageRating": "12"
     }
   ]
 }
