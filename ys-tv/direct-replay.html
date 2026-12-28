@@ -1,0 +1,27 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YS.TV · Replays Direct Live</title><style>body{background:#071527;color:#fff;font:16px system-ui;max-width:1000px;padding:16px;margin:auto}a{color:#8edfff}#player{aspect-ratio:16/9;background:#000;position:relative}#player iframe,#player video,#player>div{width:100%;height:100%;border:0}button{background:#132638;color:#fff;border:1px solid #65e8ff80;border-radius:8px;padding:10px;font:inherit;cursor:pointer;margin:8px 8px 8px 0}#q{position:absolute;left:3%;bottom:15%;max-width:82%;background:#102131ed;padding:8px;border-left:3px solid #65e8ff;pointer-events:none;z-index:4}[hidden]{display:none!important}</style></head>
+<body><a href="./">← Retour à YS.TV</a><h1>Replays Direct Live</h1><p id="title" role="status">Chargement…</p><div id="player"></div><button id="start" hidden>Lancer la lecture en continu</button><button id="next" hidden>Replay suivant</button><div id="list"></div><script>
+async function fetchDirectReplays(){
+ try{const response=await fetch('direct-live.json',{cache:'no-store'});if(!response.ok)return [];const data=await response.json();if(data.schemaVersion!==1||!Array.isArray(data.items))return [];
+ return data.items.filter(i=>i&&i.category==='live'&&i.published===true&&i.replay===true&&['real','premiere','recorded'].includes(i.directMode)&&['TP','10','12'].includes(i.ageRating)&&typeof i.title==='string'&&typeof i.id==='string'&&Number.isFinite(Date.parse(i.scheduledAt))&&Number.isFinite(i.durationSeconds)&&i.durationSeconds>0&&Date.now()>=Date.parse(i.scheduledAt)+i.durationSeconds*1000).flatMap(i=>{
+ const item={...i,title:i.title+' · Replay'};
+ if(i.directMode==='real'){if(!/^[A-Za-z0-9_-]{11}$/.test(i.replayYoutubeId||''))return [];return [{...item,source:'youtube',youtubeId:i.replayYoutubeId}]}
+ if(i.source==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||''))return [item];
+ if(i.directMode==='recorded'&&i.source==='mp4'&&/^regie-media\/(?:[a-zA-Z0-9][a-zA-Z0-9_-]*\/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*\.mp4$/i.test(i.path||'')&&!i.path.includes('..'))return [{...item,url:new URL(i.path,location.href).href}];
+ return [];
+ });
+ }catch{return []}
+}
+
+const $=id=>document.getElementById(id);let items=[],index=0,yt=null,timer=null,serial=0,apiPromise=null;
+function api(){if(window.YT?.Player)return Promise.resolve(window.YT);if(apiPromise)return apiPromise;apiPromise=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Lecteur YouTube indisponible')),15000);window.onYouTubeIframeAPIReady=()=>{clearTimeout(timeout);resolve(window.YT)};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(timeout);reject(Error('Lecteur YouTube indisponible'))};document.head.append(s)}).catch(e=>{apiPromise=null;throw e});return apiPromise}
+function next(){if(items.length){index=(index+1)%items.length;play()}}
+async function play(){const token=++serial;clearInterval(timer);try{yt?.destroy()}catch{}yt=null;const item=items[index];if(!item)return;const box=$('player');box.replaceChildren();$('title').textContent=item.title;$('next').hidden=false;$('start').hidden=true;
+ const q=document.createElement('span');q.id='q';q.hidden=true;box.append(q);
+ const update=t=>{if(token!==serial)return;const question=item.directMode==='recorded'&&Array.isArray(item.questions)?item.questions.find(x=>x&&Number.isFinite(x.at)&&Number.isFinite(x.seconds)&&typeof x.text==='string'&&t>=x.at&&t<x.at+x.seconds):null;q.hidden=!question;q.textContent=question?'QUESTION PRÉPARÉE — '+question.text.slice(0,240):''};
+ const error=()=>{if(token===serial)$('title').textContent='Replay indisponible — choisissez le suivant.'};
+ if(item.source==='mp4'){const v=document.createElement('video');v.src=item.url;v.controls=true;v.playsInline=true;v.onended=()=>{if(token===serial)next()};v.ontimeupdate=()=>update(v.currentTime);v.onerror=error;box.prepend(v);v.play().catch(()=>{$('title').textContent=item.title+' — touchez lecture.'});return}
+ const host=document.createElement('div');box.prepend(host);try{const YT=await api();if(token!==serial)return;yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,origin:location.origin},events:{onReady:e=>{if(token!==serial)return;e.target.playVideo();timer=setInterval(()=>{try{update(e.target.getCurrentTime())}catch{}},250)},onStateChange:e=>{if(token===serial&&e.data===0)next()},onError:error}})}catch{error()}
+}
+$('start').onclick=play;$('next').onclick=next;
+fetchDirectReplays().then(data=>{items=data.sort((a,b)=>Date.parse(b.scheduledAt)-Date.parse(a.scheduledAt));$('title').textContent=items.length?'Sélection des émissions récentes':'Aucun replay disponible pour le moment.';$('start').hidden=!items.length;for(const item of items){const p=document.createElement('p');p.textContent=item.title;$('list').append(p)}if(items.length)play()});
+</script></body></html>
