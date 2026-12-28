@@ -166,6 +166,33 @@ html.ystv-smart-tv #viewer-frame #channel-picker .tv-brand{display:none!importan
  .replay-card{flex-basis:32%}
 }
 @media(max-width:349px){.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+/* Toutes les cartouches de navigation compactes, quatre par ligne sur mobile. */
+.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:5px}
+.channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.72rem;min-height:2.4em;padding:3px 4px;line-height:1.2}
+.channel-card .channel-num{top:2px;left:2px;padding:1px 3px;font-size:.68rem}
+.channel-family{margin-top:7px}.channel-family h3{margin-bottom:5px}
+.replay-card{flex-basis:clamp(105px,12vw,165px)}.replay-rail{gap:5px}
+.ystv-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:435px;margin:0 0 9px;align-items:stretch}
+#channel-picker .ystv-quick-actions .ystv-favorites-entry{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:100%;margin:0!important;padding:4px 5px!important;height:44px!important;min-height:44px!important;font:750 .73rem/1.12 system-ui;text-align:center;border-radius:7px}
+#channel-picker .ystv-quick-actions .ystv-favorite-count{font-size:.7rem;line-height:1}
+#channel-picker .ystv-quick-actions .ystv-radio-shortcut-grid{width:100%;margin:0!important}
+#channel-picker .ystv-quick-actions .ystv-radio-entry{width:100%!important;max-width:none;height:44px!important;min-height:44px!important;padding:0 7px!important}
+#channel-picker .ystv-quick-actions .ystv-radio-shortcut-name{font-size:.82rem}
+.ystv-smart-tv #channel-picker .ystv-quick-actions{grid-template-columns:1fr;gap:5px}
+.ystv-smart-tv #channel-picker .ystv-quick-actions .ystv-favorites-entry{flex-direction:row;gap:6px;font-size:.83rem}
+@media(min-width:350px) and (max-width:620px){
+ .channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.68rem;line-height:1.15;min-height:2.4em;padding:3px}
+ .replay-card{flex-basis:24%}
+}
+@media(min-width:280px) and (max-width:349px){
+ .channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .channel-card .replay-card-name,.religion-bouquet-menu .channel-card .replay-card-name{font-size:.68rem;line-height:1.15;padding:3px}
+ .replay-card{flex-basis:32%}
+}
+@media(max-width:279px){.channel-grid,.religion-bouquet-menu .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 
 <main class="viewer-shell"><section id="direct" class="viewer-live" aria-label="Diffusion YST"><div class="viewer-frame" id="viewer-frame"><iframe id="live-iframe" title="YST — diffusion en boucle" src="embed.html?v=47" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="viewer-screen-actions"><button class="viewer-replays-link" id="viewer-channels" type="button" aria-controls="channel-picker" aria-expanded="false"><span class="viewer-brand-mark" aria-hidden="true">YS<em>T</em></span><span id="channel-number">01</span></button><button hidden class="viewer-fullscreen" id="viewer-fullscreen" type="button" aria-label="Plein écran" aria-pressed="false"><span aria-hidden="true">⛶</span><span id="fullscreen-label">Plein écran</span></button></div><div id="channel-tuned" class="channel-tuned" role="status" hidden></div><section id="channel-picker" hidden tabindex="-1" aria-labelledby="channel-heading"><div class="channel-head"><button type="button" class="replay-home replay-action" id="channel-close">Fermer</button><h2 id="channel-heading">Choisir une chaîne</h2><button class="replay-arrow" id="channel-prev" type="button" aria-label="Chaîne précédente">‹</button><button class="replay-arrow" id="channel-next" type="button" aria-label="Chaîne suivante">›</button></div><div id="channel-grid"></div></section></div></section></main>
@@ -211,4 +238,4 @@ installButton.addEventListener('click',async()=>{
 });
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
 })();
-</script><script src="religion.js?v=4" defer></script><script src="channel-groups.js?v=7" defer></script><script src="world.js?v=1" defer></script><script src="grid-order.js?v=4" defer></script><script src="channels.js?v=40" defer></script><script src="audience.js?v=2" defer></script></body></html>
+</script><script src="religion.js?v=4" defer></script><script src="channel-groups.js?v=7" defer></script><script src="world.js?v=1" defer></script><script src="grid-order.js?v=4" defer></script><script src="channels.js?v=41" defer></script><script src="audience.js?v=2" defer></script></body></html>
