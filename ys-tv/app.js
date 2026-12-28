@@ -91,7 +91,7 @@ let previousYoutubeVolume=null;
 setInterval(()=>{if(!yt){previousYoutubeVolume=null;return}try{const current=yt.getVolume()+':'+yt.isMuted();if(previousYoutubeVolume!==null&&current!==previousYoutubeVolume)notifyViewerActivity();previousYoutubeVolume=current}catch{}},500);
 function stop(){clearInterval(directOverlayTimer);directOverlayTimer=null;if(youtubeSession)clearTimeout(youtubeSession.metadataTimer);youtubeSession=null;hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){playerBox.classList.add('landscape-standby');const box=el('div','standby');box.append(el('strong','',channelTitle),el('p','',msg));playerBox.replaceChildren(box)}playBlocked=false;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
-function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>channelCategory==='publicite'?isAdvertising(i)&&publicSafe(i):channelCategory?groups.accepts(channelCategory,i.category):i.category!==PAID_AD)){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
+function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}for(const item of playlist.filter(i=>channelCategory==='publicite'?isAdvertising(i)&&publicSafe(i):channelCategory?groups.accepts(channelCategory,i.category,i):i.category!==PAID_AD)){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
 // Spots vidéo publiés dans le dépôt GitHub : chemin local strict, sans source extérieure.
 const localAdPath=/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/;
 function parseLocalAd(i){
@@ -461,7 +461,7 @@ function weatherDateMatches(i,date){
 }
 function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  const weather=channel==='meteo',slot=themeSlot(t,weather,channel),label=labels[channel],base={label,slot,start:slot.start,end:slot.end,repeat:false};
- let pool=channel==='publicite'?adCycle(all,slot.day):all.filter(i=>groups.accepts(channel,i.category)&&publicSafe(i));
+ let pool=channel==='publicite'?adCycle(all,slot.day):all.filter(i=>groups.accepts(channel,i.category,i)&&publicSafe(i));
  if(weather){
   // Les bulletins périmés ne reviennent jamais à l'antenne. Prévisions du jour et de demain seulement.
   const day=weatherDate(slot.day),tomorrow=weatherDate(slot.day+1),dates=[day,tomorrow];
@@ -546,7 +546,7 @@ function regieOccurrence(item,day){
 }
 function regieAccepts(item,channel){
  if(!channel)return item.includeYS1===true&&item.regieMode!=='replay';
- return channel==='publicite'?isAdvertising(item):groups.accepts(channel,item.category);
+ return channel==='publicite'?isAdvertising(item):groups.accepts(channel,item.category,item);
 }
 function regieWeatherValid(item,day){
  if(item.category!=='meteo')return true;
@@ -866,7 +866,7 @@ async function probeDuration(item){
 async function primeDurations(items){
  if(probeRunning||activeId)return;probeRunning=true;
  try{
-  const pending=uniqueRotationItems(items.filter(i=>publicSafe(i)&&!durationOf(i)&&['mp4','youtube'].includes(i.source)&&(!channelCategory||(channelCategory==='publicite'?isAdvertising(i):groups.accepts(channelCategory,i.category)))));
+  const pending=uniqueRotationItems(items.filter(i=>publicSafe(i)&&!durationOf(i)&&['mp4','youtube'].includes(i.source)&&(!channelCategory||(channelCategory==='publicite'?isAdvertising(i):groups.accepts(channelCategory,i.category,i)))));
   for(let n=0;n<pending.length;n+=1){
    if(activeId)break;
    await Promise.all(pending.slice(n,n+1).map(async i=>{const key=rotationMediaKey(i);if(durationOf(i)||(probing.get(key)||0)>broadcastNow()-300000)return;probing.set(key,broadcastNow());await probeDuration(i);}));
@@ -904,15 +904,14 @@ function classifyMusic(item){
  const country=norm(item.artistCountry??item.artist_country??item.musicCountry??item.music_country??item.country);
  const original=item.isOriginal===true||item.ownerOriginal===true||/^(musique_original|original|creation originale|ys music original)$/.test(explicit);
  let category;
- if(original)category=MUSIC_ORIGINAL;
- else if(item.category===MUSIC_ORIENT)category=MUSIC_ORIENT;
+ if(item.category===MUSIC_ORIENT)category=MUSIC_ORIENT;
  else if(/^(musique_rap_rnb|rap|rnb|r&b|hip hop|hip-hop|ys music rap & rnb)$/.test(explicit)||/\brap\b|\btrap\b|hip[- ]?hop|r\s*&\s*b|\brnb\b/.test(genre))category=MUSIC_RAP;
  else if(/^(musique_pop_kpop|pop|k-pop|kpop|ys music pop & k-pop)$/.test(explicit))category=MUSIC_POP;
  else if(/^(orient|oriental|orientale|arabe|arabic|maghreb|musique_orient|ys music orient|ys music oriental)$/.test(explicit)||/rai|chaabi|gnawa|gnaaoua|andalou|musique arabe|arabic pop|pop arabe|musique orientale/.test(genre))category=MUSIC_ORIENT;
  else if(/pop/.test(genre))category=MUSIC_POP;
  else if(/^(ma|dz|tn|ly|eg|mr|lb|sy|iq|jo|ps|sa|ae|qa|kw|om|bh|ye|sd|morocco|maroc|algeria|algerie|tunisia|tunisie|libye|egypt|egypte|liban|syrie|irak|jordanie|palestine|arabie saoudite)$/.test(country)||legacyMusicRouting[item.id]===MUSIC_ORIENT)category=MUSIC_ORIENT;
  // Les anciennes musiques sans style vérifié restent dans l'antenne généraliste.
- return category?{...item,category}:item;
+ return {...item,...(category?{category}:{}),...(original?{ownerOriginal:true}:{})};
 }
 function combinePublishedCatalogs(catalogs,now){
  const accepted=[];const restrictions=new Map();

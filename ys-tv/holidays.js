@@ -67,12 +67,13 @@ try{const url=new URL('https://www.hebcal.com/hebcal');url.search=new URLSearchP
 if(!Array.isArray(data?.items)||data.items.length<20)throw Error('Calendrier incomplet');const days={};for(const item of data.items){const date=item.date,name=item.title;if(typeof date!=='string'||!date.startsWith(y+'-')||!/^\d{4}-\d{2}-\d{2}$/.test(date)||typeof name!=='string'||!name.trim()||name.length>200)continue;(days[date]??=[]).push(name.trim());}if(Object.keys(days).length<20)throw Error('Calendrier incomplet');const rec={saved:Date.now(),days};memory.set(y,rec);try{localStorage.setItem('ystv-holidays-hebcal-v1-'+y,JSON.stringify(rec))}catch{}
 }catch(e){console.warn('YS.TV calendrier juif : calendrier principal de secours utilisé.');}finally{inflight.delete(y);tick();}}
 const every=2*60*60*1000;
+const radioMode=window.YSTVRadioMode===true,displayKey=radioMode?'ystv-radio-holidays-last-v1':'ystv-holidays-last-v2';
 let visibleUntil=0,started=Date.now(),cachedYear=0,christianDays={},lastShown=0;
-function priorDisplay(){try{return Math.max(lastShown,Number(localStorage.getItem('ystv-holidays-last-v2'))||0)}catch{return lastShown}}
-function markShown(now){lastShown=now;try{localStorage.setItem('ystv-holidays-last-v2',String(now))}catch{}}
+function priorDisplay(){try{return Math.max(lastShown,Number(localStorage.getItem(displayKey))||0)}catch{return lastShown}}
+function markShown(now){lastShown=now;try{localStorage.setItem(displayKey,String(now))}catch{}}
 function eligible(now,last){return !last||now-last>=every||now<last;}
 function hide(){box.hidden=true;rail.classList.remove('walking');}
-function tick(){if(document.hidden)return;const now=Date.now(),key=localKey(),y=+key.slice(0,4);if(cachedYear!==y){christianDays=christian(y);cachedYear=y}const cache=saved(y);load(y);
+function tick(){if(radioMode?!window.YSTVRadioReligion?.():document.hidden)return;const now=Date.now(),key=localKey(),y=+key.slice(0,4);if(cachedYear!==y){christianDays=christian(y);cachedYear=y}const cache=saved(y);load(y);
 const prayer=document.getElementById('prayer-ticker');
 if(!box.hidden){if(now>=visibleUntil||prayer&&!prayer.hidden)hide();return;}
 if(now-started<8000||!eligible(now,priorDisplay())||prayer&&!prayer.hidden)return;
@@ -81,15 +82,16 @@ const d=new Date(key+'T12:00:00Z');
 const jewish=cache?cache.days[key]||[]:inflight.has(y)?[]:jewishFallback(d);
 const christ=(christianDays[key]||[]).map(t=>t==='Noël'||t==='Veillée de Noël'?t+' — joyeux Noël à toutes et à tous !':t);
 const jewishGreetings=jewish.map(t=>/hanou[ck]/i.test(t)?t+' — joyeuse Hanoucca !':t);
-const segments=[['Calendrier chrétien',christ],['Calendrier juif',jewishGreetings],['Calendrier musulman',islamic(d)]].filter(([,items])=>items.length);
+const segments=[['Calendrier chrétien',christ],['Calendrier juif',jewishGreetings],['Calendrier musulman',islamic(d)],['Autres fêtes religieuses',radioMode?(window.YSTVRadioHolidayMessages?.(key)||[]):[]]].filter(([,items])=>items.length);
 if(!segments.length)return;
 title.textContent=segments.map(([label,items])=>label.toUpperCase()+' : '+[...new Set(items)].join(' · ')).join('  •  ');
 box.hidden=false;rail.classList.remove('walking');
+if(radioMode){window.dispatchEvent(new CustomEvent('ystv-holiday',{detail:{key,text:title.textContent}}));visibleUntil=now+15000;markShown(now);return;}
 // Calcule la durée de passage selon la largeur réelle du texte. Un seul défilement.
 const distance=box.clientWidth+rail.scrollWidth;
 const duration=Math.max(15,Math.ceil(distance/72));
 rail.style.setProperty('--holiday-duration',duration+'s');rail.getBoundingClientRect();
 rail.classList.add('walking');visibleUntil=now+duration*1000+100;markShown(now);
 }
-tick();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+tick();setInterval(tick,1000);document.addEventListener('ystv-radio-religion-start',tick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();

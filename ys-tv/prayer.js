@@ -16,12 +16,13 @@ try{const url=new URL('https://api.aladhan.com/v1/calendar/'+year+'/'+month);url
 catch(error){console.warn('YS.TV : horaires de prière indisponibles.',error?.message||'');}finally{fetching.delete(key);render();}}
 // Affichage uniquement pendant la minute exacte de chaque prière.
 function currentPrayer(now,times){return times?.find(t=>now.minute===t.minute)||null;}
-function render(){const now=local(),day=cached(now.year,now.month)?.days?.[now.day];load(now.year,now.month);
+let lastRadioPrayer='';
+function render(){if(window.YSTVRadioMode&&!window.YSTVRadioReligion?.()){banner.hidden=true;return;}const now=local(),day=cached(now.year,now.month)?.days?.[now.day];load(now.year,now.month);
 const prayer=currentPrayer(now,day);
 if(!prayer){banner.hidden=true;banner.classList.remove('prayer-now');return;}
 const copy='Il est l’heure de la prière de '+prayer.label+' — '+prayer.time+'  •  Saint-Mandrier-sur-Mer';
 if(text.textContent!==copy)text.textContent=copy;
-banner.classList.add('prayer-now');banner.hidden=false;}
+banner.classList.add('prayer-now');banner.hidden=false;if(window.YSTVRadioMode&&window.YSTVRadioReligion?.()){const key=now.dayKey+':'+prayer.label;if(key!==lastRadioPrayer){lastRadioPrayer=key;window.dispatchEvent(new CustomEvent('ystv-prayer',{detail:{text:copy,label:prayer.label,time:prayer.time,key}}));}}}
 
-render();setInterval(render,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+render();setInterval(render,1000);document.addEventListener('ystv-radio-religion-start',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 })();

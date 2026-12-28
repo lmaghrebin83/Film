@@ -1,4 +1,15 @@
 {
   "schemaVersion": 1,
-  "items": []
+  "items": [],
+  "religionPolicy": {
+    "description": "Uniquement récitations du Coran, appels à la prière et annonces de fêtes religieuses sans restriction de confession. Aucun fichier audio n'est copié depuis YouTube.",
+    "allowedTypes": [
+      "coran",
+      "adhan",
+      "fete_religieuse"
+    ],
+    "prayerReference": "Saint-Mandrier-sur-Mer, Europe/Paris",
+    "holidayAudioDateField": "holidayDate (AAAA-MM-JJ)",
+    "prayerAudioField": "prayer (facultatif : Fajr, Dhohr, Asr, Maghreb, Icha)"
+  }
 }
