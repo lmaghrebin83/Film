@@ -1,0 +1,20 @@
+(()=>{'use strict';
+const api=window.YSTVGridOrder,$=id=>document.getElementById(id),catalog=api.catalog,defaults=catalog.map(c=>c.id),byId=new Map(catalog.map(c=>[c.id,c]));
+const owner=new URLSearchParams(location.search).get('mode')==='officiel';
+let official=defaults.slice(),order=defaults.slice(),selected=defaults[0],ready=false,officialOk=false;
+if(owner){$('page-title').textContent='Organiser la grille officielle';$('description').textContent='Prépare l’ordre de présentation commun à tous les téléspectateurs. Les numéros d’antenne restent stables.';$('back').href='regie.html';$('back').textContent='‹ Retour à la régie';$('return').href='regie.html';$('return').textContent='Retour à la régie';$('owner-panel').hidden=false;$('save').hidden=true;$('reset').textContent='Rétablir la grille publiée'}
+function say(text){$('status').textContent=text}
+function paint(){
+ const sel=$('channel');sel.replaceChildren();for(const id of order){const c=byId.get(id),o=document.createElement('option');o.value=id;o.textContent=(order.indexOf(id)+1)+' · '+c.title;sel.append(o)}sel.value=selected;
+ const i=order.indexOf(selected);$('position').value=i+1;$('position').max=order.length;
+ $('up').disabled=!ready||i<=0;$('down').disabled=!ready||i>=order.length-1;$('move').disabled=!ready;$('reset').disabled=!ready;$('save').disabled=!ready;$('copy').disabled=!ready||!officialOk;
+ const list=$('order-list'),scroll=list.scrollTop;list.replaceChildren();for(const [n,id] of order.entries()){const c=byId.get(id),row=document.createElement('div'),pos=document.createElement('span'),btn=document.createElement('button'),num=document.createElement('span');row.className='row'+(id===selected?' selected':'');row.setAttribute('role','listitem');pos.className='position';pos.textContent=n+1;btn.textContent=c.title;btn.type='button';btn.setAttribute('aria-label','Sélectionner '+c.title+', emplacement '+(n+1));btn.onclick=()=>{selected=id;paint();$('channel').focus()};num.className='channel-number';num.textContent='N° '+String(c.number).padStart(2,'0');row.append(pos,btn,num);list.append(row)}list.scrollTop=scroll;
+ if(owner)$('json').value=JSON.stringify({version:1,order},null,2)+'\n';
+}
+function move(pos){const n=Number(pos);if(!Number.isInteger(n)||n<1||n>order.length){say('Choisis un emplacement de 1 à '+order.length+'.');return;}order=api.move(order,selected,n);paint();say(byId.get(selected).title+' déplacée à l’emplacement '+n+'. '+(owner?'La configuration reste à publier.':'Enregistre ta grille pour conserver ce changement.'))}
+$('channel').onchange=()=>{selected=$('channel').value;paint()};$('move').onclick=()=>move($('position').value);$('up').onclick=()=>move(order.indexOf(selected));$('down').onclick=()=>move(order.indexOf(selected)+2);
+$('reset').onclick=()=>{order=official.slice();if(owner){say('Ordre officiel publié rétabli dans l’éditeur.')}else if(api.reset()){say('Ordre officiel rétabli sur cet appareil.')}else{say('Le stockage local est indisponible.')}paint()};
+$('save').onclick=()=>{say(api.save(order,defaults)?'Grille personnelle enregistrée sur cet appareil.':'Impossible d’enregistrer : le stockage local est indisponible.')};
+$('copy').onclick=async()=>{if(!officialOk)return;try{await navigator.clipboard.writeText($('json').value);say('Configuration copiée. Ouvre GitHub pour la publier.')}catch{$('json').focus();$('json').select();say('Sélectionne et copie la configuration manuellement.')}};
+paint();api.official(defaults).then(r=>{official=r.order;officialOk=r.ok;ready=!owner||r.ok;order=owner?official.slice():api.personal(defaults)||official.slice();selected=order[0];paint();if(!r.ok)say(owner?'Impossible de charger la grille officielle. Actualise cette page avant de publier.':'Grille officielle inaccessible : ordre de secours affiché.');else if(!owner)say(api.personal(defaults)?'Grille personnelle chargée.':'Ordre officiel affiché.')});
+})();
