@@ -99,7 +99,14 @@ function parseLocalAd(i){
  return {...i,url:new URL(i.path,location.href).href};
 }
 function validLocalAd(i){const parsed=parseLocalAd(i);return !!parsed&&parsed.url===i.url}
-function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.category===PAID_AD&&(!['mp4','banner'].includes(i.source)||i.provisional))return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='quran-page')return i.category==='religion_coran_images'&&Number.isInteger(i.religionOrder)&&i.religionOrder>=1&&i.religionOrder<=604&&i.url===religion.quranPageBase+i.religionOrder+'.png'&&i.duration===120;if(i.source==='banner'){try{const u=new URL(i.url);return (isAdvertising(i)||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){if(validLocalAd(i))return true;try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
+// Clips musicaux fournis par le propriétaire et publiés dans le dépôt GitHub.
+const localMusicPath=/^music\/[a-z0-9][a-z0-9-]*\.mp4$/;
+function parseLocalMusic(i){
+ if(!i||typeof i.id!=='string'||typeof i.title!=='string'||![MUSIC_ORIENT,MUSIC_INTL].includes(i.category)||i.source!=='mp4'||i.published!==true||typeof i.path!=='string'||!localMusicPath.test(i.path)||!Number.isFinite(i.durationSeconds)||i.durationSeconds<=0||i.durationSeconds>86400)return null;
+ return {...i,url:new URL(i.path,location.href).href};
+}
+function validLocalMusic(i){const parsed=parseLocalMusic(i);return !!parsed&&parsed.url===i.url}
+function valid(i){if(!i||typeof i.id!=='string'||typeof i.title!=='string')return false;if(i.category===PAID_AD&&(!['mp4','banner'].includes(i.source)||i.provisional))return false;if(i.source==='youtube')return /^[A-Za-z0-9_-]{11}$/.test(i.youtubeId||'');if(i.source==='quran-page')return i.category==='religion_coran_images'&&Number.isInteger(i.religionOrder)&&i.religionOrder>=1&&i.religionOrder<=604&&i.url===religion.quranPageBase+i.religionOrder+'.png'&&i.duration===120;if(i.source==='banner'){try{const u=new URL(i.url);return (isAdvertising(i)||religion.isImageSource(i.category))&&u.origin===YSTV_HOST&&/^\/api\/ystv\/banner\/[a-f0-9-]{36}$/.test(u.pathname)&&Number.isInteger(i.duration)&&i.duration>=3&&i.duration<=30}catch{return false}}if(i.source==='mp4'){if(validLocalAd(i)||validLocalMusic(i))return true;try{const u=new URL(i.url);return u.origin===YSTV_HOST&&/^\/api\/ystv\/media\/[a-f0-9-]{36}\.mp4$/.test(u.pathname)}catch{}}return false}
 function programmes(){return playlist.filter(i=>!isAdvertising(i))}
 
 // Quatre campagnes prioritaires : utiliser les spots publiés d'abord,
@@ -769,14 +776,14 @@ function combinePublishedCatalogs(catalogs,now){
 async function loadPlaylist(){
  if(catalogRequest)return catalogRequest;
  catalogRequest=(async()=>{
-  const sources=['playlist','replays','ads','religion-youtube','provisional-youtube'];
+  const sources=['music','playlist','replays','ads','religion-youtube','provisional-youtube'];
   const results=await Promise.allSettled(sources.map(async name=>{
-   const local=name==='ads'||name==='religion-youtube'||name==='provisional-youtube';
+   const local=name==='music'||name==='ads'||name==='religion-youtube'||name==='provisional-youtube';
    const r=await fetch(local?name+'.json':YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit'});
    if(!r.ok)throw Error(name);
    const data=await r.json();if(!Array.isArray(data.items))throw Error(name);
    // Les vidéos extérieures sont des liens YouTube explicitement sélectionnés, jamais des copies.
-   publicCatalogs.set(name,name==='ads'?data.items.map(parseLocalAd).filter(Boolean):name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
+   publicCatalogs.set(name,name==='music'?data.items.map(parseLocalMusic).filter(Boolean):name==='ads'?data.items.map(parseLocalAd).filter(Boolean):name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
   }));
   if(results.every(r=>r.status==='rejected')&&!hasLoaded&&!['religion','religion_coran','religion_coran_images'].includes(channelCategory)){
    if(localWeatherAvailable())clockTick();else standby('La programmation est momentanément inaccessible.');

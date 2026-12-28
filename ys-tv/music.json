@@ -1,0 +1,105 @@
+{
+  "items": [
+    {
+      "id": "ystv-music-bab-mansour-f-l-ghroub",
+      "title": "Bab Mansour f-l-ghroub",
+      "category": "musique_orient",
+      "source": "mp4",
+      "path": "music/bab-mansour-f-l-ghroub.mp4",
+      "durationSeconds": 153.633,
+      "published": true,
+      "showTitle": "YS Music Orient"
+    },
+    {
+      "id": "ystv-music-baba-mimoun",
+      "title": "Baba Mimoun",
+      "category": "musique_orient",
+      "source": "mp4",
+      "path": "music/baba-mimoun.mp4",
+      "durationSeconds": 178.6,
+      "published": true,
+      "showTitle": "YS Music Orient"
+    },
+    {
+      "id": "ystv-music-touhacht-bladi",
+      "title": "Touhacht Bladi",
+      "category": "musique_orient",
+      "source": "mp4",
+      "path": "music/touhacht-bladi.mp4",
+      "durationSeconds": 160.0,
+      "published": true,
+      "showTitle": "YS Music Orient"
+    },
+    {
+      "id": "ystv-music-qahwa-merra-f-lghorba",
+      "title": "قهوة مرة فـ لغربة",
+      "category": "musique_orient",
+      "source": "mp4",
+      "path": "music/qahwa-merra-f-lghorba.mp4",
+      "durationSeconds": 181.567,
+      "published": true,
+      "showTitle": "YS Music Orient"
+    },
+    {
+      "id": "ystv-music-yallah-bouge-le-corps",
+      "title": "Yallah, bouge le corps",
+      "category": "musique_orient",
+      "source": "mp4",
+      "path": "music/yallah-bouge-le-corps.mp4",
+      "durationSeconds": 152.733,
+      "published": true,
+      "showTitle": "YS Music Orient"
+    },
+    {
+      "id": "ystv-music-avant-que-le-silence",
+      "title": "Avant que le silence",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/avant-que-le-silence.mp4",
+      "durationSeconds": 174.6,
+      "published": true,
+      "showTitle": "YS Music International"
+    },
+    {
+      "id": "ystv-music-cavale-a-sens-unique",
+      "title": "Cavale à sens unique",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/cavale-a-sens-unique.mp4",
+      "durationSeconds": 169.1,
+      "published": true,
+      "showTitle": "YS Music International"
+    },
+    {
+      "id": "ystv-music-la-meme-flamme",
+      "title": "La même flamme",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/la-meme-flamme.mp4",
+      "durationSeconds": 153.333,
+      "published": true,
+      "showTitle": "YS Music International"
+    },
+    {
+      "id": "07fb5e17-6220-4b8c-a182-54e0a4fb538f",
+      "title": "Sous les gyrophares",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/sous-les-gyrophares.mp4",
+      "durationSeconds": 164.267,
+      "published": true,
+      "showTitle": "YS Music International",
+      "ageRating": "TP"
+    },
+    {
+      "id": "ystv-music-sur-le-balcon-du-monde",
+      "title": "Sur le balcon du monde",
+      "category": "musique_international",
+      "source": "mp4",
+      "path": "music/sur-le-balcon-du-monde.mp4",
+      "durationSeconds": 181.1,
+      "published": true,
+      "showTitle": "YS Music International"
+    }
+  ]
+}
