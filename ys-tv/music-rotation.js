@@ -4,6 +4,23 @@ const LIMIT=200,AFTER=5,DAY=86400000;
 const fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
 const normalize=s=>String(s||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
 function dayNumber(time=Date.now()){const p=Object.fromEntries(fmt.formatToParts(new Date(time)).map(x=>[x.type,x.value]));return Math.floor(Date.UTC(+p.year,+p.month-1,+p.day)/DAY);}
+const categories=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique","musique_international"];
+function matchesChannel(channel,item){
+ if(!item||!categories.includes(item.category))return false;
+ if(channel==='musique')return true;
+ if(channel==='musique_original')return item.ownerOriginal===true||item.isOriginal===true;
+ if(channel===item.category)return true;
+ const genre=normalize([item.genre,item.musicGenre,item.music_genre,item.musicChannel,item.music_channel].filter(Boolean).join(' '));
+ const year=Number(item.releaseYear??item.release_year??item.year??0);
+ switch(channel){
+ case 'musique_generations':return Number.isInteger(year)&&year>=1970&&year<=2009;
+ case 'musique_world':return /\b(afrobeat[s]?|afropop|reggae|dancehall|zouk|salsa|soukous|bachata|merengue|samba|bossa nova|world music|musiques du monde|kizomba)\b/.test(genre);
+ case 'musique_electro':return /\b(electro|electronic|electronique|techno|house|edm|trance|jersey club|drum and bass|dubstep|dance music|synthwave)\b/.test(genre);
+ case 'musique_rock':return /\b(rock|metal|punk|grunge|hard rock)\b/.test(genre);
+ case 'musique_jazz_classique':return /\b(jazz|classical|classique|blues|swing|baroque|orchestral)\b/.test(genre);
+ default:return false;
+ }
+}
 function trackKey(item){return [normalize(item.title),normalize(item.artist??item.artistName??item.artist_name)].join('|')||String(item.id);}
 function hash(s){let n=2166136261;for(const c of String(s)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return n>>>0;}
 function daily(items,day,channel,limit=LIMIT){
@@ -24,5 +41,5 @@ function withSpots(tracks,spots,day=0){
  for(let lap=0;lap<laps;lap++)for(let i=0;i<tracks.length;i++){queue.push(tracks[i]);if((i+1)%AFTER===0||i===tracks.length-1)queue.push(spots[cursor++%spots.length]);}
  return queue;
 }
-window.YSTVMusicRotation=Object.freeze({LIMIT,AFTER,dayNumber,trackKey,daily,sponsorSpots,withSpots});
+window.YSTVMusicRotation=Object.freeze({LIMIT,AFTER,categories:Object.freeze(categories),matchesChannel,dayNumber,trackKey,daily,sponsorSpots,withSpots});
 })();

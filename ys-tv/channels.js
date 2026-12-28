@@ -12,13 +12,13 @@ const cats=[
  ['film','Film'],['serie','Série'],['telefilm','Téléfilm'],['shortcom','Format court de fiction'],['documentaires','Documentaire'],
  ['animation','Animation'],['spectacles','Spectacle / captation'],['evenements','Événement spécial'],['archives','Archives'],['info','JT / Information'],
  ['flash_info','Flash info'],['edition_speciale','Édition spéciale'],['reportage','Reportage'],['live','Live / Direct'],['magazines','Magazine'],
- ['jeux','Jeu télévisé'],['divertissement','Divertissement et variétés'],['telerealite','Téléréalité'],['musique','YS Music'],['sports','Sport'],
+ ['jeux','Jeu télévisé'],['divertissement','Divertissement et variétés'],['telerealite','Téléréalité'],['musique','YS Music Généraliste'],['sports','Sport'],
  ['meteo','Météo'],['service','Émission de service'],['cuisine','Cuisine'],['bricolage','Bricolage'],['mecanique','Mécanique'],['formats_courts','Programme court'],
  ['sciences','Sciences'],['jeunesse','Jeunesse'],['weekend','Programme du week-end'],['soutien_scolaire','Soutien scolaire'],['infotainment','Info-divertissement'],
- ['docufiction','Docufiction'],['publicite','Publicité'],['autre','Autre'],...religion.buckets.map(b=>[b.id,b.title]),["musique_orient","YS Music Oriental"],["musique_rap_rnb","YS Music Rap & RnB"],["musique_pop_kpop","YS Music Pop & K-Pop"],["musique_original","YS Music Original"]
+ ['docufiction','Docufiction'],['publicite','Publicité'],['autre','Autre'],...religion.buckets.map(b=>[b.id,b.title]),["musique_orient","YS Music Oriental"],["musique_rap_rnb","YS Music Rap & RnB"],["musique_pop_kpop","YS Music Pop & K-Pop"],["musique_original","YS Music Original"],...[["musique_generations","YS Music Générations"],["musique_world","YS Music World"],["musique_electro","YS Music Electro"],["musique_rock","YS Music Rock"],["musique_jazz_classique","YS Music Jazz & Classique"],["science_fiction","Science-Fiction"],["histoire_civilisations","Histoire & Civilisations"],["mediterranee","Méditerranée"],["technologie_ia","Technologie & IA"],["metiers_entreprises","Métiers & Entreprises"],["nature_animaux","Nature & Animaux"],["voyages","Voyages"],["culture_arts","Culture & Arts"],["espace_astronomie","Espace & Astronomie"],["environnement","Environnement"]]
 ];
-const families=[{"id":"cinetech","title":"Cinétech","categories":["film","serie","telefilm","shortcom","animation","musique","spectacles","evenements"]},{"id":"info-direct","title":"Info & Direct","categories":["info","flash_info","edition_speciale","reportage","live","infotainment"]},{"id":"decouverte","title":"Découverte","categories":["documentaires","sciences","archives","docufiction"]},{"id":"divertissement","title":"Divertissement","categories":["magazines","jeux","divertissement","telerealite","sports","formats_courts","weekend"]},{"id":"atelier","title":"Atelier","categories":["bricolage","mecanique"]},{"id":"vie-pratique","title":"Vie pratique","categories":["meteo","service","cuisine"]},{"id":"jeunesse-education","title":"Jeunesse & Éducation","categories":["jeunesse","soutien_scolaire"]},{"id":"autres","title":"Autres programmes","categories":["publicite"]}];
-families.push(religionFamily);if(world)families.push({id:'monde',title:'Monde',categories:[]});
+const families=[{"id":"cinetech","title":"Cinétech","categories":["film","serie","telefilm","shortcom","animation","musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique","spectacles","evenements"]},{"id":"info-direct","title":"Info & Direct","categories":["info","flash_info","edition_speciale","reportage","live","infotainment"]},{"id":"decouverte","title":"Découverte","categories":["documentaires","sciences","archives","docufiction"]},{"id":"divertissement","title":"Divertissement","categories":["magazines","jeux","divertissement","telerealite","sports","formats_courts","weekend"]},{"id":"atelier","title":"Atelier","categories":["bricolage","mecanique"]},{"id":"vie-pratique","title":"Vie pratique","categories":["meteo","service","cuisine"]},{"id":"jeunesse-education","title":"Jeunesse & Éducation","categories":["jeunesse","soutien_scolaire"]},{"id":"autres","title":"Autres programmes","categories":["publicite"]}];
+families.push({id:"thematiques",title:"Chaînes thématiques",categories:["science_fiction","histoire_civilisations","mediterranee","technologie_ia","metiers_entreprises","nature_animaux","voyages","culture_arts","espace_astronomie","environnement"]});families.push(religionFamily);if(world)families.push({id:'monde',title:'Monde',categories:[]});
 const mechanicsIndex=cats.findIndex(([id])=>id==='mecanique');
 const boundaries=[
  [[0,335,672,1008,1344,1672],0,144],
@@ -37,9 +37,11 @@ function imageStyle(node,idx){const r=Math.floor(idx/5),c=idx%5,[xs,y0,y1]=bound
 }
 function religionArt(node,id){node.classList.add('religion-card-art');node.dataset.religionArt=id;const title=id==='religion'?religion.title:(religion.thematicChannels?.find(b=>b.id===id)||religion.buckets.find(b=>b.id===id))?.title;node.append(el('span','religion-art-label',title));return node}
 
+const extraChannelArt={"musique_generations":["music-duo.png","Générations","#664b1caa"],"musique_world":["music-duo.png","World","#116655aa"],"musique_electro":["music-duo.png","Electro","#2648afaa"],"musique_rock":["music-duo.png","Rock","#752b25aa"],"musique_jazz_classique":["music-duo.png","Jazz & Classique","#563b67aa"],"science_fiction":["02-film.webp","Science-Fiction","#1b236caa"],"histoire_civilisations":["18-archives.webp","Histoire & Civilisations","#654023aa"],"mediterranee":["16-documentaires.webp","Méditerranée","#14566baa"],"technologie_ia":["17-sciences.webp","Technologie & IA","#1a406aaa"],"metiers_entreprises":["27-bricolage.webp","Métiers & Entreprises","#514727aa"],"nature_animaux":["16-documentaires.webp","Nature & Animaux","#25552eaa"],"voyages":["13-reportage.webp","Voyages","#385c7eaa"],"culture_arts":["08-spectacles.webp","Culture & Arts","#632c55aa"],"espace_astronomie":["17-sciences.webp","Espace & Astronomie","#181d55aa"],"environnement":["16-documentaires.webp","Environnement","#315d38aa"]};
 function categoryArt(id){
  const picture=el('span','replay-card-art');
  const idx=cats.findIndex(([category])=>category===id);
+ if(extraChannelArt[id]){const [path,title,tint]=extraChannelArt[id];picture.style.cssText='display:grid;place-items:center;position:relative;background:linear-gradient('+tint+','+tint+'),url("promos/'+path+'") center/cover';const tag=el('span','',title);tag.style.cssText='padding:5px 8px;text-align:center;color:#fff;text-shadow:0 2px 6px #000;background:#071527db;border-radius:4px;font:800 clamp(10px,1.3vw,20px) system-ui';picture.append(tag);return picture;}
  if(id==='monde'||world?.byId(id)){const station=world?.byId(id);picture.classList.add('world-card-art');picture.append(el('span','world-emblem',station?station.flag:'🌐'),el('span','world-art-name',station?station.title:'MONDE'));return picture}
  const group=groups.byId(id);
  if(group)return categoryArt(({information:'info',divertissement_direct:'divertissement',jeunesse_education:'jeunesse',autres_programmes:'publicite'})[group.id]||group.anchor);
@@ -50,7 +52,7 @@ function categoryArt(id){
  return picture
 }
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
-const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?[{id:'monde',title:'MONDE',family:'monde'}]:[])]);
+const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?world.stations.map(s=>({id:s.id,title:s.title,family:'monde'})):[])]);
 const channelLabel=c=>String(c.number).padStart(2,'0');
 const channelName=el('span','current-channel-name','YS1');channelName.hidden=false;channelToggle.append(channelName);
 const zapStyle=el('style');zapStyle.textContent=`
@@ -122,7 +124,7 @@ let guideTarget=null,guideOrigin=null,guideSig='',guideTimer=null;
 const gf=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function refreshGuide(){
  if(!guideTarget||guide.hidden)return;
- let d;if(guideTarget.channel.id==='monde'){const station=guideTarget.bouquet||world.byId(world.defaultId);d={rows:[{label:'Direct officiel · '+station.country,title:station.title}],note:station.note+' · Horaires et accès gérés par le diffuseur.'};gw.textContent='Ouvrir le site officiel'}else{gw.textContent='Regarder la chaîne';try{d=live.contentWindow?.YSTVGuide?.get(guideTarget.bouquet?.id||guideTarget.channel.id)}catch{}}
+ let d;if(world?.byId(guideTarget.channel.id)||guideTarget.channel.id==='monde'){const station=world?.byId(guideTarget.channel.id)||guideTarget.bouquet||world.byId(world.defaultId);d={rows:[{label:'Direct officiel · '+station.country,title:station.title}],note:station.note+' · Horaires et accès gérés par le diffuseur.'};gw.textContent='Ouvrir le site officiel'}else{gw.textContent='Regarder la chaîne';try{d=live.contentWindow?.YSTVGuide?.get(guideTarget.bouquet?.id||guideTarget.channel.id)}catch{}}
  d=d||{rows:[],note:'Chargement de la programmation…'};
  const sig=JSON.stringify(d);if(sig===guideSig)return;guideSig=sig;gr.replaceChildren();
  for(const r of d.rows||[]){const line=el('div','guide-row');line.append(el('small','',(Number.isFinite(r.at)?gf.format(new Date(r.at))+' · ':'')+r.label),el('strong','',r.title));gr.append(line);}
@@ -130,7 +132,7 @@ function refreshGuide(){
 }
 function closeGuide(restore=false){if(guide.hidden)return;guide.hidden=true;clearInterval(guideTimer);guideTimer=null;guideTarget=null;guideSig='';const o=guideOrigin;guideOrigin=null;if(restore&&o?.isConnected)o.focus({preventScroll:true})}
 function openGuide(channel,bouquet=null,origin=null,keyboard=false){if(!channel)return;closeGuide();guideTarget={channel,bouquet};guideOrigin=origin;gt.textContent=channelLabel(channel)+' · '+(bouquet?.title||channel.title);guide.hidden=false;guide.scrollTop=0;refreshGuide();guideTimer=setInterval(refreshGuide,2500);if(keyboard)guide.focus({preventScroll:true})}
-function tuneGuide(){const t=guideTarget;if(!t)return;if(t.channel.id==='monde'){const station=t.bouquet||world.byId(world.defaultId);tuneChannel(t.channel,station);window.open(station.url,'_blank','noopener,noreferrer');return}tuneChannel(t.channel,t.bouquet||null)}
+function tuneGuide(){const t=guideTarget;if(!t)return;if(world?.byId(t.channel.id)||t.channel.id==='monde'){const station=world?.byId(t.channel.id)||t.bouquet||world.byId(world.defaultId);tuneChannel(t.channel,station);window.open(station.url,'_blank','noopener,noreferrer');return}tuneChannel(t.channel,t.bouquet||null)}
 gc.addEventListener('click',()=>closeGuide(true));gw.addEventListener('click',tuneGuide);
 function bindGuideCard(card,channel,bouquet=null){card._guideSelection={channel,bouquet};card.setAttribute('aria-keyshortcuts','ArrowRight');let p=null,suppress=0;
  card.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){p={x:e.clientX,y:e.clientY,id:e.pointerId};try{card.setPointerCapture(e.pointerId)}catch{}}});
@@ -220,7 +222,7 @@ function makeChannelCard(channel,register=true){
  const b=el('button','channel-card');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
  const picture=channel.id==='general'?el('span','replay-card-art channel-main-art',''):channel.id==='religion'?el('span','replay-card-art channel-religion-art'):channel.family==='religion'?bouquetArt(channel,channel,0):categoryArt(channel.id);
  picture.setAttribute('aria-hidden','true');b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
- b.addEventListener('click',()=>['monde','musique'].includes(channel.id)?showBouquetChoices(channel):tuneChannel(channel));if(register)channelButtons.set(channel.id,b);bindGuideCard(b,channel);return b
+ b.addEventListener('click',()=>{tuneChannel(channel);const station=world?.byId(channel.id);if(station&&!station.embed)window.open(station.url,'_blank','noopener,noreferrer')});if(register)channelButtons.set(channel.id,b);bindGuideCard(b,channel);return b
 }
 // Favoris: uniquement sur cet appareil, sans compte ni transmission réseau.
 const favoriteKey='ystv-favorite-channels-v1';
@@ -282,7 +284,7 @@ function setChannelMenu(open,focus=false){
 function tuneChannel(channel,bouquet=null,focus=true){
  if(!channel)return;
  if(channel.id==='publicite')bouquet=null;
- if(channel.id==='monde')bouquet=world.byId(bouquet?.id)||world.byId(world.defaultId);
+ const station=world?.byId(channel.id)||(channel.id==='monde'?world?.byId(bouquet?.id)||world?.byId(world.defaultId):null);if(station)bouquet=null;
  const changed=channel.id!==activeChannel.id||bouquet?.id!==activeBouquet?.id;
  setChannelMenu(false,focus);
  activeChannel=channel;activeBouquet=bouquet;
@@ -293,7 +295,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  channelToggle.title='YS.TV — Liste des chaînes';
  live.title='YS.TV — '+channelLabel(channel)+' '+title;
  if(changed){
-  const url=new URL(channel.id==='monde'?'monde.html':'embed.html',location.href);url.searchParams.set('v',channel.id==='monde'?'1':'51');if(channel.id==='monde'){url.searchParams.set('station',bouquet.id)}else if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'54');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
@@ -377,7 +379,7 @@ if(smartTV){
   e.preventDefault();e.stopImmediatePropagation();
   if(navigateGuide(key,e)){resetIdle();return}
   if(!guide.hidden)return;
-  if(number){digits=(digits+key).slice(0,2);clearTimeout(digitTimer);showInfo('Chaîne '+digits);if(digits.length===2)jumpNumber();else digitTimer=setTimeout(jumpNumber,1200);return}
+  if(number){digits=(digits+key).slice(0,String(channels.length).length);clearTimeout(digitTimer);showInfo('Chaîne '+digits);if(digits.length===String(channels.length).length||!channels.some(ch=>String(ch.number).startsWith(digits)&&String(ch.number).length>digits.length))jumpNumber();else digitTimer=setTimeout(jumpNumber,1200);return}
   if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){digits='';clearTimeout(digitTimer);back();return;}
   if(['ChannelUp','PageUp','ChannelDown','PageDown'].includes(key)){zap(['ChannelUp','PageUp'].includes(key)?1:-1);resetIdle();showInfo();return}
   if(['MediaPlayPause','MediaPlay'].includes(key))return;

@@ -12,7 +12,7 @@
 <p class="note" id="sourceNote"></p><section id="religion-program" hidden><p class="note"><strong>Coran · Appel à la prière · Fêtes religieuses</strong></p><p class="note" id="religion-notice" role="status" aria-live="polite"></p><p class="note" id="religion-audio-note"></p><div id="prayer-ticker" hidden><span id="prayer-text"></span></div><div id="holiday-ticker" hidden><div id="holiday-rail"><span id="holiday-text"></span></div></div><a href="embed.html?channel=religion_coran_audio">Coran — antenne vidéo YS.TV</a></section><p class="note">Démarrez l'écoute avant de verrouiller votre téléphone. La lecture en arrière-plan et les commandes de l'écran verrouillé dépendent du navigateur et du système. Ne fermez pas la page pendant l'écoute.</p>
 <details id="programmes"><summary>Programmes de la station</summary><ul id="list"></ul></details></section>
 <footer>YS.RADIO · La radio de younivers</footer></main>
-<script src="music-rotation.js?v=1"></script><script>
+<script src="music-rotation.js?v=2"></script><script>
 'use strict';
 const stations=[
 {id:'general',name:'YS Radio Généraliste',glyph:'♫',category:'musique'},
@@ -20,17 +20,22 @@ const stations=[
 {id:'rap_rnb',name:'YS Radio Rap & RnB',glyph:'♪',category:'musique_rap_rnb'},
 {id:'pop_kpop',name:'YS Radio Pop & K-Pop',glyph:'♪',category:'musique_pop_kpop'},
 {id:'original',name:'YS Radio Original',glyph:'✦',category:'musique_original'},
+{"id":"generations","name":"YS Radio Générations","glyph":"♫","category":"musique_generations"},
+{"id":"world","name":"YS Radio World","glyph":"♫","category":"musique_world"},
+{"id":"electro","name":"YS Radio Electro","glyph":"♫","category":"musique_electro"},
+{"id":"rock","name":"YS Radio Rock","glyph":"♫","category":"musique_rock"},
+{"id":"jazz_classique","name":"YS Radio Jazz & Classique","glyph":"♫","category":"musique_jazz_classique"},
 {id:'info',name:'YS.Radio Info',glyph:'◉'},
 {id:'religion',name:'YS.Radio Religion',glyph:'☾'},
 {id:'detente',name:'YS.Radio Détente',glyph:'≋'}];
-const musicCategories=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_international"];
-const musicStations=['general','oriental','rap_rnb','pop_kpop','original','international'];
+const musicCategories=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique","musique_international"];
+const musicStations=["general","oriental","rap_rnb","pop_kpop","original","generations","world","electro","rock","jazz_classique","international"];
 const MUSIC_ORIENT='musique_orient',MUSIC_INTL='musique_international',MUSIC_RAP='musique_rap_rnb',MUSIC_POP='musique_pop_kpop',MUSIC_ORIGINAL='musique_original',isMusic=i=>musicCategories.includes(i?.category);
 const YSTV_HOST='https://bible-officielle-you-space.neighborlygem16.chatgpt.site';
 const legacyMusicRouting=Object.freeze({"fdd9bbfb-ace5-4053-a5df-680603283c8f":"musique_orient","f8ec46fa-404e-4159-8c94-0e0247279b6d":"musique_orient","b7adb20a-164d-47da-955e-0ffacdf8465a":"musique_orient","fde036f1-edc3-47ad-9854-5afe2a0494a5":"musique_orient","1b142700-9ddf-4ff6-ae4c-3f30dac8f959":"musique_international","49d0fabc-9f3e-439f-a902-3e3f771c0bba":"musique_international","1b2fbda5-0524-44bd-877f-629f21ebb6b4":"musique_international","2ced3954-05af-46a3-b635-3ac8e9a1d9d4":"musique_international","07fb5e17-6220-4b8c-a182-54e0a4fb538f":"musique_international"});
 function classifyMusic(item){
  if(!isMusic(item))return item;
- if([MUSIC_RAP,MUSIC_POP,MUSIC_ORIGINAL].includes(item.category))return item;
+ if([MUSIC_RAP,MUSIC_POP,MUSIC_ORIGINAL,...["musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique"]].includes(item.category))return item;
  const norm=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const explicit=norm(item.musicChannel??item.music_channel??item.musicRegion??item.music_region);
  const genre=norm(item.genre??item.musicGenre??item.music_genre);
@@ -135,6 +140,6 @@ audio.addEventListener('ended',()=>{if(selected.category&&rebuildMusicDay()){sel
 audio.addEventListener('error',()=>{if(current()){status('Ce programme est indisponible. Vous pouvez réessayer ou choisir Suivant.');updateButtons()}});
 if(session){const handlers={play:()=>selected.id==='religion'?startReligion():play(),pause:()=>selected.id==='religion'?stopReligion():audio.pause(),previoustrack:()=>selectTrack(index-1,true),nexttrack:()=>selectTrack(index+1,true),stop:()=>{if(selected.id==='religion')stopReligion();else audio.pause();if(Number.isFinite(audio.duration))audio.currentTime=0}};for(const [action,handler] of Object.entries(handlers)){try{session.setActionHandler(action,handler)}catch{}}}
 async function loadJSON(file){const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw Error(file);const data=await r.json();if(!Array.isArray(data.items))throw Error(file);return data.items}
-async function load(){const results=await Promise.allSettled([loadJSON('music.json'),loadJSON('radio.json'),ownerMusic(),loadJSON('ads.json')]);catalogFailed=results.some(r=>r.status==='rejected');const music=results[0].status==='fulfilled'?results[0].value:[],radio=results[1].status==='fulfilled'?results[1].value:[],remote=results[2].status==='fulfilled'?results[2].value:[];religionMedia=radio.filter(i=>safeRadio(i)&&i.station==='religion');sponsorAds=rotation.sponsorSpots(results[3].status==='fulfilled'?results[3].value.filter(i=>typeof i.path==='string'&&/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/.test(i.path)):[]).map(i=>({...i,kind:'mp4',isAd:true}));for(const s of stations){const dedicated=radio.filter(i=>safeRadio(i)&&(s.id==='general'?musicStations.includes(i.station):i.station===s.id)&&(s.id!=='religion'||i.religionType==='coran')).map(i=>({...i,kind:'audio'}));const fallback=s.category?[...music.filter(safeMusic).map(i=>({...classifyMusic(i),kind:i.source==='audio'?'audio':'mp4'})),...remote].filter(i=>s.id==='general'?musicCategories.includes(i.category):s.id==='original'?isOriginal(i):i.category===s.category):[];const pool=[...dedicated,...fallback].filter((i,n,list)=>list.findIndex(j=>(j.id||j.path||j.url)===(i.id||i.path||i.url))===n);if(s.category)musicPools.set(s.id,pool);else items.set(s.id,pool);}musicDay=null;rebuildMusicDay();loaded=true;setTrack()}
+async function load(){const results=await Promise.allSettled([loadJSON('music.json'),loadJSON('radio.json'),ownerMusic(),loadJSON('ads.json')]);catalogFailed=results.some(r=>r.status==='rejected');const music=results[0].status==='fulfilled'?results[0].value:[],radio=results[1].status==='fulfilled'?results[1].value:[],remote=results[2].status==='fulfilled'?results[2].value:[];religionMedia=radio.filter(i=>safeRadio(i)&&i.station==='religion');sponsorAds=rotation.sponsorSpots(results[3].status==='fulfilled'?results[3].value.filter(i=>typeof i.path==='string'&&/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/.test(i.path)):[]).map(i=>({...i,kind:'mp4',isAd:true}));for(const s of stations){const dedicated=radio.filter(i=>safeRadio(i)&&(s.id==='general'?musicStations.includes(i.station):i.station===s.id)&&(s.id!=='religion'||i.religionType==='coran')).map(i=>({...i,kind:'audio'}));const fallback=s.category?[...music.filter(safeMusic).map(i=>({...classifyMusic(i),kind:i.source==='audio'?'audio':'mp4'})),...remote].filter(i=>rotation.matchesChannel(s.category,i)):[];const pool=[...dedicated,...fallback].filter((i,n,list)=>list.findIndex(j=>(j.id||j.path||j.url)===(i.id||i.path||i.url))===n);if(s.category)musicPools.set(s.id,pool);else items.set(s.id,pool);}musicDay=null;rebuildMusicDay();loaded=true;setTrack()}
 updateButtons();load();
 </script><script src="prayer.js?v=3" defer></script><script src="holidays.js?v=3" defer></script></body></html>
