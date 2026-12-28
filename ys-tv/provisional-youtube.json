@@ -2473,6 +2473,110 @@
       "ageRating": "12",
       "ratingProvisional": true,
       "expiresAt": "2026-12-29T00:00:00+01:00"
+    },
+    {
+      "id": "provisoire-youtube-5dquNbJIcUk",
+      "source": "youtube",
+      "category": "environnement",
+      "youtubeId": "5dquNbJIcUk",
+      "title": "L’humain dans la biodiversité — conférence de Gilles Bœuf",
+      "sourceName": "Conférence Gilles Bœuf",
+      "sourceUrl": "https://www.youtube.com/watch?v=5dquNbJIcUk",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "themeChannels": [
+        "nature_animaux",
+        "sciences"
+      ],
+      "noSponsor": true,
+      "reviewDate": "2026-12-28",
+      "expiresAt": "2027-01-28T00:00:00+01:00",
+      "sourcePolicy": "Lecteur officiel YouTube uniquement ; retirer automatiquement si la lecture intégrée n'est pas disponible."
+    },
+    {
+      "id": "provisoire-youtube-S3e4ivM45NA",
+      "source": "youtube",
+      "category": "nature_animaux",
+      "youtubeId": "S3e4ivM45NA",
+      "title": "Quelles vies sous terre ?",
+      "sourceName": "Muséum national d’Histoire naturelle",
+      "sourceUrl": "https://www.youtube.com/watch?v=S3e4ivM45NA",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "themeChannels": [
+        "environnement",
+        "sciences"
+      ],
+      "noSponsor": true,
+      "reviewDate": "2026-12-28",
+      "expiresAt": "2027-01-28T00:00:00+01:00",
+      "sourcePolicy": "Lecteur officiel YouTube uniquement ; retirer automatiquement si la lecture intégrée n'est pas disponible."
+    },
+    {
+      "id": "provisoire-youtube-uF7tHkjUbJI",
+      "source": "youtube",
+      "category": "nature_animaux",
+      "youtubeId": "uF7tHkjUbJI",
+      "title": "Raconter la nature grâce aux collections du Muséum",
+      "sourceName": "Muséum national d’Histoire naturelle",
+      "sourceUrl": "https://www.youtube.com/watch?v=uF7tHkjUbJI",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "themeChannels": [
+        "culture_arts",
+        "sciences"
+      ],
+      "noSponsor": true,
+      "reviewDate": "2026-12-28",
+      "expiresAt": "2027-01-28T00:00:00+01:00",
+      "sourcePolicy": "Lecteur officiel YouTube uniquement ; retirer automatiquement si la lecture intégrée n'est pas disponible."
+    },
+    {
+      "id": "provisoire-youtube-7Y2hxAeCV14",
+      "source": "youtube",
+      "category": "histoire_civilisations",
+      "youtubeId": "7Y2hxAeCV14",
+      "title": "La propriété des dieux de Mari — conférence d’archéologie",
+      "sourceName": "Musée du Louvre",
+      "sourceUrl": "https://www.youtube.com/watch?v=7Y2hxAeCV14",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "themeChannels": [
+        "culture_arts"
+      ],
+      "noSponsor": true,
+      "reviewDate": "2026-12-28",
+      "expiresAt": "2027-01-28T00:00:00+01:00",
+      "sourcePolicy": "Lecteur officiel YouTube uniquement ; retirer automatiquement si la lecture intégrée n'est pas disponible."
+    },
+    {
+      "id": "provisoire-youtube-CUBFfwyDCCM",
+      "source": "youtube",
+      "category": "histoire_civilisations",
+      "youtubeId": "CUBFfwyDCCM",
+      "title": "Un regard insolite sur l’indépendance grecque — conférence",
+      "sourceName": "Musée du Louvre",
+      "sourceUrl": "https://www.youtube.com/watch?v=CUBFfwyDCCM",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "themeChannels": [
+        "mediterranee",
+        "culture_arts"
+      ],
+      "noSponsor": true,
+      "reviewDate": "2026-12-28",
+      "expiresAt": "2027-01-28T00:00:00+01:00",
+      "sourcePolicy": "Lecteur officiel YouTube uniquement ; retirer automatiquement si la lecture intégrée n'est pas disponible."
     }
   ]
 }
