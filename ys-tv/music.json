@@ -216,5 +216,14 @@
       "ageRating": "12",
       "ownerOriginal": true
     }
-  ]
+  ],
+  "rotation": {
+    "dailyDistinctTarget": 200,
+    "advertisementEveryTitles": 5,
+    "advertisementCampaigns": [
+      "htm",
+      "you-tex"
+    ],
+    "thirdPartyPublication": "distributionAuthorized:true obligatoire pour les futurs fichiers tiers ; aucune copie YouTube importée"
+  }
 }
