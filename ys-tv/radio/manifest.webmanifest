@@ -1,8 +1,8 @@
 {
   "id": "/Film/ys-tv/radio/",
-  "name": "RTY — YSR",
+  "name": "YSR — La radio de Younivers",
   "short_name": "YSR",
-  "start_url": "./",
+  "start_url": "./?app=ysr",
   "scope": "./",
   "display": "standalone",
   "background_color": "#071426",
@@ -10,15 +10,21 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "../rty-192.png",
+      "src": "ysr-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../rty-512.png",
+      "src": "ysr-512.png",
       "sizes": "512x512",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ysr-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

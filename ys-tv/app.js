@@ -94,7 +94,7 @@ let previousYoutubeVolume=null;
 setInterval(()=>{if(!yt){previousYoutubeVolume=null;return}try{const current=yt.getVolume()+':'+yt.isMuted();if(previousYoutubeVolume!==null&&current!==previousYoutubeVolume)notifyViewerActivity();previousYoutubeVolume=current}catch{}},500);
 function stop(){clearInterval(directOverlayTimer);directOverlayTimer=null;if(youtubeSession)clearTimeout(youtubeSession.metadataTimer);youtubeSession=null;hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){playerBox.classList.add('landscape-standby');const box=el('div','standby');box.setAttribute('role','status');box.append(el('p','','En maintenance. Veuillez nous excuser, nous revenons dans quelques instants.'));playerBox.replaceChildren(box)}playBlocked=false;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
-function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}let programmes=playlist.filter(i=>channelCategory==='publicite'?isAdvertising(i)&&publicSafe(i):channelCategory?groups.accepts(channelCategory,i.category,i):i.category!==PAID_AD);if(channelCategory&&musicCategories.includes(channelCategory)&&window.YSTVMusicRotation){programmes=window.YSTVMusicRotation.daily(programmes.filter(i=>publicSafe(i)&&durationOf(i)>0),window.YSTVMusicRotation.dayNumber(broadcastNow()),channelCategory);schedule.append(el('p','muted',programmes.length+' titres différents sélectionnés aujourd’hui · objectif 200'));}for(const item of programmes){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
+function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}let programmes=playlist.filter(i=>channelCategory==='publicite'?isAdvertising(i)&&publicSafe(i):channelCategory?groups.accepts(channelCategory,i.category,i):i.category!==PAID_AD);if(channelCategory&&musicCategories.includes(channelCategory)&&window.YSTVMusicRotation){programmes=window.YSTVMusicRotation.daily(programmes.filter(i=>publicSafe(i)&&durationOf(i)>0),window.YSTVMusicRotation.periodNumber(window.YSTVMusicRotation.dayNumber(broadcastNow())),channelCategory);schedule.append(el('p','muted',programmes.length+' titres distincts · cycle de 3 jours · objectif 50'));}for(const item of programmes){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
 // Spots vidéo publiés dans le dépôt GitHub : chemin local strict, sans source extérieure.
 const localAdPath=/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/;
 function parseLocalAd(i){
@@ -441,7 +441,9 @@ function segmentKey(p){return p&&p.item?p.item.id+'@'+p.start+'-'+(p.rotation?p.
 function themeSlot(t,weather=false,channel=channelCategory){
  const p=parisParts(t),day=Math.floor(Date.UTC(p.year,p.month-1,p.day)/86400000),m=p.hour*60+p.minute;
  const row=weather?(m<720?[360,'Météo PACA',['meteo']]:m<1080?[805,'Météo PACA',['meteo']]:[1135,'Météo PACA',['meteo']]):[0,labels[channel]||'Programme',[channel]];
- const start=civilEpoch(p,weather?(m<720?0:m<1080?720:1080):0),end=civilEpoch(p,weather?(m<720?720:m<1080?1080:1440):1440);
+ const musicCycle=!weather&&musicCategories.includes(channel)&&window.YSTVMusicRotation;
+ const cycleDay=musicCycle?musicCycle.periodStartDay(day):day;
+ const start=civilEpoch(p,musicCycle?(cycleDay-day)*1440:weather?(m<720?0:m<1080?720:1080):0),end=civilEpoch(p,musicCycle?(cycleDay-day+musicCycle.PERIOD_DAYS)*1440:weather?(m<720?720:m<1080?1080:1440):1440);
  return {i:weather?(m<720?0:m<1080?1:2):0,row,start,end,day}
 }
 const titleOrder=new Intl.Collator('fr',{numeric:true,sensitivity:'base'});
@@ -467,11 +469,11 @@ function weatherDateMatches(i,date){
 }
 function dailyMusicPlan(t,all,channel,slot,base,pool){
  const rotation=window.YSTVMusicRotation;if(!rotation)return null;
- const eligible=uniqueRotationItems(pool).filter(i=>durationOf(i)>0);
- const tracks=rotation.daily(eligible,slot.day,channel);
+ const eligible=uniqueRotationItems(pool).filter(i=>durationOf(i)>0&&rotation.documentedSong(i));
+ const period=rotation.periodNumber(slot.day),tracks=rotation.daily(eligible,period,channel);
  if(!tracks.length)return null;
  const spots=rotation.sponsorSpots(all.filter(usableAd));
- const queue=rotation.withSpots(tracks,spots,slot.day),p=cycleAt(queue,t,slot.start,slot.end,base);
+ const queue=rotation.withSpots(tracks,spots,period),p=cycleAt(queue,t,slot.start,slot.end,base);
  // Ne pas tronquer un titre à minuit : une courte publicité peut occuper l'interstice final.
  if(p.item&&p.start+Math.round(durationOf(p.item)*1000)>slot.end){
   const fit=spots.filter(i=>durationOf(i)*1000<=slot.end-p.start);
@@ -483,7 +485,7 @@ function dailyMusicPlan(t,all,channel,slot,base,pool){
 function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  const weather=channel==='meteo',slot=themeSlot(t,weather,channel),label=labels[channel],base={label,slot,start:slot.start,end:slot.end,repeat:false};
  let pool=channel==='publicite'?adCycle(all,slot.day):all.filter(i=>groups.accepts(channel,i.category,i)&&publicSafe(i));
- if(musicCategories.includes(channel)){const daily=dailyMusicPlan(t,all,channel,slot,base,pool);if(daily)return daily;}
+ if(musicCategories.includes(channel)){const daily=dailyMusicPlan(t,all,channel,slot,base,pool);return daily||emptyChannelPromo(t,base,channel);}
  if(weather){
   // Les bulletins périmés ne reviennent jamais à l'antenne. Prévisions du jour et de demain seulement.
   const day=weatherDate(slot.day),tomorrow=weatherDate(slot.day+1),dates=[day,tomorrow];
@@ -969,7 +971,7 @@ function combinePublishedCatalogs(catalogs,now){
  for(const catalog of catalogs)for(const raw of catalog){
   if(!publishedForAntenna(raw,now))continue;
   const routed=routePublication(raw);if(!routed)continue;const item=religion.normalize(classifyMusic(routed));
-  if(!item||!Object.prototype.hasOwnProperty.call(labels,item.category)||item.category==='religion'||groups.byId(item.category)||!valid(item))continue;
+  if(!item||!Object.prototype.hasOwnProperty.call(labels,item.category)||item.category==='religion'||groups.byId(item.category)||!valid(item)||isMusic(item)&&!window.YSTVMusicRotation.documentedSong(item))continue;
   accepted.push(item);
   const key=rotationMediaKey(item),rating=ratingLevel(item);
   if(rating>(restrictions.get(key)||0))restrictions.set(key,rating);

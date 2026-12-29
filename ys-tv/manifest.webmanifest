@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "RTY — YST & YSR",
-  "short_name": "RTY",
-  "start_url": "./?v=15",
+  "name": "YST — La télévision de Younivers",
+  "short_name": "YST",
+  "start_url": "./?app=yst",
   "scope": "./",
   "display": "standalone",
   "background_color": "#071426",
@@ -10,19 +10,19 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "rty-192.png",
+      "src": "yst-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "rty-512.png",
+      "src": "yst-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.svg?v=rty1",
+      "src": "yst-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
