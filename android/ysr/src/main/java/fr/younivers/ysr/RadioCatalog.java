@@ -13,7 +13,7 @@ final class RadioCatalog {
     static final long EPOCH=Instant.parse("2026-01-01T00:00:00Z").toEpochMilli();
     static final LocalDate PERIOD_ANCHOR=LocalDate.of(2026,12,29);
     static final ZoneId PARIS=ZoneId.of("Europe/Paris");
-    static final int LIMIT=50;
+    static final int MINIMUM_TARGET=50;
     static final LinkedHashMap<String,String> STATIONS=new LinkedHashMap<>();
     static {
         String[][] names={{"general","Généraliste"},{"oriental","Oriental"},{"rap_rnb","Rap & RnB"},{"pop_kpop","Pop & K-Pop"},{"original","Original"},{"generations","Générations"},{"world","World"},{"electro","Electro"},{"rock","Rock"},{"jazz_classique","Jazz & Classique"},{"maroc","Musique marocaine"},{"amazigh","Musique amazighe"},{"gnawa","Gnawa"},{"rai","Raï"},{"reggae","Reggae"},{"afro","Afro"},{"salsa","Salsa"},{"flamenco","Flamenco"},{"country","Country"},{"blues","Blues"},{"soul","Soul"},{"funk","Funk"},{"disco","Disco"},{"chanson_francaise","Chanson française"},{"jazz","Jazz"},{"classique","Classique"},{"info","Info"},{"religion","Religion"},{"detente","Détente"},{"instrumental","Instrumental"},{"coran","Coran"},{"anachid","Anachid"}};
@@ -49,7 +49,7 @@ final class RadioCatalog {
         c.setConnectTimeout(6000);c.setReadTimeout(7000);c.setUseCaches(false);c.setInstanceFollowRedirects(false);
         try{
             if(c.getResponseCode()!=200)throw new IOException(file+" "+c.getResponseCode());
-            try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))>=0){out.write(b,0,n);if(out.size()>4*1024*1024)throw new IOException("Catalogue trop volumineux");}return new JSONObject(out.toString("UTF-8"));}
+            try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))>=0){out.write(b,0,n);if(out.size()>24*1024*1024)throw new IOException("Catalogue trop volumineux");}return new JSONObject(out.toString("UTF-8"));}
         }finally{c.disconnect();}
     }
     static RadioCatalog load() throws Exception {
@@ -129,11 +129,11 @@ final class RadioCatalog {
         ArrayList<Track> ordered=new ArrayList<>(distinct.values());String channel=musical(station)?category(station):station;
         ordered.sort((a,b)->{int cmp=Long.compare(hash(channel+"|"+a.key()),hash(channel+"|"+b.key()));return cmp!=0?cmp:a.key().compareTo(b.key());});
         int n=ordered.size();if(n==0)return ordered;
-        boolean music=musical(station)||"instrumental".equals(station);int count=music?Math.min(LIMIT,n):n;
-        long day=music?period(now):0;int step=n>count?count:1,start=(int)Math.floorMod(day*step+hash(channel),n);
+        boolean music=musical(station)||"instrumental".equals(station);int count=n;
+        long day=music?period(now):0;int step=count>MINIMUM_TARGET?MINIMUM_TARGET:1,start=(int)Math.floorMod(day*step+hash(channel),n);
         ArrayList<Track> chosen=new ArrayList<>();for(int i=0;i<count;i++)chosen.add(ordered.get((start+i)%n));
         if(!musical(station)||ads.isEmpty())return chosen;
-        // A maximum of two sponsor campaigns, never counted in the 50 tracks.
+        // A maximum of two sponsor campaigns, never counted among the music tracks.
         ArrayList<Track> spots=new ArrayList<>();for(String label:new String[]{"htm","you"}){Track winner=null;for(Track ad:ads)if(norm(ad.title).contains(label)&&(winner==null||ad.id.compareTo(winner.id)>0))winner=ad;if(winner!=null)spots.add(winner);}
         if(spots.isEmpty())return chosen;
         int breaks=(count+4)/5,laps=spots.size()>1&&breaks%spots.size()!=0?spots.size():1,cursor=(int)Math.floorMod(day,spots.size());

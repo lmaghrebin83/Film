@@ -11,7 +11,19 @@ const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const metadata=i=>normalize([i.genre,i.musicGenre,i.music_genre,i.musicChannel,i.music_channel,i.musicRegion,i.music_region,...(Array.isArray(i.tags)?i.tags:[])].filter(Boolean).join(' '));
 function explicitMatches(g,item){return [item.category,item.musicChannel,item.music_channel,...(Array.isArray(item.musicChannels)?item.musicChannels:[])].some(x=>x===g.category||x===g.id||normalize(x)===normalize(g.name))}
 function extraMatches(g,item){if(explicitMatches(g,item))return true;if(g.id==='maroc'&&/^(ma|maroc|morocco)$/.test(normalize(item.artistCountry??item.artist_country??item.musicCountry??item.music_country??item.country)))return true;return !!g.pattern&&new RegExp('(?:^| )('+g.pattern+')(?: |$)').test(metadata(item))}
-function applyArt(node,g){if(!g)return false;const pos=(g.art%2*100)+'% '+(Math.floor(g.art/2)*25)+'%';node.style.backgroundImage=(g.tint?'linear-gradient('+g.tint+'aa,#071527dd),':'')+'url("music-cartouches.webp?v=1")';node.style.backgroundSize=(g.tint?'cover,':'')+'200% 500%';node.style.backgroundPosition=(g.tint?'center,':'')+pos;
- if(g.tint){node.style.display='grid';node.style.placeItems='center';node.style.textAlign='center';const label=document.createElement('span');label.textContent=g.name;label.style.cssText='max-width:95%;padding:3px 6px;border-radius:4px;background:#071527db;color:#fff;text-shadow:0 2px 6px #000;font:800 clamp(10px,1.3vw,17px)/1.15 system-ui;overflow-wrap:anywhere';node.append(label)}return true}
+function applyArt(node,g){
+ if(!g)return false;
+ const index=extras.indexOf(g);
+ if(index>=0){
+  node.style.backgroundImage='url("music-extra-cartouches.webp?v=1")';
+  node.style.backgroundSize='200% 800%';
+  node.style.backgroundPosition=(index%2*100)+'% '+(Math.floor(index/2)*100/7)+'%';
+  node.style.display='flex';node.style.alignItems='flex-start';node.style.justifyContent='center';node.style.textAlign='center';
+  const label=document.createElement('span');label.textContent=g.name;label.style.cssText='max-width:96%;padding:2px 6px;color:#fff;text-shadow:0 1px 2px #000,0 2px 7px #000;font:800 italic clamp(10px,1.3vw,17px)/1.15 system-ui;overflow-wrap:anywhere';node.append(label);
+ }else{
+  node.style.backgroundImage='url("music-cartouches.webp?v=1")';node.style.backgroundSize='200% 500%';node.style.backgroundPosition=(g.art%2*100)+'% '+(Math.floor(g.art/2)*25)+'%';
+ }
+ return true;
+}
 window.YSTVMusicGenres=Object.freeze({genres,extras,categories,byCategory,byStation,normalize,metadata,extraMatches,applyArt});
 })();

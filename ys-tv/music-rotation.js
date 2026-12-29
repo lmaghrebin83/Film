@@ -1,6 +1,6 @@
 /* YS.TV / YS.RADIO — rotation des titres publiés, heure de Paris. */
 (()=>{'use strict';
-const LIMIT=50,AFTER=5,DAY=86400000,PERIOD_DAYS=3,PERIOD_ANCHOR=Math.floor(Date.UTC(2026,11,29)/DAY);
+const MINIMUM_TARGET=50,LIMIT=Number.MAX_SAFE_INTEGER,AFTER=5,DAY=86400000,PERIOD_DAYS=3,PERIOD_ANCHOR=Math.floor(Date.UTC(2026,11,29)/DAY);
 const fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
 const normalize=s=>String(s||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
 function dayNumber(time=Date.now()){const p=Object.fromEntries(fmt.formatToParts(new Date(time)).map(x=>[x.type,x.value]));return Math.floor(Date.UTC(+p.year,+p.month-1,+p.day)/DAY);}
@@ -38,7 +38,7 @@ function daily(items,day,channel,limit=LIMIT){
  const unique=new Map();for(const i of items){const key=trackKey(i);if(!unique.has(key))unique.set(key,i);}
  const sorted=[...unique.values()].sort((a,b)=>{const x=hash(channel+'|'+trackKey(a)),y=hash(channel+'|'+trackKey(b));return x-y||trackKey(a).localeCompare(trackKey(b),'en');});
  if(!sorted.length)return [];
- const count=Math.min(limit,sorted.length),step=sorted.length>count?count:1,start=((day*step+hash(channel))%sorted.length+sorted.length)%sorted.length;
+ const count=Math.min(limit,sorted.length),step=sorted.length>count?count:(count>MINIMUM_TARGET?MINIMUM_TARGET:1),start=((day*step+hash(channel))%sorted.length+sorted.length)%sorted.length;
  return Array.from({length:count},(_,i)=>sorted[(start+i)%sorted.length]);
 }
 function sponsorSpots(items){
@@ -52,5 +52,5 @@ function withSpots(tracks,spots,day=0){
  for(let lap=0;lap<laps;lap++)for(let i=0;i<tracks.length;i++){queue.push(tracks[i]);if((i+1)%AFTER===0||i===tracks.length-1)queue.push(spots[cursor++%spots.length]);}
  return queue;
 }
-window.YSTVMusicRotation=Object.freeze({LIMIT,AFTER,PERIOD_DAYS,periodNumber,periodStartDay,instrumental,documentedSong,categories:Object.freeze(categories),matchesChannel,dayNumber,trackKey,daily,sponsorSpots,withSpots});
+window.YSTVMusicRotation=Object.freeze({LIMIT,MINIMUM_TARGET,AFTER,PERIOD_DAYS,periodNumber,periodStartDay,instrumental,documentedSong,categories:Object.freeze(categories),matchesChannel,dayNumber,trackKey,daily,sponsorSpots,withSpots});
 })();
