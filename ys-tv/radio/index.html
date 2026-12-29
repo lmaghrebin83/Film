@@ -287,6 +287,104 @@ for(const s of stations){
 const radioOrder=window.YSTVGridOrder,defaultRadioOrder=stations.map(s=>s.id);let publicRadioOrder=defaultRadioOrder.slice();
 function arrangeStations(){const order=radioOrder?.personal(defaultRadioOrder)||publicRadioOrder;for(const id of order){const b=buttons.get(id)?.button;if(b)$('stations').append(b)}}
 arrangeStations();if(radioOrder)radioOrder.official(defaultRadioOrder).then(result=>{if(result.ok){publicRadioOrder=result.order;arrangeStations()}});
+
+/* Mode télécommande YSR : activé seulement sur TV ou avec ?tv=1. */
+const tvModeParam=new URLSearchParams(location.search).get('tv');
+const radioTV=tvModeParam==='1'||(tvModeParam!=='0'&&/\bAFT[A-Z0-9]*\b|Fire\s?TV|Android TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(navigator.userAgent||''));
+if(radioTV){
+ document.documentElement.classList.add('ysr-smart-tv');
+ const css=document.createElement('style');css.textContent=`
+ .ysr-smart-tv main{max-width:1600px;padding:3vh 4vw}
+ .ysr-smart-tv .stations{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+ .ysr-smart-tv .station strong{font-size:clamp(16px,1.5vw,25px)}
+ .ysr-smart-tv .station,.ysr-smart-tv button{min-height:44px}
+ .ysr-smart-tv button:focus,.ysr-smart-tv a:focus,.ysr-smart-tv summary:focus{outline:4px solid #65e8ff!important;outline-offset:3px;box-shadow:0 0 12px #65e8ff88}
+ .ysr-smart-tv .ysr-remote-bar{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+ .ysr-smart-tv .ysr-remote-bar button{font-size:clamp(16px,1.4vw,24px)}
+ .ysr-smart-tv .ysr-remote-bar button[aria-pressed=true]{border-color:#f5cc77;color:#f5cc77}
+ .ysr-smart-tv .ysr-tv-guide{position:fixed;inset:5vh 8vw;z-index:100;background:#0b182a;border:2px solid #65e8ff;border-radius:14px;padding:3vh 3vw;overflow:auto;box-shadow:0 0 0 10vw #000b;font-size:clamp(17px,1.7vw,28px)}
+ .ysr-smart-tv .ysr-tv-guide h2{color:#65e8ff;font-size:1.3em}
+ .ysr-smart-tv .ysr-tv-guide li{padding:.5em 0;border-bottom:1px solid #36576c}
+ .ysr-smart-tv .ysr-tv-guide li:first-child{color:#65e8ff}
+ `;document.head.append(css);
+ const tvLink=document.querySelector('.ysr-tv-shortcut');const tvUrl=new URL(tvLink.href);tvUrl.searchParams.set('tv','1');tvLink.href=tvUrl.href;
+ const favoritesKey='ysr-favorite-stations-v1';
+ let favoriteStations=new Set(),favoritesOnly=false;
+ try{const saved=JSON.parse(localStorage.getItem(favoritesKey)||'[]');if(Array.isArray(saved))favoriteStations=new Set(saved.filter(id=>buttons.has(id)))}catch{}
+ const make=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e};
+ const button=txt=>{const b=make('button',txt);b.type='button';return b};
+ const bar=make('div');bar.className='ysr-remote-bar';
+ const fav=button('★ Mes favoris'),mark=button('☆ Ajouter la station'),guideButton=button('Guide des programmes'),prev=button('P−'),next=button('P+');
+ const hint=make('p','Flèches : naviguer · OK : choisir · P+/P− : stations · Retour : fermer le guide ou les favoris.');hint.className='note';
+ bar.append(fav,mark,guideButton,prev,next);$('stations').before(bar,hint);
+ const guidePanel=make('section');guidePanel.className='ysr-tv-guide';guidePanel.hidden=true;guidePanel.setAttribute('role','dialog');guidePanel.setAttribute('aria-modal','true');guidePanel.setAttribute('aria-label','Guide radio');
+ const guideClose=button('‹ Retour'),guideTitle=make('h2'),guideRows=make('ol'),guideNote=make('p');guidePanel.append(guideClose,guideTitle,guideRows,guideNote);document.body.append(guidePanel);
+ let guideOrigin=null,guideTimer=null;
+ const ordered=()=>Array.from($('stations').querySelectorAll('button.station')).map(b=>stations.find(s=>buttons.get(s.id)?.button===b)).filter(Boolean);
+ const focus=b=>{if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'})}};
+ function paintFavorites(){
+  fav.setAttribute('aria-pressed',String(favoritesOnly));fav.textContent=favoritesOnly?'Toutes les stations':'★ Mes favoris ('+favoriteStations.size+')';
+  for(const [id,b] of buttons){b.button.hidden=favoritesOnly&&!favoriteStations.has(id);const title=b.button.querySelector('strong');title.textContent=(favoriteStations.has(id)?'★ ':'')+stations.find(s=>s.id===id).name.replace(/^YSR\s*/i,'')}
+  mark.textContent=(favoriteStations.has(selected.id)?'★ Retirer ':'☆ Ajouter ')+selected.name+' des favoris';
+  mark.setAttribute('aria-pressed',String(favoriteStations.has(selected.id)));
+  hint.textContent=favoritesOnly&&!favoriteStations.size?'Aucun favori. Revenez à toutes les stations pour en ajouter.':'Flèches : naviguer · OK : choisir · P+/P− : stations · Retour : fermer le guide ou les favoris.';
+ }
+ function toggleFavorites(){favoritesOnly=!favoritesOnly;paintFavorites();focus(fav)}
+ function toggleMark(){if(favoriteStations.has(selected.id))favoriteStations.delete(selected.id);else favoriteStations.add(selected.id);try{localStorage.setItem(favoritesKey,JSON.stringify([...favoriteStations]))}catch{}paintFavorites()}
+ // Mettre à jour le bouton favori à chaque sélection, sans toucher à la lecture.
+ $('stations').addEventListener('click',paintFavorites);
+ function zapRadio(step){
+  const pool=ordered().filter(s=>!favoritesOnly||favoriteStations.has(s.id));if(!pool.length)return;
+  const i=pool.findIndex(s=>s.id===selected.id);const s=pool[i<0?(step<0?pool.length-1:0):(i+step+pool.length)%pool.length];
+  selectStation(s);paintFavorites();focus(buttons.get(s.id)?.button);
+ }
+ fav.addEventListener('click',toggleFavorites);mark.addEventListener('click',toggleMark);prev.addEventListener('click',()=>zapRadio(-1));next.addEventListener('click',()=>zapRadio(1));
+ const time=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+ let lastGuide='';
+ function refreshRadioGuide(){
+  const queue=items.get(selected.id)||[],slot=slotFor(queue);
+  const rows=[];if(slot){let at=slot.start;for(let n=0;n<Math.min(6,queue.length);n++){const item=queue[(slot.index+n)%queue.length];rows.push((n===0?'En cours · ':'')+time.format(new Date(at))+' · '+currentTitle(item));at+=durationMs(item)}}
+  const note=selected.id==='religion'?'Les annonces de prière et de fêtes peuvent interrompre cette rotation.':!rows.length?(loaded?'Aucun programme planifié disponible.':'Chargement du catalogue…'):'Horaires prévisionnels de la rotation en cours · heure de Paris.';
+  const signature=JSON.stringify([selected.name,rows,note]);if(lastGuide===signature)return;lastGuide=signature;guideTitle.textContent=selected.name+' · Guide des programmes';guideRows.replaceChildren(...rows.map(t=>make('li',t)));guideNote.textContent=note;
+ }
+ function openRadioGuide(){if(!guidePanel.hidden)return;guideOrigin=document.activeElement;lastGuide='';guidePanel.hidden=false;refreshRadioGuide();guideTimer=setInterval(refreshRadioGuide,1000);focus(guideClose)}
+ function closeRadioGuide(){if(guidePanel.hidden)return;guidePanel.hidden=true;clearInterval(guideTimer);guideTimer=null;focus(guideOrigin?.isConnected?guideOrigin:guideButton)}
+ guideButton.addEventListener('click',openRadioGuide);guideClose.addEventListener('click',closeRadioGuide);
+ function remoteKey(e){
+  const code=e.keyCode||e.which||0;
+  if([427,428,92,93,461,10009,457].includes(code))return ({427:'ChannelUp',428:'ChannelDown',92:'ChannelUp',93:'ChannelDown',461:'Back',10009:'Back',457:'Guide'})[code];
+  const aliases={Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight',DPAD_UP:'ArrowUp',DPAD_DOWN:'ArrowDown',DPAD_LEFT:'ArrowLeft',DPAD_RIGHT:'ArrowRight',DPAD_CENTER:'Enter',OK:'Enter',Accept:'Enter',Select:'Enter',TVGuide:'Guide',ProgramGuide:'Guide',Favorite:'Favorites',Favourite:'Favorites',Favourites:'Favorites',GoBack:'Back',BrowserBack:'Back'};
+  const key=aliases[e.key]||e.key;if(key&&key!=='Unidentified'&&key!=='Process')return key;
+  return ({4:'Back',13:'Enter',19:'ArrowUp',20:'ArrowDown',21:'ArrowLeft',22:'ArrowRight',23:'Enter',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',166:'Back'})[code]||'';
+ }
+ function spatial(key){
+  const candidates=Array.from(document.querySelectorAll('main button,main a[href],main summary')).filter(b=>!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+  const current=document.activeElement;if(!candidates.includes(current)){focus(buttons.get(selected.id)?.button||candidates[0]);return}
+  const a=current.getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2;
+  const horizontal=key==='ArrowLeft'||key==='ArrowRight',sign=key==='ArrowLeft'||key==='ArrowUp'?-1:1;
+  let best=null,score=Infinity;for(const b of candidates){if(b===current)continue;const q=b.getBoundingClientRect(),dx=q.left+q.width/2-x,dy=q.top+q.height/2-y;const primary=sign*(horizontal?dx:dy),cross=Math.abs(horizontal?dy:dx);if(primary<=1)continue;const value=primary+cross*3;if(value<score){best=b;score=value}}focus(best);
+ }
+ document.addEventListener('keydown',e=>{
+  if(e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
+  const key=remoteKey(e),stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  const back=['Back','Escape','Backspace'].includes(key);
+  if(!guidePanel.hidden){
+   if(back||key==='Guide'||key==='Enter'){stop();if(!e.repeat)closeRadioGuide();return}
+   if(key==='ArrowUp'||key==='ArrowDown'){stop();guidePanel.scrollBy({top:key==='ArrowUp'?-120:120});return}
+   if(['ChannelUp','ChannelDown','PageUp','PageDown','+','-'].includes(key)){stop();closeRadioGuide();zapRadio(['ChannelUp','PageUp','+'].includes(key)?1:-1);return}
+   if(['ArrowLeft','ArrowRight','Tab','Favorites'].includes(key)){stop();return}
+   return;
+  }
+  if(back){if(favoritesOnly){stop();toggleFavorites()}else if($('programmes').open){stop();$('programmes').open=false;focus(guideButton)}else if(document.activeElement!==buttons.get(selected.id)?.button){stop();focus(buttons.get(selected.id)?.button)}return}
+  if(key==='Guide'){stop();if(!e.repeat)openRadioGuide();return}
+  if(key==='Favorites'){stop();if(!e.repeat)toggleFavorites();return}
+  if(['ChannelUp','ChannelDown','PageUp','PageDown','+','-'].includes(key)){stop();zapRadio(['ChannelUp','PageUp','+'].includes(key)?1:-1);return}
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)){stop();spatial(key);return}
+  if(key==='Enter'){stop();if(!e.repeat){const target=document.activeElement;if(target?.matches('button:not(:disabled),a[href],summary'))target.click();else focus(buttons.get(selected.id)?.button)}}
+ },true);
+ paintFavorites();focus(buttons.get(selected.id)?.button);
+}
+
 window.addEventListener('pageshow',()=>{arrangeStations();radioTick(true)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radioTick(true)});
 window.addEventListener('storage',e=>{if(e.key===radioOrder?.key)arrangeStations()});
