@@ -58,7 +58,7 @@ main{max-width:960px}.radio-header-actions{display:flex;align-items:center;justi
  .station strong{font-size:.85rem;padding:3.75px}
 }
 @media(max-width:279px){.stations{grid-template-columns:1fr}}
-</style></head>
+</style><style>.younivers-menu{box-sizing:border-box;display:block;margin:10px auto 0;max-width:100%;width:fit-content;color:#f3f8ff;text-align:center;font:600 14px/1.4 system-ui,sans-serif}.younivers-menu summary{cursor:pointer;list-style-position:inside;border:1px solid #67e8f9;border-radius:10px;padding:8px 18px;background:#102338;color:#d9faff}.younivers-menu nav{margin-top:7px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;padding:10px;border:1px solid #33586f;border-radius:10px;background:#081421;min-width:min(83vw,290px)}.younivers-menu nav a{display:block;color:#e3f7ff;text-decoration:none;padding:7px;border-radius:5px;border:1px solid #33586f}.younivers-menu a:focus-visible,.younivers-menu summary:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}</style></head>
 <body><main><header><h1>YS<span>R</span></h1><nav class="radio-header-actions" aria-label="Accès et installation"><button id="install-radio" type="button">Installer YSR</button><a class="back ysr-tv-shortcut" href="./" aria-label="Retour à la télévision YST"><span>YST</span></a></nav></header><p class="note install-feedback" id="radio-install-feedback" role="status" hidden></p>
 <section class="player" aria-label="Lecteur radio"><h2 id="stationName">YSR Généraliste</h2><p id="stationProgrammeCount" class="note" aria-live="polite"></p><p id="track">Chargement du catalogue…</p><p id="status" role="status" aria-live="polite"></p>
 <audio id="audio" preload="none" hidden aria-hidden="true"></audio>
@@ -67,7 +67,7 @@ main{max-width:960px}.radio-header-actions{display:flex;align-items:center;justi
 <div class="station-title-row"><h2>Choisir une station</h2><a href="radio/grille.html" target="_blank" rel="noopener">Organiser mes radios</a></div><section class="stations" id="stations" aria-label="Stations de radio"></section>
 <p class="note">Démarrez l'écoute avant de verrouiller votre téléphone. La lecture en arrière-plan et les commandes de l'écran verrouillé dépendent du navigateur et du système. Ne fermez pas la page pendant l'écoute.</p>
 <details id="programmes"><summary>Programmation de la station</summary><ul id="list"></ul></details>
-<footer>YSR · La radio de younivers</footer></main>
+<footer>YSR · La radio de younivers<details class="younivers-menu"><summary>Younivers</summary><nav aria-label="Découvrir les univers de Younes"><a href="https://bible-officielle-you-space.neighborlygem16.chatgpt.site">YOU Space — Bible officielle</a><a href="https://you-space-serie.neighborlygem16.chatgpt.site">YOU Space — Série</a><a href="https://you-space-film.neighborlygem16.chatgpt.site">YOU Space — Film</a><a href="https://you-space-bd-manga.neighborlygem16.chatgpt.site">YOU Space — BD Manga</a><a href="https://univers-atlas.neighborlygem16.chatgpt.site">Univers Atlas</a><a href="https://abdellah.neighborlygem16.chatgpt.site">Abdellah</a><a href="https://le-livre-intemporel.neighborlygem16.chatgpt.site">Le Livre intemporel</a><a href="https://lmaghrebin83.github.io/Film/ys-tv/">YST — Télévision</a></nav></details></footer></main>
 <script src="open-media.js?v=1"></script><script src="grid-order.js?v=4"></script><script src="music-rotation.js?v=2"></script><script>
 'use strict';
 const stations=[
