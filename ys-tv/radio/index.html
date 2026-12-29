@@ -84,7 +84,10 @@ const stations=[
 ...window.YSTVMusicGenres.extras.map(g=>({id:g.id,name:'YSR '+g.name,glyph:'♫',category:g.category})),
 {id:'info',name:'YSR Info',glyph:'◉'},
 {id:'religion',name:'YSR Religion',glyph:'☾'},
-{id:'detente',name:'YSR Détente',glyph:'≋'}];
+{id:'detente',name:'YSR Détente',glyph:'≋'},
+{id:'instrumental',name:'YS Instrumental',glyph:'♫'},
+{id:'coran',name:'YS Coran',glyph:'☾'},
+{id:'anachid',name:'YS Anachid',glyph:'♪'}];
 const musicCategories=window.YSTVMusicGenres.categories;
 const musicStations=[...window.YSTVMusicGenres.genres.map(g=>g.id),"international"];
 const MUSIC_ORIENT='musique_orient',MUSIC_INTL='musique_international',MUSIC_RAP='musique_rap_rnb',MUSIC_POP='musique_pop_kpop',MUSIC_ORIGINAL='musique_original',isMusic=i=>musicCategories.includes(i?.category);
