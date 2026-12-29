@@ -60,7 +60,11 @@ function categoryArt(id){
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
 let channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?world.stations.map(s=>({id:s.id,title:s.title,family:'monde'})):[]),{id:'tele7jours',title:'YS Télé 7 Jours',family:'guide'},{id:'jeux_interactifs',title:'YS Jeux Interactifs',family:'interactive'}]);
 families.push({id:'guide',title:'Guide TV',categories:[]},{id:'interactive',title:'Jeux interactifs',categories:[]},{id:'custom',title:'Nouvelles antennes',categories:[]});
-channels=ysService?.apply(channels,ysConfig,'tv')||channels;channels.forEach((c,i)=>c.number=i+1);
+channels=(ysService?.apply(channels,ysConfig,'tv')||channels).filter(c=>groups.canonical(c.id)===c.id).map((c,i)=>{
+ const legacy=cats.find(x=>x[0]===c.id)?.[1],merged=groups.mergedTitles[c.id];
+ // Les anciens noms par défaut ne doivent pas annuler les fusions ; un renommage propriétaire reste possible.
+ return {...c,title:merged&&(!c.title||c.title===legacy)?merged:c.title,number:i+1};
+});
 if(ysConfig?.apps?.tv)document.title=ysConfig.apps.tv+' · Télévision';
 const channelLabel=c=>String(c.number).padStart(2,'0');
 const channelName=el('span','current-channel-name',channels[0].title);channelName.hidden=false;channelToggle.append(channelName);
@@ -237,7 +241,7 @@ function makeChannelCard(channel,register=true){
 // Favoris: uniquement sur cet appareil, sans compte ni transmission réseau.
 const favoriteKey='ystv-favorite-channels-v1';
 let favoriteIds=new Set();
-try{const saved=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(Array.isArray(saved))favoriteIds=new Set(saved.filter(id=>channels.some(c=>c.id===id)))}catch{}
+try{const saved=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(Array.isArray(saved))favoriteIds=new Set(saved.map(groups.canonical).filter(id=>channels.some(c=>c.id===id)))}catch{}
 const favoriteEntry=el('button','channel-card ystv-favorites-entry');favoriteEntry.type='button';
 const favoriteEntryTitle=el('span','','★  Mes favoris'),favoriteCount=el('span','ystv-favorite-count');favoriteEntry.append(favoriteEntryTitle,favoriteCount);
 const quickActions=el('div','ystv-quick-actions');quickActions.append(favoriteEntry);channelGrid.append(quickActions);
@@ -278,7 +282,7 @@ favoritesEdit.addEventListener('click',()=>showFavorites(!editingFavorites));
 refreshFavoriteCount();
 const orderContent=el('div','ystv-order-content');channelGrid.append(orderContent);
 const gridOrder=window.YSTVGridOrder,defaultOrder=channels.map(ch=>ch.id);let publicOrder=defaultOrder.slice(),effectiveChannels=channels.slice();
-window.YSTVChannelNumber=id=>channels.find(c=>c.id===id)?.number;
+window.YSTVChannelNumber=id=>channels.find(c=>c.id===groups.canonical(id))?.number;
 function renderChannelGrid(){
  const personal=gridOrder?.personal(defaultOrder),order=personal||publicOrder;
  const focused=document.activeElement,wasFocused=orderContent.contains(focused),focusId=wasFocused?focused?._guideSelection?.channel?.id:null;
@@ -368,7 +372,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  const isGames=channel.id==='jeux_interactifs';if(isGames&&changed)gameUI?.open();else if(!isGames&&!gamesRoot.hidden)gameUI?.close();
  weekly.hidden=channel.id!=='tele7jours';live.style.visibility=weekly.hidden&&!isGames?'':'hidden';if(weekly.hidden){clearInterval(weeklyTimer);weeklyTimer=null;weeklyRun++;}else if(changed){weeklyDay=0;weeklySelected=null;drawWeekly();clearInterval(weeklyTimer);weeklyTimer=setInterval(()=>drawWeekly(true),60000);}
  if(changed&&isGames){live.src='about:blank';}else if(changed){
-  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'67');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'68');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   if(channel.id!=='general'&&channel.id!=='tele7jours'&&!station)url.searchParams.set('label',channel.title);live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
@@ -504,5 +508,5 @@ const favoritesCSS=el('style');favoritesCSS.textContent=`
 `;document.head.append(favoritesCSS);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);channelToggle.title='YST — Liste des chaînes';
 ysService?.start(new URLSearchParams(location.search).get('app')==='yst_android'?'yst_android':'yst_web',()=>activeChannel.id,()=>!document.hidden);
-if(new URLSearchParams(location.search).get('channel')==='jeux_interactifs'){const c=channels.find(c=>c.id==='jeux_interactifs');if(c)tuneChannel(c,null,false)}
+{const id=groups.canonical(new URLSearchParams(location.search).get('channel'));const c=channels.find(c=>c.id===id);if(c&&c.id!=='general')tuneChannel(c,null,false)}
 })();

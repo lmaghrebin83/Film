@@ -7,9 +7,9 @@ const styles=window.YSTVMusicGenres.extras;
 radioCatalog.splice(10,0,...styles.map(g=>({id:g.id,title:'YSR '+g.name})));
 tvCatalog.splice(16,0,...styles.map(g=>({id:g.category,title:'YS Music · '+g.name})));
 for(const entries of [radioCatalog,tvCatalog])entries.forEach((g,i)=>g.number=i+1);
-const catalog=radioMode?radioCatalog:tvCatalog;
+const catalog=radioMode?radioCatalog:(window.YSTVGroups?.collapse(tvCatalog)||tvCatalog);
 const key=radioMode?'ystv-personal-radio-grid-v1':'ystv-personal-grid-v1',same=(a,b)=>a.length===b.length&&a.every((id,i)=>id===b[i]);
-function normalize(value,defaults){const allowed=new Set(defaults),seen=new Set(),out=[];if(Array.isArray(value))for(const id of value){if(allowed.has(id)&&!seen.has(id)){seen.add(id);out.push(id)}}for(const id of defaults){if(!seen.has(id)){seen.add(id);out.push(id)}}return out;}
+function normalize(value,defaults){const allowed=new Set(defaults),seen=new Set(),out=[];if(Array.isArray(value))for(const oldId of value){const id=radioMode?oldId:(window.YSTVGroups?.canonical(oldId)??oldId);if(allowed.has(id)&&!seen.has(id)){seen.add(id);out.push(id)}}for(const id of defaults){if(!seen.has(id)){seen.add(id);out.push(id)}}return out;}
 function personal(defaults){try{const raw=localStorage.getItem(key);if(!raw)return null;const val=JSON.parse(raw);return Array.isArray(val)?normalize(val,defaults):null}catch{return null}}
 function save(order,defaults){try{localStorage.setItem(key,JSON.stringify(normalize(order,defaults)));return true}catch{return false}}
 function reset(){try{localStorage.removeItem(key);return true}catch{return false}}
