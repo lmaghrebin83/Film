@@ -14,10 +14,14 @@ final class RadioCatalog {
     static final LocalDate PERIOD_ANCHOR=LocalDate.of(2026,12,29);
     static final ZoneId PARIS=ZoneId.of("Europe/Paris");
     static final int MINIMUM_TARGET=50;
-    static final LinkedHashMap<String,String> STATIONS=new LinkedHashMap<>();
+    static final String SERVICE="https://younivers-service.neighborlygem16.chatgpt.site";
+    static final LinkedHashMap<String,String> DEFAULT_STATIONS=new LinkedHashMap<>();
+    static volatile Map<String,String> STATIONS;
+    static volatile String appName="YSR";
     static {
         String[][] names={{"general","Généraliste"},{"oriental","Oriental"},{"rap_rnb","Rap & RnB"},{"pop_kpop","Pop & K-Pop"},{"original","Original"},{"generations","Générations"},{"world","World"},{"electro","Electro"},{"rock","Rock"},{"jazz_classique","Jazz & Classique"},{"maroc","Musique marocaine"},{"amazigh","Musique amazighe"},{"gnawa","Gnawa"},{"rai","Raï"},{"reggae","Reggae"},{"afro","Afro"},{"salsa","Salsa"},{"flamenco","Flamenco"},{"country","Country"},{"blues","Blues"},{"soul","Soul"},{"funk","Funk"},{"disco","Disco"},{"chanson_francaise","Chanson française"},{"jazz","Jazz"},{"classique","Classique"},{"info","Info"},{"religion","Religion"},{"detente","Détente"},{"instrumental","Instrumental"},{"coran","Coran"},{"anachid","Anachid"}};
-        for(String[] pair:names)STATIONS.put(pair[0],pair[1]);
+        for(String[] pair:names)DEFAULT_STATIONS.put(pair[0],pair[1]);
+        STATIONS=Collections.unmodifiableMap(new LinkedHashMap<>(DEFAULT_STATIONS));
     }
     static class Track {
         String id,title,artist,genre,category,station,url;long duration;boolean original,instrumental,ad;int year;
@@ -52,7 +56,30 @@ final class RadioCatalog {
             try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))>=0){out.write(b,0,n);if(out.size()>24*1024*1024)throw new IOException("Catalogue trop volumineux");}return new JSONObject(out.toString("UTF-8"));}
         }finally{c.disconnect();}
     }
+    static void refreshRegistry(){
+        HttpURLConnection c=null;
+        try{
+            c=(HttpURLConnection)new URL(SERVICE+"/v1/registry").openConnection();c.setConnectTimeout(2500);c.setReadTimeout(3000);c.setUseCaches(false);
+            if(c.getResponseCode()!=200)return;
+            ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=c.getInputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))>=0){out.write(b,0,n);if(out.size()>300000)return;}}
+            JSONObject config=new JSONObject(out.toString("UTF-8"));JSONArray rows=config.optJSONArray("radio");if(rows==null||rows.length()>500)return;
+            LinkedHashMap<String,String> updated=new LinkedHashMap<>();
+            Map<String,JSONObject> entries=new HashMap<>();for(int i=0;i<rows.length();i++){JSONObject x=rows.optJSONObject(i);if(x!=null)entries.put(x.optString("id"),x);}
+            for(Map.Entry<String,String> base:DEFAULT_STATIONS.entrySet()){JSONObject x=entries.get(base.getKey());if(x==null||x.optBoolean("visible",true)||"general".equals(base.getKey())){String t=x==null?base.getValue():x.optString("title",base.getValue());if(t.length()==0||t.length()>75)t=base.getValue();updated.put(base.getKey(),t.replaceFirst("^YSR\\s+",""));}}
+            for(int i=0;i<rows.length();i++){JSONObject x=rows.optJSONObject(i);if(x==null)continue;String id=x.optString("id"),t=x.optString("title");if(id.matches("custom_[a-z0-9]{12}")&&x.optBoolean("custom")&&x.optBoolean("visible",true)&&!t.isEmpty()&&t.length()<=75)updated.put(id,t);}
+            JSONObject apps=config.optJSONObject("apps");if(apps!=null){String title=apps.optString("radio","YSR");if(title.length()>0&&title.length()<=75)appName=title;}
+            STATIONS=Collections.unmodifiableMap(updated);
+        }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
+    }
+    static void audience(String kind,String channel){
+        HttpURLConnection c=null;try{
+            JSONObject body=new JSONObject().put("surface","ysr_android").put("kind",kind).put("channel",channel);
+            c=(HttpURLConnection)new URL(SERVICE+"/v1/measure").openConnection();c.setConnectTimeout(2000);c.setReadTimeout(2000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(bytes.length);
+            try(OutputStream out=c.getOutputStream()){out.write(bytes);}c.getResponseCode();
+        }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
+    }
     static RadioCatalog load() throws Exception {
+        refreshRegistry();
         RadioCatalog c=new RadioCatalog();int success=0;
         for(String name:new String[]{"music.json","radio.json","ads.json"}){
             try{

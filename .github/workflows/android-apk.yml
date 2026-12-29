@@ -1,4 +1,4 @@
-name: Build YST and YSR Android APKs
+name: Build YST, YSR and YSG Android APKs
 on:
   workflow_dispatch:
   push:
@@ -34,21 +34,22 @@ jobs:
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
       - name: Compile independent APKs
         working-directory: android
-        run: gradle --no-daemon :yst:assembleDebug :ysr:assembleDebug
+        run: gradle --no-daemon :yst:assembleDebug :ysr:assembleDebug :ysg:assembleDebug
       - name: Verify and name APKs
         run: |
           mkdir -p dist
           cp android/yst/build/outputs/apk/debug/yst-debug.apk dist/YST.apk
           cp android/ysr/build/outputs/apk/debug/ysr-debug.apk dist/YSR.apk
+          cp android/ysg/build/outputs/apk/debug/ysg-debug.apk dist/YSG.apk
           for apk in dist/*.apk; do "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"; "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk"; done
           sha256sum dist/*.apk > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: YST-YSR-APK
+          name: YST-YSR-YSG-APK
           path: dist/
       - name: Publish preview APKs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="android-preview-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/YST.apk dist/YSR.apk dist/SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "YST et YSR — APK Android de test $GITHUB_RUN_NUMBER" --notes "Deux applications indépendantes. Versions de test signées avec une clé debug, pas de garantie de mise à jour sans réinstallation. YSR utilise un véritable service audio de premier plan. Les tests de verrouillage et de lecture sur appareil réel restent à réaliser."
+          gh release create "$tag" dist/YST.apk dist/YSR.apk dist/YSG.apk dist/SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "YST, YSR et YSG — APK Android de test $GITHUB_RUN_NUMBER" --notes "Trois applications indépendantes. YSG ouvre la régie sécurisée dans le navigateur. Le raccourci de régie dans YST et YSR apparaît si YSG est installé; l'autorisation est toujours vérifiée côté serveur. Versions de test signées avec une clé debug, pas de garantie de mise à jour sans réinstallation. YSR utilise un véritable service audio de premier plan. Les tests de verrouillage et de lecture sur appareil réel restent à réaliser."

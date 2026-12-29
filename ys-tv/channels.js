@@ -1,5 +1,6 @@
 /* YST — sélecteur des chaînes, bouquets et cartouches illustrées. */
-(()=>{'use strict';
+(async()=>{'use strict';
+const ysService=window.YouniversService,ysConfig=await ysService?.registry();
 const art='var(--replay-art)';
 const tvParam=new URLSearchParams(location.search).get('tv');
 const tvAgent=navigator.userAgent||'';
@@ -53,14 +54,16 @@ function categoryArt(id){
  else if(["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original"].includes(id)){picture.classList.add('music-channel-art');const labels={musique:'YS MUSIC',musique_orient:'ORIENTAL · RAÏ',musique_rap_rnb:'RAP & RnB',musique_pop_kpop:'POP & K-POP',musique_original:'CRÉATIONS ORIGINALES'};const tint={musique:'#0b2338aa',musique_orient:'#3c25168a',musique_rap_rnb:'#1e1640aa',musique_pop_kpop:'#71185491',musique_original:'#172e26aa'};picture.style.cssText='display:grid;place-items:center;position:relative;background-image:linear-gradient('+tint[id]+','+tint[id]+'),url("promos/music-duo.png?v=1");background-size:cover,'+(id==='musique'?'cover':'200% auto')+';background-position:center,'+(id==='musique_orient'?'left center':'right center');const label=el('span','',labels[id]);label.style.cssText='padding:5px 8px;text-align:center;color:#fff;text-shadow:0 2px 6px #000;background:#071527c9;border-radius:4px;font:800 clamp(10px,1.3vw,20px) system-ui';picture.append(label);}
  else if(id==='mecanique')picture.classList.add('replay-mechanics-art');
  else if(religion.isBucket(id)||id==='religion_coran')religionArt(picture,id);
- else if(idx>=0)imageStyle(picture,idx-(idx>mechanicsIndex?1:0));
+ else if(idx>=0)imageStyle(picture,idx-(idx>mechanicsIndex?1:0));else if(/^custom_/.test(id)){picture.style.backgroundImage='url("theme-cartouches.webp")';picture.style.backgroundSize='200% 500%';picture.style.backgroundPosition='0% 50%';}
  return picture
 }
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
-const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?world.stations.map(s=>({id:s.id,title:s.title,family:'monde'})):[]),{id:'tele7jours',title:'YS Télé 7 Jours',family:'guide'},{id:'jeux_interactifs',title:'YS Jeux Interactifs',family:'interactive'}]);
-families.push({id:'guide',title:'Guide TV',categories:[]},{id:'interactive',title:'Jeux interactifs',categories:[]});
+let channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?world.stations.map(s=>({id:s.id,title:s.title,family:'monde'})):[]),{id:'tele7jours',title:'YS Télé 7 Jours',family:'guide'},{id:'jeux_interactifs',title:'YS Jeux Interactifs',family:'interactive'}]);
+families.push({id:'guide',title:'Guide TV',categories:[]},{id:'interactive',title:'Jeux interactifs',categories:[]},{id:'custom',title:'Nouvelles antennes',categories:[]});
+channels=ysService?.apply(channels,ysConfig,'tv')||channels;channels.forEach((c,i)=>c.number=i+1);
+if(ysConfig?.apps?.tv)document.title=ysConfig.apps.tv+' · Télévision';
 const channelLabel=c=>String(c.number).padStart(2,'0');
-const channelName=el('span','current-channel-name','YS1');channelName.hidden=false;channelToggle.append(channelName);
+const channelName=el('span','current-channel-name',channels[0].title);channelName.hidden=false;channelToggle.append(channelName);
 const zapStyle=el('style');zapStyle.textContent=`
 #viewer-channels{max-width:min(65vw,330px)}
 #viewer-channels .current-channel-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -366,7 +369,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  weekly.hidden=channel.id!=='tele7jours';live.style.visibility=weekly.hidden&&!isGames?'':'hidden';if(weekly.hidden){clearInterval(weeklyTimer);weeklyTimer=null;weeklyRun++;}else if(changed){weeklyDay=0;weeklySelected=null;drawWeekly();clearInterval(weeklyTimer);weeklyTimer=setInterval(()=>drawWeekly(true),60000);}
  if(changed&&isGames){live.src='about:blank';}else if(changed){
   const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'62');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
-  live.src=url.href;
+  if(channel.id!=='general'&&channel.id!=='tele7jours'&&!station)url.searchParams.set('label',channel.title);live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
 }
@@ -500,5 +503,6 @@ const favoritesCSS=el('style');favoritesCSS.textContent=`
 .ystv-smart-tv .ystv-favorites-panel .replay-action{min-height:44px;font-size:clamp(15px,1.35vw,25px)}
 `;document.head.append(favoritesCSS);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);channelToggle.title='YST — Liste des chaînes';
+ysService?.start(new URLSearchParams(location.search).get('app')==='yst_android'?'yst_android':'yst_web',()=>activeChannel.id,()=>!document.hidden);
 if(new URLSearchParams(location.search).get('channel')==='jeux_interactifs'){const c=channels.find(c=>c.id==='jeux_interactifs');if(c)tuneChannel(c,null,false)}
 })();

@@ -23,7 +23,7 @@ public final class RadioService extends Service {
     private AudioFocusRequest focus;
     private String station="general",status="Choisissez une radio",title="";
     private boolean listening=false,prepared=false,seeking=false,loading=false,foreground=false,destroyed=false,focusSuspended=false;
-    private long refreshed=0,failedStart=Long.MIN_VALUE;
+    private long refreshed=0,failedStart=Long.MIN_VALUE,lastAudienceMinute=-1;
     private final BroadcastReceiver noisy=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){pause();}};
     @Override public void onCreate(){
         super.onCreate();getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL,"Lecture YSR",NotificationManager.IMPORTANCE_LOW));
@@ -67,11 +67,12 @@ public final class RadioService extends Service {
         if(loading||destroyed)return;loading=true;
         io.execute(()->{
             RadioCatalog result=null;try{result=RadioCatalog.load();}catch(Exception ignored){}final RadioCatalog value=result;
-            h.post(()->{if(destroyed)return;loading=false;refreshed=System.currentTimeMillis();if(value!=null){catalog=value;if(listening)tick();else status="Choisissez une station";}else if(catalog==null){status="Catalogue indisponible · réessayez";if(listening){listening=false;manager.abandonAudioFocusRequest(focus);stopForeground(STOP_FOREGROUND_REMOVE);foreground=false;}}publish();});
+            h.post(()->{if(destroyed)return;loading=false;refreshed=System.currentTimeMillis();if(value!=null){catalog=value;if(!RadioCatalog.STATIONS.containsKey(station)){station="general";slot=null;releasePlayer();}if(listening)tick();else status="Choisissez une station";}else if(catalog==null){status="Catalogue indisponible · réessayez";if(listening){listening=false;manager.abandonAudioFocusRequest(focus);stopForeground(STOP_FOREGROUND_REMOVE);foreground=false;}}publish();});
         });
     }
     private void tick(){
         if(!listening||focusSuspended)return;
+        try{long minute=System.currentTimeMillis()/60000;if(prepared&&player!=null&&player.isPlaying()&&minute!=lastAudienceMinute){lastAudienceMinute=minute;final String currentStation=station;io.execute(()->RadioCatalog.audience("presence",currentStation));}}catch(Exception ignored){}
         if(catalog==null){if(!loading&&System.currentTimeMillis()-refreshed>20000)refresh();return;}
         if(System.currentTimeMillis()-refreshed>30*60*1000&&!loading)refresh();
         long now=catalog.now();RadioCatalog.Slot next=catalog.current(station,now);
@@ -126,7 +127,7 @@ public final class RadioService extends Service {
         session.setPlaybackState(new PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|PlaybackState.ACTION_PLAY_PAUSE|PlaybackState.ACTION_STOP).setState(state,pos,state==PlaybackState.STATE_PLAYING?1:0).build());
         if(foreground||!title.isEmpty())getSystemService(NotificationManager.class).notify(NOTICE,notification());
         Intent i=new Intent(UPDATE).setPackage(getPackageName());i.putExtra("station",station);i.putExtra("title",title);i.putExtra("status",status);i.putExtra("listening",listening);
-        if(catalog!=null){String[] keys=new String[RadioCatalog.STATIONS.size()];int[] counts=new int[keys.length];int k=0;for(String s:RadioCatalog.STATIONS.keySet()){keys[k]=s;Set<String> unique=new HashSet<>();for(RadioCatalog.Track t:catalog.queue(s,catalog.now()))if(!t.ad)unique.add(t.key());counts[k++]=unique.size();}i.putExtra("keys",keys);i.putExtra("counts",counts);}
+        if(catalog!=null){Map<String,String> stations=RadioCatalog.STATIONS;String[] keys=new String[stations.size()];int[] counts=new int[keys.length];int k=0;for(String s:stations.keySet()){keys[k]=s;Set<String> unique=new HashSet<>();for(RadioCatalog.Track t:catalog.queue(s,catalog.now()))if(!t.ad)unique.add(t.key());counts[k++]=unique.size();}i.putExtra("keys",keys);i.putExtra("counts",counts);}
         sendBroadcast(i);
     }
     @Override public IBinder onBind(Intent intent){return null;}

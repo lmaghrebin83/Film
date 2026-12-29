@@ -1,4 +1,4 @@
-/* YS.TV : ancien suivi GA4 retiré. Aucun compteur distant n'est actif. */
+/* YS.TV : ancien suivi GA4 retiré. La mesure Younivers distincte utilise younivers-service.js, sans identifiant. */
 (()=>{
 'use strict';
 if(window.top!==window||window.__ystvAudience)return;

@@ -19,6 +19,7 @@ const themeRules={
 };
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
 function accepts(channel,category,item){
+ if(/^custom_[a-z0-9]{12}$/.test(channel||''))return channel===category;
  if(musicCategories.includes(channel)){const candidate={...item,category};return window.YSTVMusicRotation?.matchesChannel(channel,candidate)??(channel==='musique'?musicCategories.includes(category):channel==='musique_original'?musicCategories.includes(category)&&(item?.ownerOriginal===true||item?.isOriginal===true):channel===category);}
  if(themeRules[channel]){if(channel===category)return true;const [categories,pattern]=themeRules[channel];return (Array.isArray(item?.themeChannels)&&item.themeChannels.includes(channel)&&(categories.includes(category)||Object.prototype.hasOwnProperty.call(themeRules,category)))||(categories.includes(category)&&pattern.test(normalize([item?.title,item?.showTitle,item?.genre,item?.tags].filter(Boolean).join(' '))));}
  const gr=byId(channel);return gr?gr.categories.includes(category):window.YSTVReligion.accepts(channel,category)

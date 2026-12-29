@@ -6,13 +6,16 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.FrameLayout;
+import android.widget.Button;
+import android.view.Gravity;
 import android.net.Uri;
 import android.content.Intent;
 import android.graphics.Color;
 
 public class MainActivity extends Activity {
-    private static final String HOME="https://lmaghrebin83.github.io/Film/ys-tv/";
+    private static final String HOME="https://lmaghrebin83.github.io/Film/ys-tv/?app=yst_android";
     private WebView web;
+    private Button regie;
     private FrameLayout root;
     private View fullscreen;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
@@ -36,7 +39,7 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient(){
             @Override public void onShowCustomView(View view,CustomViewCallback cb){
                 if(fullscreen!=null){cb.onCustomViewHidden();return;}
-                fullscreen=view;fullscreenCallback=cb;
+                fullscreen=view;fullscreenCallback=cb;refreshRegie();
                 root.addView(view,new FrameLayout.LayoutParams(-1,-1));web.setVisibility(View.GONE);
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
                 getWindow().getDecorView().setSystemUiVisibility(5894);
@@ -44,16 +47,18 @@ public class MainActivity extends Activity {
             @Override public void onHideCustomView(){exitFullscreen();}
         });
         if(saved==null)web.loadUrl(HOME);else web.restoreState(saved);
+        regie=new Button(this);regie.setText("Régie");regie.setAllCaps(false);regie.setTextSize(12);regie.setAlpha(.84f);regie.setVisibility(View.GONE);FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);rp.setMargins(0,0,12,12);root.addView(regie,rp);regie.setOnClickListener(v->{Intent launch=getPackageManager().getLaunchIntentForPackage("fr.younivers.ysg");if(launch!=null)startActivity(launch);});refreshRegie();
     }
+    private void refreshRegie(){if(regie!=null)regie.setVisibility(fullscreen==null&&getPackageManager().getLaunchIntentForPackage("fr.younivers.ysg")!=null?View.VISIBLE:View.GONE);}
     private void exitFullscreen(){
         if(fullscreen==null)return;root.removeView(fullscreen);fullscreen=null;web.setVisibility(View.VISIBLE);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(0);
-        if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;
+        if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;refreshRegie();
     }
     @Override protected void onSaveInstanceState(Bundle out){web.saveState(out);super.onSaveInstanceState(out);}
     @Override protected void onPause(){super.onPause();web.onPause();}
-    @Override protected void onResume(){super.onResume();web.onResume();}
+    @Override protected void onResume(){super.onResume();web.onResume();refreshRegie();}
     @Override public void onBackPressed(){if(fullscreen!=null)exitFullscreen();else if(web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onDestroy(){if(web!=null){root.removeView(web);web.destroy();}super.onDestroy();}
 }

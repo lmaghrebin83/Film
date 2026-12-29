@@ -24,6 +24,8 @@ const parentChannel=rawChannel===MUSIC_INTL?'musique':rawChannel==='autre'?null:
 const requestedBouquet=channelParams.get('bouquet');
 // Le choix explicite d’une sous-rubrique ne doit pas être redirigé vers sa chaîne fusionnée.
 const requestedChannel=parentChannel===PAID_AD||parentChannel==='publicite'?'publicite':(groups.byId(parentChannel)?.categories.includes(requestedBouquet)||parentChannel==='musique'&&musicCategories.includes(requestedBouquet))?requestedBouquet:parentChannel;
+if(/^custom_[a-z0-9]{12}$/.test(requestedChannel||''))labels[requestedChannel]='Nouvelle antenne';
+const publicLabel=channelParams.get('label');if(publicLabel&&publicLabel.length<=75&&Object.prototype.hasOwnProperty.call(labels,requestedChannel))labels[requestedChannel]=publicLabel;
 const channelCategory=Object.prototype.hasOwnProperty.call(labels,requestedChannel)?requestedChannel:null;
 const channelTitle=channelCategory?'YST · '+labels[channelCategory]:'YS1';
 // Horloge de diffusion commune : Date HTTPS du serveur, corrigée du délai réseau.
