@@ -4,7 +4,7 @@ const groups=[{"id":"jeunesse_education","anchor":"jeunesse","title":"Jeunesse &
 const byId=id=>groups.find(g=>g.id===id);
 const forCategory=category=>groups.find(g=>g.categories.includes(category));
 function canonical(id){return id}
-const musicCategories=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique","musique_international"];
+const musicCategories=window.YSTVMusicGenres?.categories||["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique","musique_international"];
 const themeRules={
  science_fiction:[['film','serie','telefilm','shortcom','animation','docufiction'],/\b(you space|science fiction|sci fi|univers atlas|fiction spatiale)\b/],
  histoire_civilisations:[['documentaires','reportage','archives','docufiction','magazines'],/\b(histoire|civilisations?|archeologie|antiquite|moyen age|prehistoire|empire romain|stonehenge|pharaons?|egypte ancienne)\b/],

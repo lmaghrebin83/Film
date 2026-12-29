@@ -4,12 +4,19 @@ const LIMIT=200,AFTER=5,DAY=86400000;
 const fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
 const normalize=s=>String(s||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
 function dayNumber(time=Date.now()){const p=Object.fromEntries(fmt.formatToParts(new Date(time)).map(x=>[x.type,x.value]));return Math.floor(Date.UTC(+p.year,+p.month-1,+p.day)/DAY);}
-const categories=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique","musique_international"];
+const musicGenres=window.YSTVMusicGenres,categories=musicGenres.categories;
 function matchesChannel(channel,item){
  if(!item||!categories.includes(item.category))return false;
  if(channel==='musique')return true;
  if(channel==='musique_original')return item.ownerOriginal===true||item.isOriginal===true;
  if(channel===item.category)return true;
+ const extra=musicGenres.byCategory(channel);
+ if(extra?.pattern)return musicGenres.extraMatches(extra,item);
+ const extraMatches=id=>{const g=musicGenres.byStation(id);return g&&musicGenres.extraMatches(g,item)};
+ if(channel==='musique_orient'&&['maroc','amazigh','gnawa','rai'].some(extraMatches))return true;
+ if(channel==='musique_world'&&['maroc','amazigh','gnawa','rai','reggae','afro','salsa','flamenco'].some(extraMatches))return true;
+ if(channel==='musique_jazz_classique'&&['jazz','classique','blues'].some(extraMatches))return true;
+ if(channel==='musique_rap_rnb'&&['soul'].some(extraMatches))return true;
  const genre=normalize([item.genre,item.musicGenre,item.music_genre,item.musicChannel,item.music_channel].filter(Boolean).join(' '));
  const year=Number(item.releaseYear??item.release_year??item.year??0);
  switch(channel){
