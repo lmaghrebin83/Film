@@ -145,7 +145,7 @@ function refreshGuide(){
  gn.textContent=d.note||'';
 }
 function closeGuide(restore=false){if(guide.hidden)return;guide.hidden=true;clearInterval(guideTimer);guideTimer=null;guideTarget=null;guideSig='';const o=guideOrigin;guideOrigin=null;if(restore&&o?.isConnected)o.focus({preventScroll:true})}
-function openGuide(channel,bouquet=null,origin=null,keyboard=false){if(!channel)return;closeGuide();guideTarget={channel,bouquet};guideOrigin=origin;gt.textContent=channelLabel(channel)+' · '+(bouquet?.title||channel.title);guide.hidden=false;guide.scrollTop=0;refreshGuide();guideTimer=setInterval(refreshGuide,2500);if(keyboard)guide.focus({preventScroll:true})}
+function openGuide(channel,bouquet=null,origin=null,keyboard=false){if(!channel)return;closeGuide();guideTarget={channel,bouquet};guideOrigin=origin;gt.textContent=channelLabel(channel)+' · '+(bouquet?.title||channel.title);guide.hidden=false;guide.scrollTop=0;refreshGuide();guideTimer=setInterval(refreshGuide,2500);if(keyboard)(smartTV?gw:guide).focus({preventScroll:true})}
 function tuneGuide(){const t=guideTarget;if(!t)return;if(world?.byId(t.channel.id)||t.channel.id==='monde'){const station=world?.byId(t.channel.id)||t.bouquet||world.byId(world.defaultId);tuneChannel(t.channel,station);window.open(station.url,'_blank','noopener,noreferrer');return}tuneChannel(t.channel,t.bouquet||null)}
 gc.addEventListener('click',()=>closeGuide(true));gw.addEventListener('click',tuneGuide);
 function bindGuideCard(card,channel,bouquet=null){card._guideSelection={channel,bouquet};card.setAttribute('aria-keyshortcuts','ArrowRight');let p=null,suppress=0;
@@ -161,8 +161,9 @@ function guideFromFocus(){const card=document.activeElement,s=card?._guideSelect
 function guideForCurrent(){openGuide(activeChannel,activeBouquet,channelToggle,true)}
 function normalRemoteKey(e){
  const code=e.keyCode||e.which||0;
- const named={Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight',DPAD_UP:'ArrowUp',DPAD_DOWN:'ArrowDown',DPAD_LEFT:'ArrowLeft',DPAD_RIGHT:'ArrowRight',NumpadAdd:'+',NumpadSubtract:'-',Add:'+',Subtract:'-',Plus:'+',Minus:'-'};
+ const named={Guide:'Guide',TVGuide:'Guide',ProgramGuide:'Guide',Favorite:'Favorites',Favorites:'Favorites',Favourite:'Favorites',Favourites:'Favorites',DPAD_CENTER:'Enter',OK:'Enter',Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight',DPAD_UP:'ArrowUp',DPAD_DOWN:'ArrowDown',DPAD_LEFT:'ArrowLeft',DPAD_RIGHT:'ArrowRight',NumpadAdd:'+',NumpadSubtract:'-',Add:'+',Subtract:'-',Plus:'+',Minus:'-'};
  const key=named[e.key]||e.key||'';
+ if(code===457)return 'Guide';
  if([37,38,39,40,427,428,461,10009,107,109].includes(code))return ({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',427:'ChannelUp',428:'ChannelDown',461:'Back',10009:'Back',107:'+',109:'-'})[code];
  if(key==='+'||key==='-'||key==='−')return key==='−'?'-':key;
  if(key&&key!=='Unidentified'&&key!=='Process')return key;
@@ -249,7 +250,7 @@ const quickActions=el('div','ystv-quick-actions');quickActions.append(favoriteEn
 const radioEntry=el('button','channel-card ystv-radio-entry');radioEntry.type='button';
 radioEntry.setAttribute('aria-label','YSR — choisir une station de radio');
 const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-hidden','true');radioEntry.append(radioArt,el('span','ystv-radio-shortcut-name','YSR'));
-radioEntry.addEventListener('click',()=>location.assign(new URL('radio/',location.href).href));
+radioEntry.addEventListener('click',()=>{const url=new URL('radio/',location.href);if(smartTV)url.searchParams.set('tv','1');location.assign(url.href)});
 const radioShortcutGrid=el('div','ystv-radio-shortcut-grid');radioShortcutGrid.append(radioEntry);quickActions.append(radioShortcutGrid);
 const orderEntry=el('button','channel-card ystv-favorites-entry','Organiser ma grille');orderEntry.type='button';orderEntry.addEventListener('click',()=>location.assign(new URL('grille.html',location.href).href));quickActions.append(orderEntry);
 const resetEntry=el('button','replay-action','↺ Réinitialiser');resetEntry.type='button';resetEntry.setAttribute('aria-label','Réinitialiser ma grille à l’ordre officiel');resetEntry.addEventListener('click',()=>{if(gridOrder?.reset()){renderChannelGrid();resetEntry.textContent='✓ Grille rétablie';setTimeout(()=>resetEntry.textContent='↺ Réinitialiser',2500)}else{resetEntry.textContent='Réinitialisation impossible'}});quickActions.append(resetEntry);
@@ -424,8 +425,8 @@ if(smartTV){
  @media(max-width:850px){.ystv-smart-tv #channel-picker{width:37vw;min-width:215px}.ystv-smart-tv #channel-picker .channel-card .replay-card-name{font-size:14px}}
  `;document.head.append(css);
  // Le logo unique est déjà le bouton d'ouverture du menu, au-dessus du lecteur.
- const help=el('div','tv-help','↑ ↓ Naviguer · → / + Programme · OK Choisir');const help2=el('div','','← / − / Retour Fermer');help.append(help2);channelMenu.append(help);
- const hint=el('div','tv-remote-hint','OK / ← Chaînes · → / + Programme · ↑ ↓ Zapper');hint.hidden=true;channelMenu.before(hint);
+ const help=el('div','tv-help','↑ ↓ Naviguer · → Guide · OK Choisir');const help2=el('div','','← / Retour Fermer · P+ / P− Zapper');help.append(help2);channelMenu.append(help);
+ const hint=el('div','tv-remote-hint','OK / ← Chaînes · → Guide · ↑ ↓ ou P+ / P− Zapper');hint.hidden=true;channelMenu.before(hint);
  live.tabIndex=-1;
  let idleTimer,infoTimer,digits='',digitTimer;
  const menuOpen=()=>!channelMenu.hidden;
@@ -438,7 +439,7 @@ if(smartTV){
   clearTimeout(infoTimer);infoTimer=setTimeout(()=>{root.classList.remove('ystv-tv-info');hint.hidden=true},5500);
  }
  function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},guide.hidden?15000:60000);}
- function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?0:(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
+ function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?(delta<0?list.length-1:0):(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
  function back(){if(!guide.hidden){closeGuide(true);resetIdle();return}if(menuOpen()&&!favoritesPanel.hidden){if(editingFavorites)showFavorites(false);else{showChannelList();favoriteEntry.focus({preventScroll:true})}resetIdle()}else if(menuOpen()&&!bouquetMenu.hidden){goBackBouquet();resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
  live.addEventListener('load',retainFocus);
  new MutationObserver(resetIdle).observe(channelMenu,{attributes:true,attributeFilter:['hidden']});
@@ -449,18 +450,20 @@ if(smartTV){
   if(code===10009||code===461||code===4)key='Back';
   if(code===427||code===92)key='ChannelUp';if(code===428||code===93)key='ChannelDown';
   if(code>=48&&code<=57&&!/^\d$/.test(key))key=String(code-48);
-  const number=/^\d$/.test(key),known=number||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack','ChannelUp','ChannelDown','PageUp','PageDown','MediaPlayPause','MediaPlay','ContextMenu','Tab','+','-'].includes(key);
+  const number=/^\d$/.test(key),known=number||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack','ChannelUp','ChannelDown','PageUp','PageDown','MediaPlayPause','MediaPlay','ContextMenu','Tab','+','-','Guide','Favorites'].includes(key);
   if(!known)return;
   if(!gamesRoot.hidden&&!menuOpen()&&guide.hidden){if(['Escape','Back','Backspace','GoBack','BrowserBack','ContextMenu'].includes(key)){e.preventDefault();e.stopImmediatePropagation();setChannelMenu(true,true);return}if(gameUI?.remote(key,e)){e.preventDefault();e.stopImmediatePropagation();return}}
   if(!weekly.hidden&&!menuOpen()&&guide.hidden&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){e.preventDefault();setChannelMenu(true,true);return}const options=[...weekly.querySelectorAll('button'),channelToggle];if(['Enter','Accept','Select'].includes(key)){e.preventDefault();(options.includes(document.activeElement)?document.activeElement:options[0])?.click();return}e.preventDefault();const step=['ArrowLeft','ArrowUp'].includes(key)||key==='Tab'&&e.shiftKey?-1:1;const next=options[(options.indexOf(document.activeElement)+step+options.length)%options.length];next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});return}
   try{live.contentWindow?.YSTVAudio?.resume()}catch{}
   if(!menuOpen()&&guide.hidden&&['Escape','Back','Backspace','GoBack','BrowserBack','-'].includes(key))return;
   e.preventDefault();e.stopImmediatePropagation();
+  if(key==='Guide'){if(!guide.hidden)closeGuide(true);else if(!guideFromFocus())guideForCurrent();resetIdle();return}
+  if(key==='Favorites'){if(!guide.hidden)closeGuide();if(!menuOpen())setChannelMenu(true,false);showFavorites();resetIdle();return}
+  if(['ChannelUp','PageUp','ChannelDown','PageDown'].includes(key)){zap(['ChannelUp','PageUp'].includes(key)?1:-1);resetIdle();showInfo();return}
   if(navigateGuide(key,e)){resetIdle();return}
   if(!guide.hidden)return;
   if(number){digits=(digits+key).slice(0,String(channels.length).length);clearTimeout(digitTimer);showInfo('Chaîne '+digits);if(digits.length===String(channels.length).length||!channels.some(ch=>String(ch.number).startsWith(digits)&&String(ch.number).length>digits.length))jumpNumber();else digitTimer=setTimeout(jumpNumber,1200);return}
   if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){digits='';clearTimeout(digitTimer);back();return;}
-  if(['ChannelUp','PageUp','ChannelDown','PageDown'].includes(key)){zap(['ChannelUp','PageUp'].includes(key)?1:-1);resetIdle();showInfo();return}
   if(['MediaPlayPause','MediaPlay'].includes(key))return;
   if(menuOpen()){
    resetIdle();
