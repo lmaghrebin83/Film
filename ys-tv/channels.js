@@ -498,4 +498,5 @@ const favoritesCSS=el('style');favoritesCSS.textContent=`
 .ystv-smart-tv .ystv-favorites-panel .replay-action{min-height:44px;font-size:clamp(15px,1.35vw,25px)}
 `;document.head.append(favoritesCSS);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);channelToggle.title='YST — Liste des chaînes';
+if(new URLSearchParams(location.search).get('channel')==='jeux_interactifs'){const c=channels.find(c=>c.id==='jeux_interactifs');if(c)tuneChannel(c,null,false)}
 })();
