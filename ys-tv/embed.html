@@ -44,39 +44,293 @@ html,body{background:#071810}
 const bulletin={
   "date": "2026-12-29",
   "label": "Mardi 29 décembre 2026",
-  "title": "Synthèse journalière partielle vérifiée",
+  "title": "Prévisions journalières des 27 communes — min./max.",
   "rows": [
     [
       "83 — Var",
-      "Toulon, Saint-Mandrier-sur-Mer, La Valette-du-Var, La Seyne-sur-Mer, Hyères, Fréjus, Saint-Raphaël, Draguignan, Brignoles, Bandol, Sanary-sur-Mer : détails locaux indisponibles"
+      "Toulon : 6/17 °C, éclaircies, vent 5 km/h ; Saint-Mandrier-sur-Mer : 6/17 °C, éclaircies, vent NE 5 km/h ; La Valette-du-Var : 4/17 °C, éclaircies, vent 5 km/h ; La Seyne-sur-Mer : 4/17 °C, éclaircies, vent 5 km/h ; Hyères : 8/16 °C, très nuageux, vent N 5 km/h ; Fréjus : 5/14 °C, éclaircies, vent NO 10 km/h ; Saint-Raphaël : 5/14 °C, très nuageux, vent NO 10 km/h ; Draguignan : 2/15 °C, éclaircies, vent NNO 5 km/h ; Brignoles : 1/15 °C, éclaircies, vent 5 km/h ; Bandol : 4/17 °C, éclaircies, vent NE 5 km/h ; Sanary-sur-Mer : 3/17 °C, éclaircies, vent NNE 5 km/h"
     ],
     [
       "13 — Bouches-du-Rhône",
-      "Marseille : maximale 14 °C ; Port-de-Bouc, Martigues, Aix-en-Provence, Istres, Arles, Aubagne, Salon-de-Provence, Marignane, La Ciotat, Cassis : détails locaux indisponibles"
+      "Marseille : 8/16 °C, éclaircies, vent NNE 5 km/h ; Port-de-Bouc : 9/15 °C, éclaircies, vent NNO 15 km/h ; Martigues : 9/15 °C, éclaircies, vent NNO 5 km/h ; Aix-en-Provence : 1/14 °C, éclaircies, vent ENE 5 km/h ; Istres : 9/15 °C, éclaircies, vent NNO 10 km/h ; Arles : 10/15 °C, éclaircies, vent NNO 15 km/h ; Aubagne : 5/16 °C, éclaircies, vent NE 5 km/h ; Salon-de-Provence : 9/14 °C, éclaircies, vent NNO 20 km/h ; Marignane : 6/15 °C, éclaircies, vent NNO 5 km/h ; La Ciotat : 7/17 °C, éclaircies, vent NNE 5 km/h ; Cassis : 8/17 °C, éclaircies, vent N 5 km/h"
     ],
     [
       "04 — Alpes-de-Haute-Provence",
-      "Digne-les-Bains : détails locaux indisponibles"
+      "Digne-les-Bains : -1/14 °C, éclaircies, vent 5 km/h"
     ],
     [
       "05 — Hautes-Alpes",
-      "Gap : détails locaux indisponibles"
+      "Gap : 2/12 °C, éclaircies, vent N 5 km/h"
     ],
     [
       "06 — Alpes-Maritimes",
-      "Nice : maximale 15 °C"
+      "Nice : 7/16 °C, éclaircies, vent NNO 5 km/h ; Cannes : 9/17 °C, éclaircies, vent NO 5 km/h"
     ],
     [
       "84 — Vaucluse",
-      "Avignon : détails locaux indisponibles"
+      "Avignon : 11/14 °C, éclaircies, vent NNO 20 km/h"
     ]
   ],
-  "summary": "Sud-Est largement ensoleillé ; mistral et tramontane jusqu’à 60 à 70 km/h le matin, en baisse ensuite. Vigilance du 28/12 à 16 h pour le 29/12 : jaune vent dans le 13 et le 84, vert dans le 83, 04, 05 et 06. Minima, vents et précipitations par commune non vérifiés.",
+  "summary": "Éclaircies majoritaires, ciel très nuageux à Hyères et Saint-Raphaël. Vigilance du 29/12 à 16h : verte pour les six départements PACA pour cette date. Valeurs journalières, non horaires. Consultation Météo-France le 29/12 au soir.",
   "source": "https://meteofrance.com/previsions-meteo-france/provence-alpes-cote-d-azur/12",
   "gapSource": "https://meteofrance.com/previsions-meteo-france/gap/05000",
-  "vigilance": "https://vigilance.meteofrance.fr/fr/vigilance-accessible"
+  "vigilance": "https://vigilance.meteofrance.fr/fr/vigilance-accessible",
+  "citySources": [
+    {
+      "city": "Toulon",
+      "url": "https://meteofrance.com/previsions-meteo-france/toulon/83000"
+    },
+    {
+      "city": "Saint-Mandrier-sur-Mer",
+      "url": "https://meteofrance.com/previsions-meteo-france/saint-mandrier-sur-mer/83430"
+    },
+    {
+      "city": "La Valette-du-Var",
+      "url": "https://meteofrance.com/previsions-meteo-france/la-valette-du-var/83160"
+    },
+    {
+      "city": "La Seyne-sur-Mer",
+      "url": "https://meteofrance.com/previsions-meteo-france/la-seyne-sur-mer/83500"
+    },
+    {
+      "city": "Hyères",
+      "url": "https://meteofrance.com/previsions-meteo-france/hyeres/83400"
+    },
+    {
+      "city": "Fréjus",
+      "url": "https://meteofrance.com/previsions-meteo-france/frejus/83600"
+    },
+    {
+      "city": "Saint-Raphaël",
+      "url": "https://meteofrance.com/previsions-meteo-france/saint-raphael/83700"
+    },
+    {
+      "city": "Draguignan",
+      "url": "https://meteofrance.com/previsions-meteo-france/draguignan/83300"
+    },
+    {
+      "city": "Brignoles",
+      "url": "https://meteofrance.com/previsions-meteo-france/brignoles/83170"
+    },
+    {
+      "city": "Bandol",
+      "url": "https://meteofrance.com/previsions-meteo-france/bandol/83150"
+    },
+    {
+      "city": "Sanary-sur-Mer",
+      "url": "https://meteofrance.com/previsions-meteo-france/sanary-sur-mer/83110"
+    },
+    {
+      "city": "Marseille",
+      "url": "https://meteofrance.com/previsions-meteo-france/marseille/13000"
+    },
+    {
+      "city": "Port-de-Bouc",
+      "url": "https://meteofrance.com/previsions-meteo-france/port-de-bouc/13110"
+    },
+    {
+      "city": "Martigues",
+      "url": "https://meteofrance.com/previsions-meteo-france/martigues/13500"
+    },
+    {
+      "city": "Aix-en-Provence",
+      "url": "https://meteofrance.com/previsions-meteo-france/aix-en-provence/13100"
+    },
+    {
+      "city": "Istres",
+      "url": "https://meteofrance.com/previsions-meteo-france/istres/13800"
+    },
+    {
+      "city": "Arles",
+      "url": "https://meteofrance.com/previsions-meteo-france/arles/13200"
+    },
+    {
+      "city": "Aubagne",
+      "url": "https://meteofrance.com/previsions-meteo-france/aubagne/13400"
+    },
+    {
+      "city": "Salon-de-Provence",
+      "url": "https://meteofrance.com/previsions-meteo-france/salon-de-provence/13300"
+    },
+    {
+      "city": "Marignane",
+      "url": "https://meteofrance.com/previsions-meteo-france/marignane/13700"
+    },
+    {
+      "city": "La Ciotat",
+      "url": "https://meteofrance.com/previsions-meteo-france/la-ciotat/13600"
+    },
+    {
+      "city": "Cassis",
+      "url": "https://meteofrance.com/previsions-meteo-france/cassis/13260"
+    },
+    {
+      "city": "Digne-les-Bains",
+      "url": "https://meteofrance.com/previsions-meteo-france/digne-les-bains/04000"
+    },
+    {
+      "city": "Gap",
+      "url": "https://meteofrance.com/previsions-meteo-france/gap/05000"
+    },
+    {
+      "city": "Nice",
+      "url": "https://meteofrance.com/previsions-meteo-france/nice/06000"
+    },
+    {
+      "city": "Cannes",
+      "url": "https://meteofrance.com/previsions-meteo-france/cannes/06400"
+    },
+    {
+      "city": "Avignon",
+      "url": "https://meteofrance.com/previsions-meteo-france/avignon/84000"
+    }
+  ]
 };
-const tomorrowBulletin=null;
+const tomorrowBulletin={
+  "date": "2026-12-30",
+  "label": "Mercredi 30 décembre 2026",
+  "title": "Prévisions journalières des 27 communes — min./max.",
+  "rows": [
+    [
+      "83 — Var",
+      "Toulon : 8/14 °C, averses faibles, vent SO 15 km/h ; Saint-Mandrier-sur-Mer : 8/14 °C, averses faibles, vent SO 20 km/h ; La Valette-du-Var : 6/14 °C, averses faibles, vent SO 15 km/h ; La Seyne-sur-Mer : 7/14 °C, averses faibles, vent SO 10 km/h ; Hyères : 8/15 °C, averses faibles, vent SSO 20 km/h (raf. 40) ; Fréjus : 5/15 °C, averses faibles, vent NO 10 km/h ; Saint-Raphaël : 5/15 °C, averses faibles, vent NO 10 km/h ; Draguignan : 4/14 °C, averses faibles, vent NNO 5 km/h ; Brignoles : 2/13 °C, averses faibles, vent ONO 5 km/h ; Bandol : 6/16 °C, averses faibles, vent SSO 15 km/h ; Sanary-sur-Mer : 6/15 °C, averses faibles, vent S 20 km/h"
+    ],
+    [
+      "13 — Bouches-du-Rhône",
+      "Marseille : 6/15 °C, averses faibles, vent SE 10 km/h ; Port-de-Bouc : 6/15 °C, averses faibles, vent SSE 20 km/h ; Martigues : 5/14 °C, averses faibles, vent SE 15 km/h ; Aix-en-Provence : 2/13 °C, averses faibles, vent ESE 10 km/h ; Istres : 3/13 °C, averses faibles, vent SE 20 km/h ; Arles : 5/13 °C, averses faibles, vent ESE 10 km/h ; Aubagne : 4/15 °C, averses faibles, vent S 10 km/h ; Salon-de-Provence : 3/13 °C, averses faibles, vent ESE 15 km/h ; Marignane : 2/13 °C, averses faibles, vent SE 15 km/h ; La Ciotat : 7/13 °C, averses faibles, vent S 15 km/h ; Cassis : 7/14 °C, averses faibles, vent S 15 km/h"
+    ],
+    [
+      "04 — Alpes-de-Haute-Provence",
+      "Digne-les-Bains : 0/11 °C, averses faibles, vent E 5 km/h"
+    ],
+    [
+      "05 — Hautes-Alpes",
+      "Gap : 1/10 °C, pluie faible, vent 5 km/h"
+    ],
+    [
+      "06 — Alpes-Maritimes",
+      "Nice : 10/15 °C, averses faibles, vent SO 10 km/h ; Cannes : 10/16 °C, averses faibles, vent SO 10 km/h"
+    ],
+    [
+      "84 — Vaucluse",
+      "Avignon : 2/13 °C, averses faibles, vent NNO 15 km/h"
+    ]
+  ],
+  "summary": "Averses faibles sur la plupart des communes, pluie faible à Gap. Vigilance du 29/12 à 16h : verte pour les six départements PACA pour cette date. Valeurs journalières, non horaires. Consultation Météo-France le 29/12 au soir.",
+  "source": "https://meteofrance.com/previsions-meteo-france/provence-alpes-cote-d-azur/12",
+  "gapSource": "https://meteofrance.com/previsions-meteo-france/gap/05000",
+  "vigilance": "https://vigilance.meteofrance.fr/fr/vigilance-accessible",
+  "citySources": [
+    {
+      "city": "Toulon",
+      "url": "https://meteofrance.com/previsions-meteo-france/toulon/83000"
+    },
+    {
+      "city": "Saint-Mandrier-sur-Mer",
+      "url": "https://meteofrance.com/previsions-meteo-france/saint-mandrier-sur-mer/83430"
+    },
+    {
+      "city": "La Valette-du-Var",
+      "url": "https://meteofrance.com/previsions-meteo-france/la-valette-du-var/83160"
+    },
+    {
+      "city": "La Seyne-sur-Mer",
+      "url": "https://meteofrance.com/previsions-meteo-france/la-seyne-sur-mer/83500"
+    },
+    {
+      "city": "Hyères",
+      "url": "https://meteofrance.com/previsions-meteo-france/hyeres/83400"
+    },
+    {
+      "city": "Fréjus",
+      "url": "https://meteofrance.com/previsions-meteo-france/frejus/83600"
+    },
+    {
+      "city": "Saint-Raphaël",
+      "url": "https://meteofrance.com/previsions-meteo-france/saint-raphael/83700"
+    },
+    {
+      "city": "Draguignan",
+      "url": "https://meteofrance.com/previsions-meteo-france/draguignan/83300"
+    },
+    {
+      "city": "Brignoles",
+      "url": "https://meteofrance.com/previsions-meteo-france/brignoles/83170"
+    },
+    {
+      "city": "Bandol",
+      "url": "https://meteofrance.com/previsions-meteo-france/bandol/83150"
+    },
+    {
+      "city": "Sanary-sur-Mer",
+      "url": "https://meteofrance.com/previsions-meteo-france/sanary-sur-mer/83110"
+    },
+    {
+      "city": "Marseille",
+      "url": "https://meteofrance.com/previsions-meteo-france/marseille/13000"
+    },
+    {
+      "city": "Port-de-Bouc",
+      "url": "https://meteofrance.com/previsions-meteo-france/port-de-bouc/13110"
+    },
+    {
+      "city": "Martigues",
+      "url": "https://meteofrance.com/previsions-meteo-france/martigues/13500"
+    },
+    {
+      "city": "Aix-en-Provence",
+      "url": "https://meteofrance.com/previsions-meteo-france/aix-en-provence/13100"
+    },
+    {
+      "city": "Istres",
+      "url": "https://meteofrance.com/previsions-meteo-france/istres/13800"
+    },
+    {
+      "city": "Arles",
+      "url": "https://meteofrance.com/previsions-meteo-france/arles/13200"
+    },
+    {
+      "city": "Aubagne",
+      "url": "https://meteofrance.com/previsions-meteo-france/aubagne/13400"
+    },
+    {
+      "city": "Salon-de-Provence",
+      "url": "https://meteofrance.com/previsions-meteo-france/salon-de-provence/13300"
+    },
+    {
+      "city": "Marignane",
+      "url": "https://meteofrance.com/previsions-meteo-france/marignane/13700"
+    },
+    {
+      "city": "La Ciotat",
+      "url": "https://meteofrance.com/previsions-meteo-france/la-ciotat/13600"
+    },
+    {
+      "city": "Cassis",
+      "url": "https://meteofrance.com/previsions-meteo-france/cassis/13260"
+    },
+    {
+      "city": "Digne-les-Bains",
+      "url": "https://meteofrance.com/previsions-meteo-france/digne-les-bains/04000"
+    },
+    {
+      "city": "Gap",
+      "url": "https://meteofrance.com/previsions-meteo-france/gap/05000"
+    },
+    {
+      "city": "Nice",
+      "url": "https://meteofrance.com/previsions-meteo-france/nice/06000"
+    },
+    {
+      "city": "Cannes",
+      "url": "https://meteofrance.com/previsions-meteo-france/cannes/06400"
+    },
+    {
+      "city": "Avignon",
+      "url": "https://meteofrance.com/previsions-meteo-france/avignon/84000"
+    }
+  ]
+};
 const stage=document.querySelector('.screen-stage'),archive=new URLSearchParams(location.search).has('weatherArchive');
 const style=document.createElement('style');style.textContent=`
 .ys-weather-ticker{position:absolute;z-index:7;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;min-height:32px;background:rgba(0,0,0,.24);color:#fff;font:700 clamp(11px,1.8vw,16px)/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #000,0 -1px 2px #000;pointer-events:none}
