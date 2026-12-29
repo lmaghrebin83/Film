@@ -529,7 +529,7 @@ const regieMediaPath=/^(?:regie-media|ads|music|weather\/media)\/(?:[a-zA-Z0-9][
 function parseRegieItem(i){
  if(!i||!/^regie-[0-9a-f-]{36}$/.test(i.id)||typeof i.title!=='string'||i.published!==true||
     !Object.hasOwn(labels,i.category)||['religion','autre'].includes(i.category)||groups.byId(i.category)||
-    !['loop','slot','replay'].includes(i.regieMode)||!publicSafe(i))return null;
+    !['loop','slot','replay'].includes(i.regieMode)||!publicSafe(i)||window.YSTVMusicRotation.isRetired(i)||window.YSTVMusicRotation.instrumental(i)||isMusic(i)&&!window.YSTVMusicRotation.documentedSong(i))return null;
  const d=durationOf(i);
  if(d<=0||(isAdvertising(i)&&d>60)||(i.category==='meteo'&&(d>300||!/^\d{4}-\d{2}-\d{2}$/.test(i.forecastDate||''))))return null;
  if(i.regieMode==='slot'&&(!Number.isFinite(Date.parse(i.scheduledAt))||!['once','daily','weekly'].includes(i.recurrence)))return null;
@@ -973,7 +973,7 @@ function combinePublishedCatalogs(catalogs,now){
  for(const catalog of catalogs)for(const raw of catalog){
   if(!publishedForAntenna(raw,now))continue;
   const routed=routePublication(raw);if(!routed)continue;const item=religion.normalize(classifyMusic(routed));
-  if(!item||!Object.prototype.hasOwnProperty.call(labels,item.category)||item.category==='religion'||groups.byId(item.category)||!valid(item)||isMusic(item)&&!window.YSTVMusicRotation.documentedSong(item))continue;
+  if(!item||!Object.prototype.hasOwnProperty.call(labels,item.category)||item.category==='religion'||groups.byId(item.category)||!valid(item)||window.YSTVMusicRotation.isRetired(item)||window.YSTVMusicRotation.instrumental(item)||isMusic(item)&&!window.YSTVMusicRotation.documentedSong(item))continue;
   accepted.push(item);
   const key=rotationMediaKey(item),rating=ratingLevel(item);
   if(rating>(restrictions.get(key)||0))restrictions.set(key,rating);
@@ -1024,7 +1024,7 @@ async function loadPlaylist(){
   const provisional=(publicCatalogs.get('provisional-youtube')||[]).filter(i=>
    (
     (!excluded.has(i.category)&&(ownedCount.get(i.category)||0)<(religion.isBucket(i.category)?6:10))||
-    (musicCategories.includes(i.category)&&i.category!==MUSIC_ORIGINAL&&i.source==='youtube'&&i.license==='CC0-1.0'&&i.distributionAuthorized===true&&typeof i.licenseSourceUrl==='string'&&durationOf(i)>0)||
+    (musicCategories.includes(i.category)&&i.category!==MUSIC_ORIGINAL&&i.source==='youtube'&&window.YSTVMusicRotation.verifiedVocal(i)&&window.YSTVMusicRotation.documentedSong(i)&&i.license==='CC0-1.0'&&i.distributionAuthorized===true&&typeof i.licenseSourceUrl==='string'&&durationOf(i)>0)||
     (['cuisine','bricolage','mecanique'].includes(i.category)&&i.source==='youtube'&&i.curatedCollection==='yst-enrichissement-2026-12-29'&&durationOf(i)>0)
    )&&
    (!i.expiresAt||(Number.isFinite(Date.parse(i.expiresAt))&&Date.parse(i.expiresAt)>now)));

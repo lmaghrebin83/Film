@@ -389,8 +389,8 @@
       "you-tex"
     ],
     "thirdPartyPublication": "distributionAuthorized:true obligatoire pour les futurs fichiers tiers ; aucune copie YouTube importée",
-    "generalistPolicy": "Toutes les publications musicales autorisées et chantées, tous styles, sans doublon. Rotation commune tous les trois jours ; objectif minimum 50 titres uniques si disponibles, sans plafond.",
-    "genrePolicy": "Définir category avec un identifiant music-genres.js ; genre et musicChannels peuvent ajouter des antennes compatibles. Éviter les classifications fondées sur le titre seul. Les fichiers YS Studio sont des instrumentaux originaux.",
+    "generalistPolicy": "Uniquement les titres chantés autorisés, tous styles, sans doublon. Les instrumentaux sont exclus de toutes les antennes TV et réservés à YSR Instrumental. Les nouveaux titres exigent une confirmation de voix.",
+    "genrePolicy": "Définir category avec un identifiant music-genres.js ; genre et musicChannels peuvent ajouter des antennes compatibles. Éviter les classifications fondées sur le titre seul. Les fichiers YS Studio sont exclusivement réservés à YSR Instrumental. Les nouvelles publications musicales sans confirmation de chant restent hors antenne.",
     "minimumDistinctTarget": 50,
     "periodDays": 3,
     "unlimitedCatalog": true

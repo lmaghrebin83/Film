@@ -6,8 +6,22 @@ const normalize=s=>String(s||'').trim().normalize('NFD').replace(/[\u0300-\u036f
 function dayNumber(time=Date.now()){const p=Object.fromEntries(fmt.formatToParts(new Date(time)).map(x=>[x.type,x.value]));return Math.floor(Date.UTC(+p.year,+p.month-1,+p.day)/DAY);}
 function periodNumber(day=dayNumber()){return Math.floor((day-PERIOD_ANCHOR)/PERIOD_DAYS);}
 function periodStartDay(day=dayNumber()){return PERIOD_ANCHOR+periodNumber(day)*PERIOD_DAYS;}
-function instrumental(item){if(!item)return false;const meta=normalize([item.title,item.genre,item.musicGenre,item.music_genre,item.generationSource,item.vocalType,item.musicChannel,item.music_channel,...(Array.isArray(item.tags)?item.tags:[])].filter(Boolean).join(' '));return item.station==='instrumental'||item.instrumental===true||item.hasVocals===false||String(item.id||'').startsWith('ystv-ys-studio-')||/\b(instrumental(?:e|es|s)?|karaoke|sans voix|sans paroles|no vocals|backing track|type beat|piano solo)\b/.test(meta);}
-function documentedSong(item){return !instrumental(item)&&(!item.externalOpen||item.hasVocals===true||item.instrumental===false||/^(vocal|vocals|chant|chante|chantee|sung)$/i.test(String(item.vocalType||'')));}
+// Fonds historique fourni par le propriétaire, préservé sans présumer que de nouvelles publications sont chantées.
+const ownerPaths=new Set(["music/bab-mansour-f-l-ghroub.mp4","music/baba-mimoun.mp4","music/touhacht-bladi.mp4","music/qahwa-merra-f-lghorba.mp4","music/yallah-bouge-le-corps.mp4","music/avant-que-le-silence.mp4","music/cavale-a-sens-unique.mp4","music/la-meme-flamme.mp4","music/sous-les-gyrophares.mp4","music/sur-le-balcon-du-monde.mp4","music/masques-d-argile.mp4","music/plus-haut-que-tous.mp4","music/le-trone-invisible.mp4","music/plus-haut-que-vous-tous-horizon-d-or.mp4","music/plus-haut-que-vous-tous-ascension-des-oublies.mp4","music/le-trone-plus-haut.mp4","music/commandant-de-ma-destinee.mp4","music/a-l-ombre-des-decombres.mp4","radio/coeur-de-meknes.mp3","radio/danse-avec-le-regret.mp3","radio/danser-les-coeurs.mp3","radio/dhek-3la-l-bahr.mp3","radio/l-moussem-bda-f-meknes.mp3","radio/la-priere-du-coeur.mp3","radio/le-passeport-sur-la-table.mp3","radio/lila-f-ddamna.mp3","radio/sourires-dores.mp3","radio/yallah-ce-soir.mp3","radio/les-pieds-bien-ancres.m4a"]);
+const retiredIds=new Set(["provisoire-youtube-yrR7jYyQuko","provisoire-youtube-GkGIfVIYBNc","provisoire-youtube-ym54T89qhn8","provisoire-youtube-YIDe9a-Ix8E","provisoire-youtube-CnzNqGh24bc","provisoire-youtube-5pbMzALFeVA","provisoire-youtube-eJs_qShUo1E","provisoire-youtube-jjlKifAiACM","provisoire-youtube-jJ-q_tdDNsk","provisoire-youtube-je7VZNJf5-g","provisoire-youtube-kZy73YoSMlo","ystv-open-arpeggio-dreamer","ystv-open-the-true-last-boss","ystv-open-rock-alternatif-haute-qualite","ystv-open-strike-monplaisir"]);
+const retiredYoutubeIds=new Set(["yrR7jYyQuko","GkGIfVIYBNc","ym54T89qhn8","YIDe9a-Ix8E","CnzNqGh24bc","5pbMzALFeVA","eJs_qShUo1E","jjlKifAiACM","jJ-q_tdDNsk","je7VZNJf5-g","kZy73YoSMlo"]);
+const isRetired=item=>retiredIds.has(String(item?.id||''))||retiredYoutubeIds.has(String(item?.youtubeId||''));
+function instrumental(item){
+ if(!item)return false;
+ const meta=normalize([item.title,item.genre,item.musicGenre,item.music_genre,item.generationSource,item.vocalType,item.musicChannel,item.music_channel,item.artist,item.artistName,item.artist_name,item.path,...(Array.isArray(item.tags)?item.tags:[])].filter(Boolean).join(' '));
+ return item.station==='instrumental'||item.category==='musique_instrumental'||item.instrumental===true||item.hasVocals===false||/^ystv-ys-studio-/i.test(String(item.id||''))||/\b(ys studio|ys-studio|instrumental(?:e|es|s)?|karaoke|sans voix|sans paroles|no vocals|no voice|backing track|type beat|piano solo|beat only)\b/.test(meta);
+}
+function verifiedVocal(item){return item?.hasVocals===true||item?.instrumental===false||/^(vocal|vocals|chant|chante|chantee|sung)$/i.test(normalize(item?.vocalType));}
+function documentedSong(item){
+ if(!item||instrumental(item)||isRetired(item))return false;
+ // Les liens provisoires et médias externes n'entrent jamais par défaut.
+ return verifiedVocal(item)||(!item.provisional&&!item.externalOpen&&item.source!=='youtube'&&ownerPaths.has(item.path)&&(item.ownerOriginal===true||item.distributionAuthorized===true));
+}
 const musicGenres=window.YSTVMusicGenres,categories=musicGenres.categories;
 function matchesChannel(channel,item){
  if(!item||!categories.includes(item.category)||!documentedSong(item))return false;
@@ -52,5 +66,5 @@ function withSpots(tracks,spots,day=0){
  for(let lap=0;lap<laps;lap++)for(let i=0;i<tracks.length;i++){queue.push(tracks[i]);if((i+1)%AFTER===0||i===tracks.length-1)queue.push(spots[cursor++%spots.length]);}
  return queue;
 }
-window.YSTVMusicRotation=Object.freeze({LIMIT,MINIMUM_TARGET,AFTER,PERIOD_DAYS,periodNumber,periodStartDay,instrumental,documentedSong,categories:Object.freeze(categories),matchesChannel,dayNumber,trackKey,daily,sponsorSpots,withSpots});
+window.YSTVMusicRotation=Object.freeze({LIMIT,MINIMUM_TARGET,AFTER,PERIOD_DAYS,periodNumber,periodStartDay,instrumental,isRetired,verifiedVocal,documentedSong,categories:Object.freeze(categories),matchesChannel,dayNumber,trackKey,daily,sponsorSpots,withSpots});
 })();

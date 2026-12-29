@@ -523,5 +523,10 @@
     "prayerReference": "Saint-Mandrier-sur-Mer, Europe/Paris",
     "holidayAudioDateField": "holidayDate (AAAA-MM-JJ)",
     "prayerAudioField": "prayer (facultatif : Fajr, Dhohr, Asr, Maghreb, Icha)"
+  },
+  "instrumentalPolicy": {
+    "description": "Tous les instrumentaux, y compris les créations YS Studio, sont réservés uniquement à YSR Instrumental ; aucune redistribution vers la généraliste ou les antennes de genre.",
+    "station": "instrumental",
+    "unknownVocalPolicy": "Les nouvelles pistes musicales sans chant explicitement confirmé ne sont pas diffusées hors Instrumental."
   }
 }
