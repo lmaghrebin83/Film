@@ -13,14 +13,14 @@ const retiredYoutubeIds=new Set(["yrR7jYyQuko","GkGIfVIYBNc","ym54T89qhn8","YIDe
 const isRetired=item=>retiredIds.has(String(item?.id||''))||retiredYoutubeIds.has(String(item?.youtubeId||''));
 function instrumental(item){
  if(!item)return false;
- const meta=normalize([item.title,item.genre,item.musicGenre,item.music_genre,item.generationSource,item.vocalType,item.musicChannel,item.music_channel,item.artist,item.artistName,item.artist_name,item.path,...(Array.isArray(item.tags)?item.tags:[])].filter(Boolean).join(' '));
- return item.station==='instrumental'||item.category==='musique_instrumental'||item.instrumental===true||item.hasVocals===false||/^ystv-ys-studio-/i.test(String(item.id||''))||/\b(ys studio|ys-studio|instrumental(?:e|es|s)?|karaoke|sans voix|sans paroles|no vocals|no voice|backing track|type beat|piano solo|beat only)\b/.test(meta);
+ const meta=normalize([item.title,item.genre,item.musicGenre,item.music_genre,item.generationSource,item.vocalType,item.musicChannel,item.music_channel,item.artist,item.artistName,item.artist_name,item.path,item.url,item.mediaUrl,item.sourceUrl,item.id,item.scope,...(Array.isArray(item.tags)?item.tags:[])].filter(Boolean).join(' '));
+ return item.station==='instrumental'||item.category==='musique_instrumental'||item.scope==='instrumental_only'||item.instrumental===true||item.hasVocals===false||/^ystv-ys-studio-/i.test(String(item.id||''))||/\b(ys studio|ys[-_ ]*studio|instrumental(?:e|es|s)?|karaoke|sans voix|sans paroles|no vocals|no voice|backing track|type beat|piano solo|beat only)\b/.test(meta);
 }
-function verifiedVocal(item){return item?.hasVocals===true||item?.instrumental===false||/^(vocal|vocals|chant|chante|chantee|sung)$/i.test(normalize(item?.vocalType));}
+function verifiedVocal(item){return item?.hasVocals===true||/^(vocal|vocals|chant|chante|chantee|sung)$/i.test(normalize(item?.vocalType));}
 function documentedSong(item){
  if(!item||instrumental(item)||isRetired(item))return false;
  // Les liens provisoires et médias externes n'entrent jamais par défaut.
- return verifiedVocal(item)||(!item.provisional&&!item.externalOpen&&item.source!=='youtube'&&ownerPaths.has(item.path)&&(item.ownerOriginal===true||item.distributionAuthorized===true));
+ return (verifiedVocal(item)&&(item.ownerOriginal===true||item.distributionAuthorized===true))||(!item.provisional&&!item.externalOpen&&item.source!=='youtube'&&ownerPaths.has(item.path)&&(item.ownerOriginal===true||item.distributionAuthorized===true));
 }
 const musicGenres=window.YSTVMusicGenres,categories=musicGenres.categories;
 function matchesChannel(channel,item){
