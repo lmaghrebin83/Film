@@ -17,6 +17,7 @@ for(const ch of religion.thematicChannels||[])labels[ch.id]=ch.title;
 for(const group of groups.groups)labels[group.id]=group.title;
 // Chaque chaîne thématique utilise exclusivement les programmes publiés de sa catégorie ou de son bouquet.
 const channelParams=new URLSearchParams(location.search);
+const guideOnly=channelParams.get('guide')==='1';
 const rawChannel=groups.canonical(channelParams.get('channel'));
 const parentChannel=rawChannel===MUSIC_INTL?'musique':rawChannel==='autre'?null:rawChannel;
 const requestedBouquet=channelParams.get('bouquet');
@@ -672,7 +673,36 @@ function programmeGuide(channelId){
  }
  return {rows,note:rows.length?'Horaires prévisionnels · heure de Paris.':'Aucun programme publié disponible.'};
 }
-window.YSTVGuide=Object.freeze({get:programmeGuide});
+/* Vue hebdomadaire fondée sur le même moteur de diffusion, sans démarrer de média. */
+function weekGuide(channelId,offset=0,full=false){
+ const channel=channelId==='general'||channelId==='autre'?null:channelId===PAID_AD?'publicite':channelId===MUSIC_INTL?'musique':channelId;
+ if(channel!==null&&!Object.prototype.hasOwnProperty.call(labels,channel))return {rows:[],note:'Chaîne indisponible.'};
+ if(!hasLoaded)return {rows:[],note:'Chargement de la programmation…'};
+ const now=broadcastNow(),p=parisParts(now),d=new Date(Date.UTC(p.year,p.month-1,p.day+Math.max(0,Math.min(6,Number(offset)||0))));
+ const civil={year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()},start=civilEpoch(civil,0),end=civilEpoch(civil,1440);
+ const rows=[],seen=new Set();let cursor=full?start:Math.max(start,now),uncertain=false;
+ if(cursor>=end)return {rows:[],note:'Journée passée.'};
+ for(let i=0;i<(full?300:2)&&cursor<end;i++){
+  const plan=channel?themePlanAt(cursor,playlist,channel,true):planAt(cursor,playlist,true);
+  const item=plan.item?.programme||plan.item;
+  if(plan.rotation){
+   uncertain=true;
+   if(!channel){rows.push({at:cursor,label:'Créneau · horaires non confirmés',title:timeSlot(cursor).row[1]});}
+   else for(const entry of plan.rotation.pool||[]){if(!seen.has(entry.id)){seen.add(entry.id);rows.push({at:null,label:'Disponible en rotation',title:entry.title});if(rows.length>=(full?40:3))break;}}
+   if(channel)break;
+  }else{
+   const title=item?.title||(!channel?timeSlot(cursor).row[1]:'En maintenance');
+   const label=!item?'Créneau / attente':cursor<=now&&now<plan.end?'En cours (prévu)':'Programme prévu';
+   rows.push({at:Math.max(start,Number.isFinite(plan.start)?plan.start:cursor),label,title});
+  }
+  let next=plan.end;
+  if(!channel)next=Math.min(next,timeSlot(cursor).end);
+  if(!Number.isFinite(next)||next<=cursor)break;
+  cursor=next;
+ }
+ return {rows,note:uncertain?'Rotation : horaires non confirmés.':full&&cursor<end&&rows.length>=300?'Horaires prévisionnels · aperçu limité aux 300 premiers événements.':'Horaires prévisionnels · heure de Paris.'};
+}
+window.YSTVGuide=Object.freeze({get:programmeGuide,week:weekGuide});
 
 function selectedPlanAt(t){return channelCategory?themePlanAt(t,playlist):planAt(t,playlist)}
 function scheduledNow(){const now=broadcastNow();return resolveRotation(selectedPlanAt(now),now)}
@@ -716,7 +746,7 @@ function holdYoutubeTransition(plan,key,force){
  const end=activeSegment.end;
  return !Number.isFinite(end)||broadcastNow()<end+120000;
 }
-function clockTick(force=false){if(!hasLoaded&&!localWeatherAvailable())return;const p=scheduledNow(),key=segmentKey(p);if(holdYoutubeTransition(p,key,force))return;if(!key){if(activeId||!activeSegment){activeSegment=p;standby(channelCategory?'Aucun programme disponible sur cette chaîne pour le moment.':'Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(broadcastNow()-lastSync>10000){lastSync=broadcastNow();alignMedia()}}
+function clockTick(force=false){if(guideOnly)return;if(!hasLoaded&&!localWeatherAvailable())return;const p=scheduledNow(),key=segmentKey(p);if(holdYoutubeTransition(p,key,force))return;if(!key){if(activeId||!activeSegment){activeSegment=p;standby(channelCategory?'Aucun programme disponible sur cette chaîne pour le moment.':'Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(broadcastNow()-lastSync>10000){lastSync=broadcastNow();alignMedia()}}
 function followingScheduled(){
  const p=activeSegment||scheduledNow();
  if(p.item?.source==='ystv-intro')return p.item.programme;
@@ -974,7 +1004,7 @@ async function loadPlaylist(){
    publicCatalogs.set(name,name==='music'?data.items.map(parseLocalMusic).filter(Boolean):name==='open-media'?data.items.map(i=>window.YSTVOpenMedia?.parse(i)).filter(i=>i?.mediaType==='music'):name==='ads'?data.items.map(parseLocalAd).filter(Boolean):name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
   }));
   if(results.every(r=>r.status==='rejected')&&!hasLoaded&&!['religion','religion_coran','religion_coran_images'].includes(channelCategory)){
-   if(localWeatherAvailable())clockTick();else standby('La programmation est momentanément inaccessible.');
+   if(localWeatherAvailable())clockTick();else if(!guideOnly)standby('La programmation est momentanément inaccessible.');
    return;
   }
   const now=broadcastNow();
@@ -993,12 +1023,12 @@ async function loadPlaylist(){
   const pageNumbers=new Set(owned.filter(i=>i.category==='religion_coran_images').map(i=>i.religionOrder));
   const pages=typeof religion.quranPages==='function'?religion.quranPages().filter(i=>!pageNumbers.has(i.religionOrder)):[];
   playlist=combinePublishedCatalogs([...ownedCatalogs,provisional,pages],now);
-  hasLoaded=true;renderSchedule();clockTick();nextLabel();primeDurations(playlist)
+  hasLoaded=true;if(!guideOnly){renderSchedule();clockTick();nextLabel();primeDurations(playlist)}
  })().finally(()=>{catalogRequest=null});
  return catalogRequest
 }
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='ystv-replay-audio'||typeof e.data.muted!=='boolean')return;replayMuted=e.data.muted;applyAudio()});
-syncBroadcastClock();setInterval(syncBroadcastClock,300000);loadWeatherFallback();setInterval(loadWeatherFallback,30000);loadPlaylist();setInterval(loadPlaylist,30000);setInterval(()=>{clockTick();broadcastTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){clockTick();alignMedia()}});
+syncBroadcastClock();setInterval(syncBroadcastClock,300000);loadWeatherFallback();setInterval(loadWeatherFallback,30000);loadPlaylist();setInterval(loadPlaylist,30000);if(!guideOnly)setInterval(()=>{clockTick();broadcastTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){clockTick();alignMedia()}});
 /* Accès au replay uniquement sur Direct Live, sans modifier les autres chaînes. */
 if(channelCategory==='live'){
  const replayLink=el('a','','Replays Direct Live');replayLink.href='direct-replay.html';replayLink.target='_blank';replayLink.rel='noopener';replayLink.hidden=true;replayLink.style.cssText='position:absolute;z-index:11;right:2%;bottom:3%;background:#102131e8;color:white;border:1px solid #65e8ff80;border-radius:4px;padding:5px 9px;font:600 clamp(10px,1.3vw,16px) system-ui;text-decoration:none';playerBox?.closest('.screen-stage')?.append(replayLink);

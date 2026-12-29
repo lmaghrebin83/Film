@@ -42,6 +42,7 @@ function newCartouche(node,id){let idx=musicCartouches.indexOf(id),path='music-c
 function categoryArt(id){
  const picture=el('span','replay-card-art');
  const idx=cats.findIndex(([category])=>category===id);
+ if(id==='tele7jours'){picture.style.cssText='display:grid;place-items:center;background:linear-gradient(145deg,#601820,#0c172d 60%,#b28b42);color:#fff;text-align:center';const mark=el('span','','▦  TÉLÉ 7 JOURS');mark.style.cssText='font:800 clamp(10px,1.3vw,20px) system-ui;color:#ffe8b1;padding:8px';picture.append(mark);return picture}
  if(newCartouche(picture,id))return picture;
  if(id==='monde'||world?.byId(id)){const station=world?.byId(id);picture.classList.add('world-card-art');picture.append(el('span','world-emblem',station?station.flag:'🌐'),el('span','world-art-name',station?station.title:'MONDE'));return picture}
  const group=groups.byId(id);
@@ -53,7 +54,8 @@ function categoryArt(id){
  return picture
 }
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
-const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?world.stations.map(s=>({id:s.id,title:s.title,family:'monde'})):[])]);
+const channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?world.stations.map(s=>({id:s.id,title:s.title,family:'monde'})):[]),{id:'tele7jours',title:'YS Télé 7 Jours',family:'guide'}]);
+families.push({id:'guide',title:'Guide TV',categories:[]});
 const channelLabel=c=>String(c.number).padStart(2,'0');
 const channelName=el('span','current-channel-name','YS1');channelName.hidden=false;channelToggle.append(channelName);
 const zapStyle=el('style');zapStyle.textContent=`
@@ -125,7 +127,7 @@ let guideTarget=null,guideOrigin=null,guideSig='',guideTimer=null;
 const gf=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function refreshGuide(){
  if(!guideTarget||guide.hidden)return;
- let d;if(world?.byId(guideTarget.channel.id)||guideTarget.channel.id==='monde'){const station=world?.byId(guideTarget.channel.id)||guideTarget.bouquet||world.byId(world.defaultId);d={rows:[{label:'Direct officiel · '+station.country,title:station.title}],note:station.note+' · Horaires et accès gérés par le diffuseur.'};gw.textContent='Ouvrir le site officiel'}else{gw.textContent='Regarder la chaîne';try{d=live.contentWindow?.YSTVGuide?.get(guideTarget.bouquet?.id||guideTarget.channel.id)}catch{}}
+ let d;if(guideTarget.channel.id==='tele7jours'){d={rows:[{label:'En continu',title:'Guide des programmes sur 7 jours'}],note:'Retrouvez les horaires prévisionnels de toutes les antennes YST.'};gw.textContent='Ouvrir le guide'}else if(world?.byId(guideTarget.channel.id)||guideTarget.channel.id==='monde'){const station=world?.byId(guideTarget.channel.id)||guideTarget.bouquet||world.byId(world.defaultId);d={rows:[{label:'Direct officiel · '+station.country,title:station.title}],note:station.note+' · Horaires et accès gérés par le diffuseur.'};gw.textContent='Ouvrir le site officiel'}else{gw.textContent='Regarder la chaîne';try{d=live.contentWindow?.YSTVGuide?.get(guideTarget.bouquet?.id||guideTarget.channel.id)}catch{}}
  d=d||{rows:[],note:'Chargement de la programmation…'};
  const sig=JSON.stringify(d);if(sig===guideSig)return;guideSig=sig;gr.replaceChildren();
  for(const r of d.rows||[]){const line=el('div','guide-row');line.append(el('small','',(Number.isFinite(r.at)?gf.format(new Date(r.at))+' · ':'')+r.label),el('strong','',r.title));gr.append(line);}
@@ -239,6 +241,7 @@ const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-
 radioEntry.addEventListener('click',()=>location.assign(new URL('radio/',location.href).href));
 const radioShortcutGrid=el('div','ystv-radio-shortcut-grid');radioShortcutGrid.append(radioEntry);quickActions.append(radioShortcutGrid);
 const orderEntry=el('button','channel-card ystv-favorites-entry','Organiser ma grille');orderEntry.type='button';orderEntry.addEventListener('click',()=>location.assign(new URL('grille.html',location.href).href));quickActions.append(orderEntry);
+const resetEntry=el('button','replay-action','↺ Réinitialiser');resetEntry.type='button';resetEntry.setAttribute('aria-label','Réinitialiser ma grille à l’ordre officiel');resetEntry.addEventListener('click',()=>{if(gridOrder?.reset()){renderChannelGrid();resetEntry.textContent='✓ Grille rétablie';setTimeout(()=>resetEntry.textContent='↺ Réinitialiser',2500)}else{resetEntry.textContent='Réinitialisation impossible'}});quickActions.append(resetEntry);
 const favoritesPanel=el('section','ystv-favorites-panel');favoritesPanel.hidden=true;channelGrid.after(favoritesPanel);
 const favoritesHeader=el('div','channel-head'),favoritesBack=el('button','replay-action','‹ Retour aux chaînes'),favoritesEdit=el('button','replay-action','Modifier mes favoris');
 favoritesBack.type=favoritesEdit.type='button';favoritesHeader.append(favoritesBack,favoritesEdit);
@@ -251,7 +254,7 @@ function showFavorites(edit=false,focus=true){
  favoritesEdit.textContent=edit?'Terminer':'Modifier mes favoris';
  favoritesMessage.textContent=edit?'Sélectionnez ou désélectionnez librement vos chaînes avec OK.':'Retrouvez ici vos chaînes préférées.';
  favoritesGrid.replaceChildren();
- for(const channel of channels){
+ for(const channel of effectiveChannels){
   if(!edit&&!favoriteIds.has(channel.id))continue;
   if(!edit){favoritesGrid.append(makeChannelCard(channel,false));continue}
   const choice=el('button','ystv-favorite-choice');choice.type='button';
@@ -267,12 +270,14 @@ favoritesBack.addEventListener('click',()=>{showChannelList();favoriteEntry.focu
 favoritesEdit.addEventListener('click',()=>showFavorites(!editingFavorites));
 refreshFavoriteCount();
 const orderContent=el('div','ystv-order-content');channelGrid.append(orderContent);
-const gridOrder=window.YSTVGridOrder,defaultOrder=channels.map(ch=>ch.id);let publicOrder=defaultOrder.slice();
+const gridOrder=window.YSTVGridOrder,defaultOrder=channels.map(ch=>ch.id);let publicOrder=defaultOrder.slice(),effectiveChannels=channels.slice();
 function renderChannelGrid(){
  const personal=gridOrder?.personal(defaultOrder),order=personal||publicOrder;
  const focused=document.activeElement,wasFocused=orderContent.contains(focused),focusId=wasFocused?focused?._guideSelection?.channel?.id:null;
  channelButtons.clear();orderContent.replaceChildren();
  const byId=new Map(channels.map(ch=>[ch.id,ch]));
+ effectiveChannels=order.map(id=>byId.get(id)).filter(Boolean);effectiveChannels.forEach((ch,i)=>ch.number=i+1);
+ channelNumber.textContent=channelLabel(activeChannel);channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);
  if(gridOrder?.same(order,defaultOrder)??true){
   const firstGroup=el('div','channel-grid');firstGroup.append(makeChannelCard(channels[0]));orderContent.append(firstGroup);
   for(const family of families){
@@ -285,6 +290,7 @@ function renderChannelGrid(){
   const grid=el('div','channel-grid');for(const id of order){const ch=byId.get(id);if(ch)grid.append(makeChannelCard(ch));}orderContent.append(grid);
  }
  if(wasFocused)channelButtons.get(focusId||activeChannel.id)?.focus({preventScroll:true});
+ if(!favoritesPanel.hidden)showFavorites(editingFavorites,false);
 }
 renderChannelGrid();
 if(gridOrder)gridOrder.official(defaultOrder).then(result=>{if(result.ok){publicOrder=result.order;renderChannelGrid()}});
@@ -296,6 +302,47 @@ function setChannelMenu(open,focus=false){
  channelMenu.hidden=!open;zapControls.hidden=true;channelToggle.setAttribute('aria-expanded',String(open));revealChannelBadge();
  if(focus){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
 }
+/* Le canal guide utilise un lecteur de données sans lecture vidéo. */
+const weekly=el('section');weekly.id='ystv-weekly-guide';weekly.hidden=true;weekly.setAttribute('aria-label','YS Télé 7 Jours');viewerFrame.append(weekly);
+const weeklyStyle=el('style');weeklyStyle.textContent=`
+#ystv-weekly-guide[hidden]{display:none!important}
+#ystv-weekly-guide{position:absolute;inset:0;z-index:10;padding:60px 12px 16px;overflow:auto;background:linear-gradient(150deg,#371017,#071527 55%);color:#fff;font:clamp(14px,1.5vw,22px)/1.4 system-ui;overscroll-behavior:contain}
+#ystv-weekly-guide h2{color:#f5d28a;margin:0 0 8px;font-size:clamp(21px,3vw,36px)}#ystv-weekly-guide h3{margin:8px 0;color:#ffe2a8}
+#ystv-weekly-guide button{color:#fff;border:1px solid #d6b66e99;border-radius:7px;background:#172b3d;min-height:44px;padding:7px 10px;font:inherit;cursor:pointer}
+#ystv-weekly-guide button[aria-pressed=true]{background:#854024;border-color:#ffe2a8}
+#ystv-weekly-guide button:focus-visible{outline:3px solid #65e8ff}
+#ystv-weekly-guide .weekly-days{display:flex;gap:6px;overflow-x:auto;padding:3px 0 8px}
+#ystv-weekly-guide .weekly-days button{flex:0 0 auto}#ystv-weekly-guide .weekly-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #38516a}
+#ystv-weekly-guide .weekly-row small{display:block;color:#b8d7e8;overflow-wrap:anywhere}
+#ystv-weekly-guide .weekly-row button:first-child{text-align:left}
+#ystv-weekly-guide .weekly-note{color:#c6dce9;font-size:.86em}
+`;document.head.append(weeklyStyle);
+let weeklyDay=0,weeklySelected=null,weeklyTimer=null,weeklyRun=0;
+const dayFmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'short'});
+const wh=el('h2','','YS Télé 7 Jours'),wd=el('div','weekly-days'),wb=el('div'),wn=el('p','weekly-note','Horaires prévisionnels · heure de Paris. Les chaînes Monde sont gérées par leurs diffuseurs.');weekly.append(wh,wd,wn,wb);
+function drawWeekly(refresh=false){
+ if(weekly.hidden)return;
+ const api=(()=>{try{return live.contentWindow?.YSTVGuide}catch{return null}})();
+ const run=++weeklyRun,scroll=weekly.scrollTop,focusIndex=[...weekly.querySelectorAll('button')].indexOf(document.activeElement);
+ wd.replaceChildren();for(let i=0;i<7;i++){const btn=el('button','',i===0?'Aujourd’hui':dayFmt.format(new Date(Date.now()+i*86400000)));btn.type='button';btn.setAttribute('aria-pressed',String(i===weeklyDay));btn.onclick=()=>{weeklyDay=i;drawWeekly()};wd.append(btn)}
+ wb.replaceChildren();
+ const own=effectiveChannels.filter(c=>c.id!=='tele7jours'&&c.family!=='monde');
+ const button=(label,action)=>{const b=el('button','',label);b.type='button';b.onclick=action;return b};
+ const format=r=>(Number.isFinite(r.at)?gf.format(new Date(r.at))+' · ':'')+r.title;
+ if(weeklySelected){
+  const c=own.find(x=>x.id===weeklySelected);if(!c){weeklySelected=null;drawWeekly();return}
+  wb.append(button('‹ Toutes les chaînes',()=>{weeklySelected=null;drawWeekly()}),el('h3','',channelLabel(c)+' · '+c.title),button('Regarder la chaîne',()=>tuneChannel(c)));
+  let data;try{data=api?.week?.(c.id,weeklyDay,true)}catch{}
+  for(const r of data?.rows||[]){const row=el('div','weekly-row');const col=el('div');col.append(el('strong','',format(r)),el('small','',r.label));row.append(col);wb.append(row)}
+  wb.append(el('p','weekly-note',data?.note||'Chargement de la programmation…'));
+ }else{
+  const entries=own.map(c=>{const row=el('div','weekly-row'),detail=button(channelLabel(c)+' · '+c.title,()=>{weeklySelected=c.id;drawWeekly();weekly.scrollTop=0}),desc=el('small','','Chargement…');detail.append(desc);row.append(detail,button('Regarder',()=>tuneChannel(c)));wb.append(row);return {c,desc}});
+  const batch=(start)=>{if(run!==weeklyRun||weekly.hidden)return;for(const {c,desc} of entries.slice(start,start+4)){let data;try{data=api?.week?.(c.id,weeklyDay,false)}catch{}desc.textContent=data?.rows?.length?data.rows.map(format).join('  ·  '):(data?.note||'Chargement de la programmation…')}if(start+4<entries.length)setTimeout(()=>batch(start+4),0)};
+  batch(0);
+ }
+ if(refresh){weekly.scrollTop=scroll;if(focusIndex>=0)weekly.querySelectorAll('button')[focusIndex]?.focus({preventScroll:true})}else weekly.scrollTop=0;
+}
+live.addEventListener('load',()=>{if(!weekly.hidden){drawWeekly();setTimeout(()=>drawWeekly(true),3500);setTimeout(()=>drawWeekly(true),12000)}});
 function tuneChannel(channel,bouquet=null,focus=true){
  if(!channel)return;
  if(channel.id==='publicite')bouquet=null;
@@ -309,13 +356,14 @@ function tuneChannel(channel,bouquet=null,focus=true){
  channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(channel)+' '+title);
  channelToggle.title='YST — Liste des chaînes';
  live.title='YST — '+channelLabel(channel)+' '+title;
+ weekly.hidden=channel.id!=='tele7jours';live.style.visibility=weekly.hidden?'':'hidden';if(weekly.hidden){clearInterval(weeklyTimer);weeklyTimer=null;weeklyRun++;}else if(changed){weeklyDay=0;weeklySelected=null;drawWeekly();clearInterval(weeklyTimer);weeklyTimer=setInterval(()=>drawWeekly(true),60000);}
  if(changed){
-  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'54');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'60');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
 }
-function zap(step,focus=true){const i=channels.indexOf(activeChannel);tuneChannel(channels[(i+step+channels.length)%channels.length],null,focus);}
+function zap(step,focus=true){const i=effectiveChannels.indexOf(activeChannel);tuneChannel(effectiveChannels[(i+step+effectiveChannels.length)%effectiveChannels.length],null,focus);}
 zapNext.addEventListener('click',()=>zap(1,false));zapPrev.addEventListener('click',()=>zap(-1,false));
 channelToggle.addEventListener('click',()=>setChannelMenu(channelMenu.hidden,true));
 $('channel-close').addEventListener('click',()=>setChannelMenu(false,true));
@@ -368,7 +416,7 @@ if(smartTV){
  let idleTimer,infoTimer,digits='',digitTimer;
  const menuOpen=()=>!channelMenu.hidden;
  const visibleOptions=()=>!favoritesPanel.hidden?[favoritesBack,favoritesEdit,...favoritesGrid.querySelectorAll('button')]:!bouquetMenu.hidden?[bouquetBack,bouquetAll,...bouquetGrid.querySelectorAll('button')].filter(b=>!b.hidden):[...channelGrid.querySelectorAll('button')];
- function retainFocus(){if(!menuOpen()&&guide.hidden)channelToggle.focus({preventScroll:true});}
+ function retainFocus(){if(!menuOpen()&&guide.hidden&&weekly.hidden)channelToggle.focus({preventScroll:true});}
  function syncMenu(){root.classList.toggle('ystv-tv-menu',menuOpen());}
  function showInfo(message){
   if(!message){hint.hidden=true;return;}
@@ -389,6 +437,7 @@ if(smartTV){
   if(code>=48&&code<=57&&!/^\d$/.test(key))key=String(code-48);
   const number=/^\d$/.test(key),known=number||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack','ChannelUp','ChannelDown','PageUp','PageDown','MediaPlayPause','MediaPlay','ContextMenu','Tab','+','-'].includes(key);
   if(!known)return;
+  if(!weekly.hidden&&!menuOpen()&&guide.hidden&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab','Enter','Accept','Select','Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)){e.preventDefault();setChannelMenu(true,true);return}const options=[...weekly.querySelectorAll('button'),channelToggle];if(['Enter','Accept','Select'].includes(key)){e.preventDefault();(options.includes(document.activeElement)?document.activeElement:options[0])?.click();return}e.preventDefault();const step=['ArrowLeft','ArrowUp'].includes(key)||key==='Tab'&&e.shiftKey?-1:1;const next=options[(options.indexOf(document.activeElement)+step+options.length)%options.length];next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});return}
   try{live.contentWindow?.YSTVAudio?.resume()}catch{}
   if(!menuOpen()&&guide.hidden&&['Escape','Back','Backspace','GoBack','BrowserBack','-'].includes(key))return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -441,5 +490,5 @@ const favoritesCSS=el('style');favoritesCSS.textContent=`
 .ystv-smart-tv .ystv-favorites-panel .channel-head{display:flex;flex-direction:column;align-items:stretch}
 .ystv-smart-tv .ystv-favorites-panel .replay-action{min-height:44px;font-size:clamp(15px,1.35vw,25px)}
 `;document.head.append(favoritesCSS);
-channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement 01 YS1');channelToggle.title='YST — Liste des chaînes';
+channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);channelToggle.title='YST — Liste des chaînes';
 })();
