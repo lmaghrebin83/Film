@@ -41,7 +41,9 @@ async function syncBroadcastClock(){
  }catch{}
 }
 let replayMuted=false,audioBlocked=false,playBlocked=false,lastAudioGesture=0;const effectiveMute=()=>replayMuted;const actualMute=()=>effectiveMute()||audioBlocked;
-let youtubeSession=null,directOverlayTimer=null;
+let youtubeSession=null,directOverlayTimer=null,startupWatchdog=null;
+function clearStartupWatchdog(){clearTimeout(startupWatchdog);startupWatchdog=null;}
+function armStartupWatchdog(token){clearStartupWatchdog();startupWatchdog=setTimeout(()=>{if(token===serial)failure(token)},30000);}
 let playlist=[],activeId=null,media=null,yt=null,serial=0,ytReady=null,hasLoaded=false,failures=0,timer=null,lastProgramme=null,lastAd=null,activeCategory=null;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 const visibilityStyle=el("style");visibilityStyle.textContent="[hidden]{display:none!important}";document.head.append(visibilityStyle);
@@ -78,7 +80,7 @@ function resumeAudio(){
  else if(needsPlay&&yt)try{const state=yt.getPlayerState();if([-1,2,5].includes(state))yt.playVideo()}catch{playBlocked=true}
  return true;
 }
-function audioPlaying(token){if(token===serial)playBlocked=false}
+function audioPlaying(token){if(token===serial){clearStartupWatchdog();playBlocked=false;}}
 // Laisser le lecteur et le navigateur conserver leur état audio après le démarrage.
 window.YSTVAudio={resume:resumeAudio};
 playerBox?.addEventListener('click',e=>{if(e.isTrusted)resumeAudio()});
@@ -94,7 +96,7 @@ for(const type of ['pointerdown','touchstart','pointermove','keydown','wheel','v
 window.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')notifyViewerActivity()},0));
 let previousYoutubeVolume=null;
 setInterval(()=>{if(!yt){previousYoutubeVolume=null;return}try{const current=yt.getVolume()+':'+yt.isMuted();if(previousYoutubeVolume!==null&&current!==previousYoutubeVolume)notifyViewerActivity();previousYoutubeVolume=current}catch{}},500);
-function stop(){clearInterval(directOverlayTimer);directOverlayTimer=null;if(youtubeSession)clearTimeout(youtubeSession.metadataTimer);youtubeSession=null;hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
+function stop(){clearStartupWatchdog();clearInterval(directOverlayTimer);directOverlayTimer=null;if(youtubeSession)clearTimeout(youtubeSession.metadataTimer);youtubeSession=null;hideRating();clearTimeout(timer);timer=null;if(media){media.onended=null;media.onerror=null;media.pause();media.removeAttribute('src');media.load();media=null}if(yt){try{yt.destroy()}catch{}yt=null}}
 function standby(msg){serial++;stop();activeId=null;activeCategory=null;if(playerBox){playerBox.classList.add('landscape-standby');const box=el('div','standby');box.setAttribute('role','status');box.append(el('p','','En maintenance. Veuillez nous excuser, nous revenons dans quelques instants.'));playerBox.replaceChildren(box)}playBlocked=false;status(msg);if(nextProgram)nextProgram.textContent='Programme à venir';if(badge)badge.textContent='Hors antenne';hideBroadcastNotices()}
 function renderSchedule(){if(!schedule)return;schedule.replaceChildren();if(!playlist.length){schedule.append(el('p','muted','Aucune émission à l’antenne.'));return}let programmes=playlist.filter(i=>channelCategory==='publicite'?isAdvertising(i)&&publicSafe(i):channelCategory?groups.accepts(channelCategory,i.category,i):i.category!==PAID_AD);if(channelCategory&&musicCategories.includes(channelCategory)&&window.YSTVMusicRotation){programmes=window.YSTVMusicRotation.daily(programmes.filter(i=>publicSafe(i)&&durationOf(i)>0),window.YSTVMusicRotation.periodNumber(window.YSTVMusicRotation.dayNumber(broadcastNow())),channelCategory);schedule.append(el('p','muted',programmes.length+' titres distincts · cycle de 3 jours · objectif 50'));}for(const item of programmes){const row=el('p','');row.append(el('strong','',labels[item.category]||'Programme'),document.createTextNode(' — '+item.title));schedule.append(row)}}
 // Spots vidéo publiés dans le dépôt GitHub : chemin local strict, sans source extérieure.
@@ -171,11 +173,22 @@ function themeAdsFor(channel,all){
  if(!own)return preferred;
  return preferred.flatMap(ad=>[own,ad]);
 }
-function emptyChannelPromo(t,base,channel=channelCategory){
- const own=ownChannelPromo(channel);if(!own)return {...base,item:null};
- const start=Math.floor(t/60000)*60000,end=start+durationOf(own)*1000;
- return t<end?{...base,item:own,start,end,label:'Publicité'}:{...base,item:null};
+// En continuité, tourner de vrais spots et autopromotions, sans inventer d'émission.
+const unavailableMedia=new Map();
+const unavailable=(item,t=broadcastNow())=>!!item&&(unavailableMedia.get(rotationMediaKey(item))||0)>t;
+function noteUnavailable(item,t=broadcastNow()){if(!item)return;unavailableMedia.set(rotationMediaKey(item),t+300000);if(unavailableMedia.size>1024)for(const [k,v] of unavailableMedia)if(v<=t)unavailableMedia.delete(k);}
+const continuityCards=preferredCampaigns.map(c=>({id:'ystv-continuity-'+c.id,category:'publicite',title:c.title,copy:c.copy,detail:c.detail,campaign:c.id,source:'ystv-promo',durationSeconds:8,ageRating:'TP'}));
+function continuityPlan(t,base,channel=channelCategory,all=playlist,skipUnavailable=false){
+ const epoch=Number.isFinite(base.start)&&base.start<=t?base.start:Math.floor(t/60000)*60000;
+ const cutoff=Number.isFinite(base.end)&&base.end>t?base.end:t+60000;
+ const own=ownChannelPromo(channel||'general');
+ const queue=uniqueRotationItems([own,...regularAdCycle(all,base.slot?.day||0),...continuityCards].filter(i=>i&&durationOf(i)>0&&(!skipUnavailable||!unavailable(i,t))));
+ const safeQueue=queue.length?queue:continuityCards;
+ const {rotation,...stable}=base;
+ return {...cycleAt(safeQueue,t,epoch,cutoff,stable),label:'Publicité · continuité',continuity:true};
 }
+function emptyChannelPromo(t,base,channel=channelCategory,all=playlist){return continuityPlan(t,base,channel,all);}
+function ensureContinuity(t,plan,channel,all){return plan?.item?plan:continuityPlan(t,plan||{},channel,all);}
 function renderChannelPromo(item,token){
  const frame=el('div');frame.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#071527;overflow:hidden';playerBox.append(frame);
  function paint(card){
@@ -364,7 +377,7 @@ let sorted=uniqueRotationItems(categories.includes('publicite')?chosen:religious
 // YS1 utilise les mêmes programmes que les chaînes thématiques, exclusivement dans leur tranche d'origine.
 const known=sorted.every(i=>durationOf(i)>0),key=s.start+'-'+end;
 if(!known||!sorted.some(i=>i.regieMode)&&!preview&&rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd)){
- return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key,pool:sorted,loop:categories.includes('publicite'),ads}};
+ return {item:sorted[0]??null,start:s.start,end,label,slot:s,repeat:false,rotation:{key,pool:sorted,loop:true,ads}};
 }
 // Ne jamais faire tourner une unique vidéo en boucle pendant une tranche de YS1.
 const withAds=interleaveAds(sorted,ads,seed,true);
@@ -400,7 +413,7 @@ function resolveRotation(p,now){
   }
  }
  if(p.rotation.loop&&state.failed.size&&now-state.lastFailureAt>=300000){state.failed.clear();state.done.clear();}
- const viable=pool.filter(i=>!state.failed.has(rotationMediaKey(i)));
+ const viable=pool.filter(i=>!state.failed.has(rotationMediaKey(i))&&!unavailable(i,now));
  let current=viable.find(i=>rotationMediaKey(i)===state.current);
  if(current){const plan={...p,item:current,start:state.startedAt};return channelCategory?plan:withIntroduction(plan,now);}
  state.current=null;
@@ -487,30 +500,22 @@ function dailyMusicPlan(t,all,channel,slot,base,pool){
 function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  const weather=channel==='meteo',slot=themeSlot(t,weather,channel),label=labels[channel],base={label,slot,start:slot.start,end:slot.end,repeat:false};
  let pool=channel==='publicite'?adCycle(all,slot.day):all.filter(i=>groups.accepts(channel,i.category,i)&&publicSafe(i));
- if(musicCategories.includes(channel)){const daily=dailyMusicPlan(t,all,channel,slot,base,pool);return daily||emptyChannelPromo(t,base,channel);}
+ // Les journaux récents peuvent être rediffusés sur les autres antennes d'information, sans les rebaptiser.
+ if(!pool.length&&['info','flash_info','edition_speciale'].includes(channel))pool=all.filter(i=>['info','flash_info','edition_speciale'].includes(i.category)&&publicSafe(i));
+ if(musicCategories.includes(channel)){const daily=dailyMusicPlan(t,all,channel,slot,base,pool);return daily?.item?daily:emptyChannelPromo(t,daily||base,channel,all);}
  if(weather){
   // Les bulletins périmés ne reviennent jamais à l'antenne. Prévisions du jour et de demain seulement.
   const day=weatherDate(slot.day),tomorrow=weatherDate(slot.day+1),dates=[day,tomorrow];
   const local=weatherVideos.filter(i=>dates.includes(i.forecastDate)&&publicSafe(i));
   const remote=pool.filter(i=>dates.some(date=>weatherDateMatches(i,date)));
   pool=[...local,...remote];
-  if(!pool.length){const fallback=weatherFallbackFor(slot);return fallback?{...base,item:fallback,repeat:true}:emptyChannelPromo(t,base,channel)}
+  if(!pool.length){const fallback=weatherFallbackFor(slot);return fallback?{...base,item:fallback,repeat:true}:emptyChannelPromo(t,base,channel,all)}
  }
  const isReligious=channel==='religion'||channel==='religion_coran'||religion.isBucket(channel);
  const sorted=uniqueRotationItems(channel==='religion'?religion.generalOrder(pool,slot.day):channel==='religion_coran'?religion.generalOrder(pool,slot.day,religion.thematicChannels.filter(ch=>ch.id==='religion_coran')):isReligious?religion.orderItems(pool):channel==='publicite'?pool:preferOwned(themeOrder(pool)));
- if(!sorted.length)return emptyChannelPromo(t,base,channel);
+ if(!sorted.length)return emptyChannelPromo(t,base,channel,all);
  const ads=['publicite',PAID_AD].includes(channel)?[]:themeAdsFor(channel,all);
- // Une chaîne avec une seule vidéo ne la répète pas indéfiniment. Une fenêtre de trois heures
- // autorise un passage, puis une attente si aucun complément n'est disponible.
- if(!weather&&!['publicite',PAID_AD,...musicCategories].includes(channel)&&sorted.length===1&&!sorted[0].regieMode){
-  const duration=durationOf(sorted[0]),period=Math.max(10800000,Math.ceil(duration*1000));
-  const start=THEME_EPOCH+Math.floor((t-THEME_EPOCH)/period)*period,end=start+period,key='singleton-'+channel+'-'+start;
-  if(!duration||!preview&&rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd))return {...base,start,end,item:sorted[0],rotation:{key,pool:sorted,loop:false,ads}};
-  const programmeEnd=start+Math.round(duration*1000),ad=breakAllowed(sorted[0],0)?ads[Math.abs(Math.floor((start-THEME_EPOCH)/period))%ads.length]:null,adEnd=programmeEnd+(ad?Math.round(durationOf(ad)*1000):0);
-  if(t<programmeEnd)return {...base,item:sorted[0],start,end:programmeEnd};
-  if(ad&&adEnd<=end&&t<adEnd)return {...base,item:ad,start:programmeEnd,end:adEnd};
-  return {...base,start,end,item:null};
- }
+ // Même avec un seul programme, la chaîne le rediffuse après ses intercalaires.
  const key='theme-'+channel+'-continuous'+(weather?'-'+slot.day:'');
  const hasRegie=sorted.some(i=>i.regieMode);
  if(sorted.every(i=>durationOf(i)>0)&&(hasRegie||!(!preview&&rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd))))return cycleAt(interleaveAds(sorted,ads,0,true),t,weather?slot.start:THEME_EPOCH,weather?slot.end:Infinity,base);
@@ -637,8 +642,8 @@ function regiePlanAt(t,all,channel,preview){
  if(nextStart<=plan.start||nextStart>=plan.end)return plan;
  return {...plan,end:nextStart};
 }
-function planAt(t,all,preview=false){return regiePlanAt(t,all,null,preview)}
-function themePlanAt(t,all,channel=channelCategory,preview=false){return regiePlanAt(t,all,channel,preview)}
+function planAt(t,all,preview=false){return ensureContinuity(t,regiePlanAt(t,all,null,preview),null,all)}
+function themePlanAt(t,all,channel=channelCategory,preview=false){return ensureContinuity(t,regiePlanAt(t,all,channel,preview),channel,all)}
 
 /* Guide en lecture seule : aucune lecture en arrière-plan, aucun changement de chaîne. */
 function programmeGuide(channelId){
@@ -713,7 +718,29 @@ function weekGuide(channelId,offset=0,full=false){
 window.YSTVGuide=Object.freeze({get:programmeGuide,week:weekGuide});
 
 function selectedPlanAt(t){return channelCategory?themePlanAt(t,playlist):planAt(t,playlist)}
-function scheduledNow(){const now=broadcastNow();return resolveRotation(selectedPlanAt(now),now)}
+let recovery=null;
+function recoveryPlan(t,p){
+ const primaryKey=segmentKey(p);
+ if(recovery?.primaryKey===primaryKey&&t<recovery.end&&!unavailable(recovery.item,t))return recovery;
+ const channel=channelCategory,category=p.item?.category;
+ const scope=i=>channel?groups.accepts(channel,i.category,i):p.slot?.row?.[2]?.includes(i.category);
+ const candidates=uniqueRotationItems(playlist.filter(i=>scope(i)&&publicSafe(i)&&!isAdvertising(i)&&!unavailable(i,t)&&i.id!==p.item?.id&&(!isMusic(i)||window.YSTVMusicRotation.documentedSong(i))&&i.category!=='meteo'));
+ const eligible=candidates.filter(i=>category!=='meteo'&&!isAdvertising(p.item)&&(!isMusic(p.item)||isMusic(i)));
+ const candidate=preferOwned(themeOrder(eligible))[0];
+ const cutoff=Number.isFinite(p.end)&&p.end>t?p.end:t+300000;
+ const {rotation,...base}=p;
+ if(candidate){
+  const d=durationOf(candidate),end=Math.min(cutoff,d>0?t+d*1000:cutoff);
+  return recovery={...base,item:candidate,start:t,end,repeat:false,primaryKey,recovery:true};
+ }
+ return recovery={...continuityPlan(t,base,channel,playlist,true),primaryKey,recovery:true};
+}
+function scheduledNow(){
+ const now=broadcastNow(),raw=resolveRotation(selectedPlanAt(now),now);
+ if(!raw?.item){recovery=null;return continuityPlan(now,raw||{},channelCategory,playlist,true);}
+ if(segmentKey(raw)===failedSegment||unavailable(raw.item,now))return recoveryPlan(now,raw);
+ recovery=null;return raw;
+}
 function localWeatherAvailable(){
  const now=broadcastNow();
  if(channelCategory==='meteo'){const s=themeSlot(now,true);return weatherVideos.some(i=>[weatherDate(s.day),weatherDate(s.day+1)].includes(i.forecastDate))||!!weatherFallbackFor(s)}
@@ -754,7 +781,7 @@ function holdYoutubeTransition(plan,key,force){
  const end=activeSegment.end;
  return !Number.isFinite(end)||broadcastNow()<end+120000;
 }
-function clockTick(force=false){if(guideOnly)return;if(!hasLoaded&&!localWeatherAvailable())return;const p=scheduledNow(),key=segmentKey(p);if(holdYoutubeTransition(p,key,force))return;if(!key){if(activeId||!activeSegment){activeSegment=p;standby(channelCategory?'Aucun programme disponible sur cette chaîne pour le moment.':'Aucune émission disponible pour ce créneau.')}return}if(key===failedSegment){if(!activeId&&p.item.category==='meteo'){const fallback=weatherFallbackFor(p.slot);if(fallback){activeSegment={...p,item:fallback,repeat:true};play(fallback)}}return;}if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(broadcastNow()-lastSync>10000){lastSync=broadcastNow();alignMedia()}}
+function clockTick(force=false){if(guideOnly)return;if(!hasLoaded&&!localWeatherAvailable())return;const p=scheduledNow(),key=segmentKey(p);if(holdYoutubeTransition(p,key,force))return;if(!key)return;if(force||key!==segmentKey(activeSegment)||!activeId){activeSegment=p;play(p.item);return}if(broadcastNow()-lastSync>10000){lastSync=broadcastNow();alignMedia()}}
 function followingScheduled(){
  const p=activeSegment||scheduledNow();
  if(p.item?.source==='ystv-intro')return p.item.programme;
@@ -766,9 +793,9 @@ function followingScheduled(){
  const next=selectedPlanAt(p.end+5).item;return next?.programme||next
 }
 function openingProgram(){return scheduledNow().item}
-function next(){if(activeSegment?.rotation){finishRotation();clockTick(true);return}if(activeSegment&&!activeSegment.repeat){const remaining=activeSegment.end-broadcastNow();if(remaining>1500){failedSegment=segmentKey(activeSegment);standby('Reprise au prochain programme.');return}if(remaining>0){clearTimeout(timer);timer=setTimeout(()=>clockTick(),remaining+30);return}}clockTick()}
+function next(){if(activeSegment?.recovery&&!isAdvertising(activeSegment.item)){noteUnavailable(activeSegment.item);recovery=null;}if(activeSegment?.rotation){finishRotation();clockTick(true);return}if(activeSegment&&!activeSegment.repeat){const remaining=activeSegment.end-broadcastNow();if(remaining>1500){if(activeSegment.recovery){noteUnavailable(activeSegment.item);recovery=null;}else{failedSegment=segmentKey(activeSegment);noteUnavailable(activeSegment.item);}clockTick(true);return}if(remaining>0){clearTimeout(timer);timer=setTimeout(()=>clockTick(),remaining+30);return}}clockTick()}
 
-function failure(token){if(token!==serial)return;if(activeSegment?.rotation){finishRotation(true);clockTick(true);return}failedSegment=segmentKey(activeSegment);if(activeCategory==='meteo'){const fallback=weatherFallbackFor(activeSegment?.slot);if(fallback&&activeId!==fallback.id){activeSegment={...activeSegment,item:fallback,repeat:true};play(fallback);return}}standby('Ce programme est momentanément indisponible. Reprise au prochain créneau.')}
+function failure(token){if(token!==serial)return;noteUnavailable(activeSegment?.item);if(activeSegment?.rotation){finishRotation(true);clockTick(true);return}if(activeSegment?.recovery){recovery=null;}else failedSegment=segmentKey(activeSegment);if(activeCategory==='meteo'){const fallback=weatherFallbackFor(activeSegment?.slot);if(fallback&&activeId!==fallback.id&&!unavailable(fallback)){activeSegment={...activeSegment,item:fallback,repeat:true};play(fallback);return}}clockTick(true)}
 const ratingBadge=document.getElementById('age-rating');let ratingTimer=null,ratingShown=-1;
 function hideRating(){clearTimeout(ratingTimer);ratingTimer=null;if(ratingBadge)ratingBadge.hidden=true;ratingShown=-1}
 function showRating(item,token){if(!ratingBadge||token!==serial||ratingShown===token||['info','flash_info','edition_speciale','publicite',PAID_AD].includes(item.category))return;const age=item.ageRating;if(!['TP','10','12','16','18'].includes(age))return;ratingShown=token;ratingBadge.textContent=age==='TP'?'Tous publics':'−'+age;ratingBadge.setAttribute('aria-label',age==='TP'?'Tous publics':'Déconseillé aux moins de '+age+' ans');ratingBadge.hidden=false;ratingTimer=setTimeout(()=>{ratingBadge.hidden=true},12000)}
@@ -838,7 +865,7 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
    const picture=el('img');picture.alt=item.title;picture.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';playerBox.append(picture);
    const interval=15000;
    function show(){if(token!==serial)return;const elapsed=Math.max(0,broadcastNow()-(activeSegment?.slot?.start??broadcastNow()));const index=Math.floor(elapsed/interval)%item.slides.length;picture.src=item.slides[index];timer=setTimeout(show,interval-elapsed%interval)}
-   picture.onerror=()=>{if(token===serial)picture.alt='Carte météo momentanément indisponible'};
+   picture.onerror=()=>{if(token===serial)failure(token)};
    show();return;
  }
  if(item.source==='quran-page'){
@@ -848,8 +875,8 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
  playerBox.append(pic,caption);pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},activeSegment&&!activeSegment.rotation?Math.max(1,activeSegment.end-broadcastNow()):item.duration*1000)};pic.onerror=()=>failure(token);timer=setTimeout(()=>{if(token===serial)failure(token)},12000);pic.src=item.url;return;
  }
  if(item.source==='banner'||item.source==='regie-image'){const pic=el('img');pic.alt=item.title;pic.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';pic.onload=()=>{if(token!==serial)return;failures=0;clearTimeout(timer);timer=setTimeout(()=>{if(token===serial)next()},activeSegment&&!activeSegment.rotation?Math.max(1,activeSegment.end-broadcastNow()):item.duration*1000)};pic.onerror=()=>failure(token);playerBox.prepend(pic);timer=setTimeout(()=>{if(token===serial)failure(token)},10000);pic.src=item.url;return}
- if(item.source==='audio'||item.source==='mp4'){const video=el(item.source==='audio'?'audio':'video','');if(item.source==='audio'){const frame=el('section');frame.style.cssText='position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:8%;color:white;background:linear-gradient(#07152799,#071527ee),url("promos/music-duo.png") center/cover';const brand=el('strong','',labels[channelCategory]||'YS MUSIC');brand.style.cssText='font:700 clamp(16px,3vw,32px) system-ui;color:#65e8ff';const title=el('p','',item.title);title.style.cssText='font:700 clamp(20px,5vw,52px) system-ui';if(Number.isInteger(item.coverIndex)&&item.coverIndex>=0&&item.coverIndex<9&&!item.externalOpen){const cover=el('div');cover.style.cssText='width:min(39vh,46vw,300px);aspect-ratio:1;background:url("music/user-covers-20261229.webp?v=1") '+(item.coverIndex%3*50)+'% '+(Math.floor(item.coverIndex/3)*50)+'%/300% 300%;border-radius:8px;box-shadow:0 6px 24px #0009';frame.style.padding='3%';brand.style.font='700 clamp(13px,2vw,24px) system-ui';title.style.cssText='font:700 clamp(15px,3vw,34px) system-ui;margin:4px 0';frame.append(brand,cover,title)}else frame.append(brand,title);if(item.artist)frame.append(el('span','',item.artist));if(item.externalOpen){const credit=el('a','','Wikimedia Commons · '+item.license+' · enregistrement non modifié');credit.href=item.sourceUrl;credit.target='_blank';credit.rel='noopener noreferrer';credit.style.cssText='color:#bcecff;font:500 clamp(10px,1.3vw,16px) system-ui;margin-top:8px';frame.append(credit);}playerBox.append(frame);video.style.display='none';}video.src=item.url;video.autoplay=false;video.playsInline=true;video.muted=actualMute();video.defaultMuted=actualMute();video.volume=1;video.controls=false;video.disablePictureInPicture=true;video.preload='auto';disableVideoCaptions(video);video.textTracks?.addEventListener?.('addtrack',()=>disableVideoCaptions(video));video.textTracks?.addEventListener?.('change',()=>disableVideoCaptions(video));video.oncontextmenu=e=>e.preventDefault();video.onloadedmetadata=()=>{if(token===serial){disableVideoCaptions(video);learnDuration(item,video.duration);alignMedia(true)}};video.onended=()=>{if(token===serial){failures=0;next()}};video.onerror=()=>failure(token);video.onplaying=()=>{if(token===serial){failures=0;playBlocked=false;audioPlaying(token);showRating(item,token)}};media=video;playerBox.append(video);playNative(video,token);return}
- const host=el('div');host.id='ystv-youtube-'+token;host.style.cssText='position:absolute;inset:0;width:100%;height:100%';playerBox.append(host);
+ if(item.source==='audio'||item.source==='mp4'){armStartupWatchdog(token);const video=el(item.source==='audio'?'audio':'video','');if(item.source==='audio'){const frame=el('section');frame.style.cssText='position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:8%;color:white;background:linear-gradient(#07152799,#071527ee),url("promos/music-duo.png") center/cover';const brand=el('strong','',labels[channelCategory]||'YS MUSIC');brand.style.cssText='font:700 clamp(16px,3vw,32px) system-ui;color:#65e8ff';const title=el('p','',item.title);title.style.cssText='font:700 clamp(20px,5vw,52px) system-ui';if(Number.isInteger(item.coverIndex)&&item.coverIndex>=0&&item.coverIndex<9&&!item.externalOpen){const cover=el('div');cover.style.cssText='width:min(39vh,46vw,300px);aspect-ratio:1;background:url("music/user-covers-20261229.webp?v=1") '+(item.coverIndex%3*50)+'% '+(Math.floor(item.coverIndex/3)*50)+'%/300% 300%;border-radius:8px;box-shadow:0 6px 24px #0009';frame.style.padding='3%';brand.style.font='700 clamp(13px,2vw,24px) system-ui';title.style.cssText='font:700 clamp(15px,3vw,34px) system-ui;margin:4px 0';frame.append(brand,cover,title)}else frame.append(brand,title);if(item.artist)frame.append(el('span','',item.artist));if(item.externalOpen){const credit=el('a','','Wikimedia Commons · '+item.license+' · enregistrement non modifié');credit.href=item.sourceUrl;credit.target='_blank';credit.rel='noopener noreferrer';credit.style.cssText='color:#bcecff;font:500 clamp(10px,1.3vw,16px) system-ui;margin-top:8px';frame.append(credit);}playerBox.append(frame);video.style.display='none';}video.src=item.url;video.autoplay=false;video.playsInline=true;video.muted=actualMute();video.defaultMuted=actualMute();video.volume=1;video.controls=false;video.disablePictureInPicture=true;video.preload='auto';disableVideoCaptions(video);video.textTracks?.addEventListener?.('addtrack',()=>disableVideoCaptions(video));video.textTracks?.addEventListener?.('change',()=>disableVideoCaptions(video));video.oncontextmenu=e=>e.preventDefault();video.onloadedmetadata=()=>{if(token===serial){disableVideoCaptions(video);learnDuration(item,video.duration);alignMedia(true)}};video.onended=()=>{if(token===serial){failures=0;next()}};video.onerror=()=>failure(token);video.onplaying=()=>{if(token===serial){failures=0;playBlocked=false;audioPlaying(token);showRating(item,token)}};media=video;playerBox.append(video);playNative(video,token);return}
+ armStartupWatchdog(token);const host=el('div');host.id='ystv-youtube-'+token;host.style.cssText='position:absolute;inset:0;width:100%;height:100%';playerBox.append(host);
  try{const YT=await api();if(token!==serial)return;
  const session={item,videoId:item.youtubeId,ended:false,started:false,mutedFallback:false,metadataTimer:null};youtubeSession=session;
  const startAt=['real','premiere'].includes(item.directMode)?0:activeSegment&&!activeSegment.rotation?Math.max(0,Math.floor(offsetFor(activeSegment,durationOf(item)))):0;
@@ -1012,7 +1039,7 @@ async function loadPlaylist(){
    publicCatalogs.set(name,name==='music'?data.items.map(parseLocalMusic).filter(Boolean):name==='open-media'?data.items.map(i=>window.YSTVOpenMedia?.parse(i)).filter(i=>i?.mediaType==='music'):name==='ads'?data.items.map(parseLocalAd).filter(Boolean):name==='religion-youtube'?data.items.filter(i=>i.source==='youtube'&&religion.isBucket(i.category)&&i.published===true):name==='provisional-youtube'?data.items.filter(i=>i.source==='youtube'&&i.provisional===true&&i.published===true):data.items);
   }));
   if(results.every(r=>r.status==='rejected')&&!hasLoaded&&!['religion','religion_coran','religion_coran_images'].includes(channelCategory)){
-   if(localWeatherAvailable())clockTick();else if(!guideOnly)standby('La programmation est momentanément inaccessible.');
+   hasLoaded=true;if(!guideOnly)clockTick();
    return;
   }
   const now=broadcastNow();
@@ -1020,10 +1047,11 @@ async function loadPlaylist(){
   const owned=combinePublishedCatalogs(ownedCatalogs,now);
   const ownedCount=new Map();for(const i of owned.filter(publicSafe))ownedCount.set(i.category,(ownedCount.get(i.category)||0)+1);
   // Compléter les petites bibliothèques sans écarter les publications du propriétaire.
-  const excluded=new Set(['film','serie',...musicCategories,'meteo','publicite',PAID_AD,'archives','autre','religion_coran_audio','religion_coran_images']);
+  const excluded=new Set(['film','serie',...musicCategories,'meteo','publicite',PAID_AD,'autre','religion_coran_audio','religion_coran_images']);
   const provisional=(publicCatalogs.get('provisional-youtube')||[]).filter(i=>
    (
     (!excluded.has(i.category)&&(ownedCount.get(i.category)||0)<(religion.isBucket(i.category)?6:10))||
+    (!musicCategories.includes(i.category)&&i.source==='youtube'&&i.curatedCollection==='yst-enrichissement-continu-2026-12-29')||
     (musicCategories.includes(i.category)&&i.category!==MUSIC_ORIGINAL&&i.source==='youtube'&&window.YSTVMusicRotation.verifiedVocal(i)&&window.YSTVMusicRotation.documentedSong(i)&&i.license==='CC0-1.0'&&i.distributionAuthorized===true&&typeof i.licenseSourceUrl==='string'&&durationOf(i)>0)||
     (['cuisine','bricolage','mecanique'].includes(i.category)&&i.source==='youtube'&&i.curatedCollection==='yst-enrichissement-2026-12-29'&&durationOf(i)>0)
    )&&

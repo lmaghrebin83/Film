@@ -2950,6 +2950,612 @@
       "curatedCollection": "yst-enrichissement-2026-12-29",
       "showTitle": "Cuisine du monde",
       "country": "Sénégal"
+    },
+    {
+      "id": "provisoire-youtube-RrdQzLw20bU",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "RrdQzLw20bU",
+      "title": "L’intelligence artificielle pour les sciences — Académie des sciences",
+      "sourceName": "Académie des sciences",
+      "sourceUrl": "https://www.youtube.com/watch?v=RrdQzLw20bU",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "technologie_ia"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-VvAlmU-EJzw",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "VvAlmU-EJzw",
+      "title": "Intelligence artificielle de confiance : biais et explicabilité — CNRS Formation Entreprises",
+      "sourceName": "CNRS Formation Entreprises",
+      "sourceUrl": "https://www.youtube.com/watch?v=VvAlmU-EJzw",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "technologie_ia"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-t3s8aH4-Gp4",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "t3s8aH4-Gp4",
+      "title": "L’IA, entre technologie intellectuelle et déraison computationnelle — Collège de France",
+      "sourceName": "Collège de France",
+      "sourceUrl": "https://www.youtube.com/watch?v=t3s8aH4-Gp4",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "technologie_ia"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-6qfTphwu8Tw",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "6qfTphwu8Tw",
+      "title": "De l’apprentissage des machines à l’apprentissage des humains — Collège de France",
+      "sourceName": "Collège de France",
+      "sourceUrl": "https://www.youtube.com/watch?v=6qfTphwu8Tw",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "technologie_ia"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-3IIBKlByHmY",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "3IIBKlByHmY",
+      "title": "Comment les scientifiques découvrent des planètes — CNES",
+      "sourceName": "CNES",
+      "sourceUrl": "https://www.youtube.com/watch?v=3IIBKlByHmY",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "espace_astronomie"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-Lo6cI5rT6GI",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "Lo6cI5rT6GI",
+      "title": "Les mystères de l’Univers : la vie et les exoplanètes — CNES",
+      "sourceName": "CNES",
+      "sourceUrl": "https://www.youtube.com/watch?v=Lo6cI5rT6GI",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "espace_astronomie"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-f_0TlLtlb3M",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "f_0TlLtlb3M",
+      "title": "C’est quoi un trou noir ? — CNES",
+      "sourceName": "CNES",
+      "sourceUrl": "https://www.youtube.com/watch?v=f_0TlLtlb3M",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "espace_astronomie"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-qSxO81lhtBw",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "qSxO81lhtBw",
+      "title": "Les trous noirs : ces monstres invisibles — CNES",
+      "sourceName": "CNES",
+      "sourceUrl": "https://www.youtube.com/watch?v=qSxO81lhtBw",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "espace_astronomie"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-l7b0Sstj2pM",
+      "source": "youtube",
+      "category": "documentaires",
+      "youtubeId": "l7b0Sstj2pM",
+      "title": "Les bronzes italiens de la Renaissance au Louvre — Musée du Louvre",
+      "sourceName": "Musée du Louvre",
+      "sourceUrl": "https://www.youtube.com/watch?v=l7b0Sstj2pM",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "culture_arts",
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-xtyij9D8XwY",
+      "source": "youtube",
+      "category": "documentaires",
+      "youtubeId": "xtyij9D8XwY",
+      "title": "La Chaire du Louvre : quels universels ? — Musée du Louvre",
+      "sourceName": "Musée du Louvre",
+      "sourceUrl": "https://www.youtube.com/watch?v=xtyij9D8XwY",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "culture_arts",
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-v-pFqaCFx2o",
+      "source": "youtube",
+      "category": "documentaires",
+      "youtubeId": "v-pFqaCFx2o",
+      "title": "Michel Pastoureau raconte les couleurs — Musée du Louvre",
+      "sourceName": "Musée du Louvre",
+      "sourceUrl": "https://www.youtube.com/watch?v=v-pFqaCFx2o",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "culture_arts",
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-ju1J-sJ4YA8",
+      "source": "youtube",
+      "category": "documentaires",
+      "youtubeId": "ju1J-sJ4YA8",
+      "title": "Civilisation pharaonique : archéologie, philologie, histoire — Collège de France",
+      "sourceName": "Collège de France",
+      "sourceUrl": "https://www.youtube.com/watch?v=ju1J-sJ4YA8",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "histoire_civilisations",
+        "culture_arts"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-lZgTGjqV9pE",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "lZgTGjqV9pE",
+      "title": "L’océan est-il à l’origine de la vie sur notre planète ? — Muséum national d’Histoire naturelle",
+      "sourceName": "Muséum national d’Histoire naturelle",
+      "sourceUrl": "https://www.youtube.com/watch?v=lZgTGjqV9pE",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "environnement",
+        "nature_animaux"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-7hFIx2UE3WU",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "7hFIx2UE3WU",
+      "title": "Les nouvelles façons d’explorer l’océan — Muséum national d’Histoire naturelle",
+      "sourceName": "Muséum national d’Histoire naturelle",
+      "sourceUrl": "https://www.youtube.com/watch?v=7hFIx2UE3WU",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "environnement",
+        "nature_animaux"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-aTIwBP8J-t0",
+      "source": "youtube",
+      "category": "sciences",
+      "youtubeId": "aTIwBP8J-t0",
+      "title": "Comment la vie a-t-elle évolué dans l’océan ? — Muséum national d’Histoire naturelle",
+      "sourceName": "Muséum national d’Histoire naturelle",
+      "sourceUrl": "https://www.youtube.com/watch?v=aTIwBP8J-t0",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "environnement",
+        "nature_animaux"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-Bk75iQ2WASA",
+      "source": "youtube",
+      "category": "documentaires",
+      "youtubeId": "Bk75iQ2WASA",
+      "title": "Évolution des espèces et biodiversité — Ministères Écologie Territoires",
+      "sourceName": "Ministères Écologie Territoires",
+      "sourceUrl": "https://www.youtube.com/watch?v=Bk75iQ2WASA",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "environnement",
+        "nature_animaux"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-_LQ-p236KaM",
+      "source": "youtube",
+      "category": "magazines",
+      "youtubeId": "_LQ-p236KaM",
+      "title": "Maroc, la générosité du Sud — Échappées belles",
+      "sourceName": "Échappées belles",
+      "sourceUrl": "https://www.youtube.com/watch?v=_LQ-p236KaM",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "voyages",
+        "mediterranee"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-Wn4uLQyXqAc",
+      "source": "youtube",
+      "category": "magazines",
+      "youtubeId": "Wn4uLQyXqAc",
+      "title": "Tunisie, le soleil de la Méditerranée — Échappées belles",
+      "sourceName": "Échappées belles",
+      "sourceUrl": "https://www.youtube.com/watch?v=Wn4uLQyXqAc",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "voyages",
+        "mediterranee"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-org3pIc2u1c",
+      "source": "youtube",
+      "category": "magazines",
+      "youtubeId": "org3pIc2u1c",
+      "title": "Portugal, un avant-goût d’été — Échappées belles",
+      "sourceName": "Échappées belles",
+      "sourceUrl": "https://www.youtube.com/watch?v=org3pIc2u1c",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "voyages"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-JO2vgdWq734",
+      "source": "youtube",
+      "category": "magazines",
+      "youtubeId": "JO2vgdWq734",
+      "title": "Portugal gourmand — Échappées belles",
+      "sourceName": "Échappées belles",
+      "sourceUrl": "https://www.youtube.com/watch?v=JO2vgdWq734",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "voyages"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-_cabEkOqgFY",
+      "source": "youtube",
+      "category": "archives",
+      "youtubeId": "_cabEkOqgFY",
+      "title": "1967 : les premières images de télévision en couleur — INA Culte",
+      "sourceName": "INA Culte",
+      "sourceUrl": "https://www.youtube.com/watch?v=_cabEkOqgFY",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "histoire_civilisations",
+        "culture_arts"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-KlUI8I7Q61g",
+      "source": "youtube",
+      "category": "archives",
+      "youtubeId": "KlUI8I7Q61g",
+      "title": "1970 : vivre en banlieue — INA Société",
+      "sourceName": "INA Société",
+      "sourceUrl": "https://www.youtube.com/watch?v=KlUI8I7Q61g",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-AxZHMlHI0cE",
+      "source": "youtube",
+      "category": "archives",
+      "youtubeId": "AxZHMlHI0cE",
+      "title": "L’ORTF et Mai 1968 — INA Histoire",
+      "sourceName": "INA Histoire",
+      "sourceUrl": "https://www.youtube.com/watch?v=AxZHMlHI0cE",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-HdHAULYvVlk",
+      "source": "youtube",
+      "category": "archives",
+      "youtubeId": "HdHAULYvVlk",
+      "title": "Journal de l’ORTF du 23 mars 1970 — archive — INA Actu",
+      "sourceName": "INA Actu",
+      "sourceUrl": "https://www.youtube.com/watch?v=HdHAULYvVlk",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-Ic1W5_JxlYE",
+      "source": "youtube",
+      "category": "archives",
+      "youtubeId": "Ic1W5_JxlYE",
+      "title": "1960 : travailler à Paris pendant l’été — INA Paris Vintage",
+      "sourceName": "INA Paris Vintage",
+      "sourceUrl": "https://www.youtube.com/watch?v=Ic1W5_JxlYE",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-Wxj4rNK2cyQ",
+      "source": "youtube",
+      "category": "archives",
+      "youtubeId": "Wxj4rNK2cyQ",
+      "title": "1965 : que faisiez-vous pendant les vacances ? — INA Société",
+      "sourceName": "INA Société",
+      "sourceUrl": "https://www.youtube.com/watch?v=Wxj4rNK2cyQ",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "histoire_civilisations"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-JXns9thMffw",
+      "source": "youtube",
+      "category": "reportage",
+      "youtubeId": "JXns9thMffw",
+      "title": "Artisans d’art : des métiers à promouvoir — Télématin – France Télévisions",
+      "sourceName": "Télématin – France Télévisions",
+      "sourceUrl": "https://www.youtube.com/watch?v=JXns9thMffw",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "metiers_entreprises",
+        "culture_arts"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-iwBMn3e9rWg",
+      "source": "youtube",
+      "category": "shortcom",
+      "youtubeId": "iwBMn3e9rWg",
+      "title": "Résistance — court métrage de science-fiction — DUST",
+      "sourceName": "DUST",
+      "sourceUrl": "https://www.youtube.com/watch?v=iwBMn3e9rWg",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "science_fiction"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-PixE550Pz8c",
+      "source": "youtube",
+      "category": "shortcom",
+      "youtubeId": "PixE550Pz8c",
+      "title": "Permission — court métrage de science-fiction — DUST",
+      "sourceName": "DUST",
+      "sourceUrl": "https://www.youtube.com/watch?v=PixE550Pz8c",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "themeChannels": [
+        "science_fiction"
+      ]
+    },
+    {
+      "id": "provisoire-youtube-cjHD4cMvghA",
+      "source": "youtube",
+      "category": "serie",
+      "youtubeId": "cjHD4cMvghA",
+      "title": "La Quête d’Ewilan — S1 E1 : D’un monde à l’autre — slash anim",
+      "sourceName": "slash anim",
+      "sourceUrl": "https://www.youtube.com/watch?v=cjHD4cMvghA",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29"
+    },
+    {
+      "id": "provisoire-youtube-uAnJL9k1kyo",
+      "source": "youtube",
+      "category": "serie",
+      "youtubeId": "uAnJL9k1kyo",
+      "title": "La Quête d’Ewilan — S1 E2 : Gwendalavir — slash anim",
+      "sourceName": "slash anim",
+      "sourceUrl": "https://www.youtube.com/watch?v=uAnJL9k1kyo",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29"
+    },
+    {
+      "id": "provisoire-youtube-KgiJ7ubLTsw",
+      "source": "youtube",
+      "category": "film",
+      "youtubeId": "KgiJ7ubLTsw",
+      "title": "Les Gaous — comédie — imineo",
+      "sourceName": "imineo",
+      "sourceUrl": "https://www.youtube.com/watch?v=KgiJ7ubLTsw",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29"
+    },
+    {
+      "id": "provisoire-youtube-9-VJZfU2U5k",
+      "source": "youtube",
+      "category": "film",
+      "youtubeId": "9-VJZfU2U5k",
+      "title": "Pour une nuit ou pour la vie — comédie — Cinéma Cinémas",
+      "sourceName": "Cinéma Cinémas",
+      "sourceUrl": "https://www.youtube.com/watch?v=9-VJZfU2U5k",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29"
+    },
+    {
+      "id": "provisoire-youtube-xM7jKGXO_Wc",
+      "source": "youtube",
+      "category": "info",
+      "youtubeId": "xM7jKGXO_Wc",
+      "title": "L’info du jour — 29 décembre 2026, matin — euronews (en français)",
+      "sourceName": "euronews (en français)",
+      "sourceUrl": "https://www.youtube.com/watch?v=xM7jKGXO_Wc",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2026-12-30T12:00:00+01:00"
+    },
+    {
+      "id": "provisoire-youtube-e5sWiYG_q2E",
+      "source": "youtube",
+      "category": "info",
+      "youtubeId": "e5sWiYG_q2E",
+      "title": "L’info du jour — 29 décembre 2026, mi-journée — euronews (en français)",
+      "sourceName": "euronews (en français)",
+      "sourceUrl": "https://www.youtube.com/watch?v=e5sWiYG_q2E",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2026-12-30T12:00:00+01:00"
+    },
+    {
+      "id": "provisoire-youtube-RSNID2kIdXs",
+      "source": "youtube",
+      "category": "info",
+      "youtubeId": "RSNID2kIdXs",
+      "title": "Le 64’ — l’actualité internationale du 29 décembre 2026, soir — TV5MONDE Info",
+      "sourceName": "TV5MONDE Info",
+      "sourceUrl": "https://www.youtube.com/watch?v=RSNID2kIdXs",
+      "published": true,
+      "provisional": true,
+      "ageRating": "TP",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2026-12-30T12:00:00+01:00"
     }
   ]
 }
