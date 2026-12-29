@@ -85,7 +85,7 @@ const stations=[
 {id:'info',name:'YSR Info',glyph:'◉'},
 {id:'religion',name:'YSR Religion',glyph:'☾'},
 {id:'detente',name:'YSR Détente',glyph:'≋'},
-{id:'instrumental',name:'YS Instrumental',glyph:'♫'},
+{id:'instrumental',name:'YSR Instrumental',glyph:'♫'},
 {id:'coran',name:'YS Coran',glyph:'☾'},
 {id:'anachid',name:'YS Anachid',glyph:'♪'}];
 const musicCategories=window.YSTVMusicGenres.categories;
@@ -128,8 +128,32 @@ function publishedRemoteMusic(raw){if(!publishedForAntenna(raw,Date.now())||raw.
 async function ownerMusic(){try{const results=await Promise.allSettled(['playlist','replays'].map(async name=>{const response=await fetch(YSTV_HOST+'/api/ystv/'+name,{cache:'no-store',credentials:'omit',...(typeof AbortSignal?.timeout==='function'?{signal:AbortSignal.timeout(6000)}:{})});if(!response.ok)throw Error(name);const data=await response.json();return Array.isArray(data.items)?data.items.map(publishedRemoteMusic).filter(Boolean):[]}));return results.flatMap(r=>r.status==='fulfilled'?r.value:[])}catch{return []}}
 const $=id=>document.getElementById(id),audio=$('audio'),session=navigator.mediaSession;
 const items=new Map(stations.map(s=>[s.id,[]])),buttons=new Map(),musicPools=new Map();
-const rotation=window.YSTVMusicRotation;let sponsorAds=[],musicDay=null;
+const rotation=window.YSTVMusicRotation;let sponsorAds=[];
 let selected=stations[0],index=0,loaded=false,catalogFailed=false,request=0,listeningRequested=false,skipPending=false;const failedIndices=new Set();
+// Toutes les stations tournent sur la même horloge, même pendant l'absence d'auditeurs.
+const RADIO_EPOCH=Date.UTC(2026,0,1);let radioClockOffset=0,activeSlot=null,lastAligned=0,pendingSeek=false;
+const radioNow=()=>Date.now()+radioClockOffset;
+async function syncRadioClock(){
+ try{const sent=Date.now(),r=await fetch('clock.json?t='+sent,{cache:'no-store'}),received=Date.now();
+ const server=Date.parse(r.headers.get('date')||''),age=Number(r.headers.get('age')||0);
+ if(r.ok&&Number.isFinite(server)&&age>=0&&age<=2&&received-sent<3000){radioClockOffset=Math.round(server+500+age*1000-(sent+received)/2);if(loaded&&listeningRequested)radioTick(true);}}catch{}
+}
+function durationMs(i){const d=Number(i?.durationSeconds??i?.duration);return Number.isFinite(d)&&d>0&&d<=86400?Math.round(d*1000):0}
+function slotFor(queue,now=radioNow()){
+ if(!queue.length)return null;
+ const total=queue.reduce((sum,i)=>sum+durationMs(i),0);if(!total)return null;
+ let offset=((now-RADIO_EPOCH)%total+total)%total;
+ for(let n=0;n<queue.length;n++){const d=durationMs(queue[n]);if(offset<d)return {index:n,start:now-offset,end:now-offset+d};offset-=d;}
+ return null;
+}
+function isInstrumental(i){
+ if(!i)return false;
+ const meta=[i.title,i.genre,i.musicGenre,i.music_genre,i.generationSource,i.vocalType,i.musicChannel,i.music_channel,...(Array.isArray(i.tags)?i.tags:[])].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ return i.station==='instrumental'||i.instrumental===true||i.hasVocals===false||String(i.id||'').startsWith('ystv-ys-studio-')||/\b(instrumental(?:e|es|s)?|karaoke|sans voix|sans paroles|no vocals|backing track|type beat|piano solo)\b/.test(meta);
+}
+function verifiedVocal(i){return i?.hasVocals===true||i?.instrumental===false||/^(vocal|vocals|chant|chante|chantee|sung)$/i.test(String(i?.vocalType||''));}
+function allowedSong(i){return !isInstrumental(i)&&(!i.externalOpen||verifiedVocal(i))&&durationMs(i)>0;}
+
 let religionMedia=[],religionEnabled=false,noticeToken=0,noticeAudio=null,noticeUtterance=null,resumeAfterNotice=false;
 window.YSTVRadioMode=true;
 window.YSTVRadioReligion=()=>selected.id==='religion'&&religionEnabled;
@@ -169,18 +193,16 @@ function musicRating(i){return String(i?.ageRating??i?.age_rating??'').replace(/
 function musicPublic(i){return ['','TP','10','12'].includes(musicRating(i))}
 function isOriginal(i){return isMusic(i)&&(i.category===MUSIC_ORIGINAL||i.ownerOriginal===true||i.isOriginal===true)}
 function safeMusic(i){return i&&i.published===true&&(i.ownerOriginal===true||i.distributionAuthorized===true)&&musicPublic(i)&&typeof i.title==='string'&&typeof i.path==='string'&&Number.isFinite(i.durationSeconds)&&i.durationSeconds>0&&(i.source==='mp4'&&/^music\/[a-z0-9][a-z0-9-]*\.mp4$/.test(i.path)||i.source==='audio'&&/^music\/[a-z0-9][a-z0-9-]*\.(mp3|m4a|aac|ogg|opus|wav)$/.test(i.path))}
-function rebuildMusicDay(day=rotation.dayNumber()){
- if(musicDay===day)return false;
- musicDay=day;
+function rebuildMusicDay(){
+ // Ordre stable et cycle complet : ni le changement de station ni minuit ne le réinitialisent.
  for(const s of stations.filter(s=>s.category)){
-  const tracks=rotation.daily(musicPools.get(s.id)||[],day,s.category);
-  items.set(s.id,rotation.withSpots(tracks,sponsorAds,day));
+  const tracks=rotation.daily(musicPools.get(s.id)||[],0,s.category,Number.MAX_SAFE_INTEGER);
+  items.set(s.id,rotation.withSpots(tracks,sponsorAds,0).filter(i=>durationMs(i)>0));
  }
- return true;
 }
 function stationTrackCount(id){const q=items.get(id)||[];return new Set(q.filter(i=>!i.isAd).map(rotation.trackKey)).size;}
 function currentTitle(item){return item.isAd?'Publicité · '+item.title:item.title+(['10','12'].includes(musicRating(item))?' · '+musicRating(item)+'+':'');}
-function safeRadio(i){return i&&i.published===true&&i.ageRating==='TP'&&typeof i.title==='string'&&typeof i.path==='string'&&/^radio\/[a-z0-9][a-z0-9-]*\.(mp3|m4a|aac|ogg|opus|wav)$/.test(i.path)&&(stations.some(s=>s.id===i.station)||i.station==='international')&&religionTypeValid(i)&&(!musicStations.includes(i.station)||(i.station==='original'?i.ownerOriginal===true:i.ownerOriginal===true||i.distributionAuthorized===true))}
+function safeRadio(i){return i&&i.published===true&&i.ageRating==='TP'&&typeof i.title==='string'&&typeof i.path==='string'&&(/^radio\/[a-z0-9][a-z0-9-]*\.(mp3|m4a|aac|ogg|opus|wav)$/.test(i.path)||i.station==='instrumental'&&i.ownerOriginal===true&&i.instrumental===true&&/^music\/ys-studio-[a-z0-9-]+\.mp3$/.test(i.path))&&(stations.some(s=>s.id===i.station)||i.station==='international')&&religionTypeValid(i)&&(!musicStations.includes(i.station)||(i.station==='original'?i.ownerOriginal===true:i.ownerOriginal===true||i.distributionAuthorized===true))}
 function status(t){$('status').textContent=t}
 function updateButtons(){const available=!!current();$('play').disabled=!(available||loaded&&selected.id==='religion');$('play').textContent=selected.id==='religion'?(religionEnabled?'Pause':available?'Écouter':'Activer les annonces'):(listeningRequested?'Pause':'Écouter');$('religion-program').hidden=selected.id!=='religion';for(const [id,b] of buttons){b.button.setAttribute('aria-pressed',String(id===selected.id));const n=stationTrackCount(id);b.note.textContent=id==='religion'?'Coran · Prière · Fêtes':!loaded?'Chargement…':n?(musicPools.has(id)?n+' titres aujourd’hui':n+' programme'+(n>1?'s':'')):'À venir';const name=stations.find(s=>s.id===id)?.name||id;b.button.title=name+' — '+b.note.textContent;b.button.setAttribute('aria-label',b.button.title);if(id===selected.id)$('stationProgrammeCount').textContent=b.note.textContent}}
 function updateMediaSession(){if(!session)return;try{session.metadata=current()?new MediaMetadata({title:currentTitle(current()),artist:selected.name,album:'YSR'}):null;session.playbackState=current()?(audio.paused?'paused':'playing'):'none'}catch{}}
@@ -188,36 +210,52 @@ function renderList(){const list=$('list');list.replaceChildren();const seen=new
 const ytMusicQueries=Object.freeze({"general":"musique hits playlists","oriental":"raï musique maghrébine orientale","rap_rnb":"rap R&B playlists","pop_kpop":"pop K-pop playlists","generations":"hits années 70 80 90 2000","world":"world music playlists","electro":"musique electro playlists","rock":"rock playlists","jazz_classique":"jazz musique classique playlists"});
 function updateYouTubeMusicLink(){$('ytMusicExternal').hidden=true;}
 function showTrack(){updateYouTubeMusicLink();const item=current();$('stationName').textContent=selected.name;$('track').textContent=item?currentTitle(item):!loaded?'Chargement du catalogue…':selected.id==='religion'?'Annonces religieuses':'En maintenance, nous revenons';$('sourceNote').textContent=item?.isAd?'Spot publicitaire de la chaîne.':item?.kind==='mp4'?'Lecture sonore des clips YST déjà publiés. Le fichier vidéo d’origine peut consommer plus de données qu’un flux audio dédié.':item?.generationSource?'YS Studio · création originale générée pour les antennes YS.':item?'Source audio dédiée.':'';if(item?.externalOpen){const note=$('sourceNote');note.textContent=item.artist+' · enregistrement non modifié · ';for(const [label,url] of [['Source Wikimedia Commons',item.sourceUrl],[item.license,item.licenseUrl]]){const link=document.createElement('a');link.textContent=label;link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.color='#65e8ff';note.append(link,document.createTextNode(' '));}}updateButtons();renderList();updateMediaSession()}
-function setTrack(){const item=current();request++;audio.pause();audio.removeAttribute('src');if(item)audio.src=item.url||new URL(item.path,document.baseURI).href;audio.load();showTrack();status(!loaded?'Chargement…':item?'Prêt à écouter.':selected.id==='religion'?'Activez les annonces ; les fichiers de récitation et d’adhan sont à ajouter.':catalogFailed?'Catalogue partiellement indisponible. Réessayez plus tard.':'Cette station attend ses premiers programmes.')}
+function alignRadio(force=false){
+ if(!activeSlot||!current()||audio.readyState<1||audio.seeking||audio.error)return;
+ const target=Math.max(0,(radioNow()-activeSlot.start)/1000);
+ if(target>=(activeSlot.end-activeSlot.start)/1000)return;
+ const limit=Number.isFinite(audio.duration)?audio.duration:Infinity;
+ if(target>=limit)return;
+ if(force||Math.abs(audio.currentTime-target)>2.5){try{audio.currentTime=target;pendingSeek=false;}catch{pendingSeek=true;}}
+}
+function setTrack(slot=slotFor(items.get(selected.id))){
+ activeSlot=slot;index=slot?.index??0;request++;skipPending=false;failedIndices.clear();pendingSeek=!!slot;
+ const item=current();audio.pause();audio.removeAttribute('src');if(item)audio.src=item.url||new URL(item.path,document.baseURI).href;audio.load();showTrack();status(!loaded?'Chargement…':item?'Prêt à écouter.':selected.id==='religion'?'Activez les annonces ; les fichiers de récitation et d’adhan sont à ajouter.':catalogFailed?'Catalogue partiellement indisponible. Réessayez plus tard.':'En maintenance, nous revenons.');
+}
+function retune(){
+ const slot=slotFor(items.get(selected.id));
+ if(!slot){if(activeSlot)setTrack(null);return false;}
+ if(!activeSlot||activeSlot.index!==slot.index||activeSlot.start!==slot.start){setTrack(slot);return true;}
+ return false;
+}
 async function play(){
- if(selected.category&&loaded&&rebuildMusicDay()){failedIndices.clear();index=0;setTrack();}
+ if(!loaded)return;
+ retune();
  if(!current()){if(selected.id!=='religion')listeningRequested=false;updateButtons();return}
+ if(noticeAudio||noticeUtterance)return;
  listeningRequested=true;if(selected.id==='religion')religionEnabled=true;updateButtons();const token=request;
+ alignRadio(true);
  try{await audio.play()}catch(e){
   if(token!==request||!listeningRequested||e?.name==='AbortError')return;
   if(e?.name==='NotSupportedError'||audio.error){skipUnavailable(token);return}
   listeningRequested=false;if(selected.id==='religion')religionEnabled=false;status('Lecture interrompue. Touchez Écouter pour reprendre.');updateButtons();updateMediaSession();
  }
 }
-function beginListening(){failedIndices.clear();listeningRequested=true;play()}
+function beginListening(){failedIndices.clear();listeningRequested=true;retune();if(audio.error)setTrack(slotFor(items.get(selected.id)));play()}
 function pauseListening(){listeningRequested=false;audio.pause();status('En pause');updateButtons();updateMediaSession()}
-function moveToScheduledTrack(i){
- if(selected.id==='religion'&&(noticeAudio||noticeUtterance))clearNotice();
- const q=items.get(selected.id);if(!q.length)return;
- index=(i%q.length+q.length)%q.length;setTrack();if(listeningRequested)play();
+function radioTick(force=false){
+ if(!loaded||!listeningRequested||noticeAudio||noticeUtterance)return;
+ if(retune()){if(current())play();return}
+ if(!current()||failedIndices.has(index))return;
+ const now=radioNow();if(force||now-lastAligned>=10000){lastAligned=now;if(!audio.paused&&audio.readyState>=2)alignRadio(force);}
 }
-function advanceLoop(){
+function advanceLoop(){// Si un fichier finit un peu avant sa durée annoncée, attendre le prochain créneau commun.
  if(!listeningRequested)return;
- failedIndices.clear();
- if(selected.category&&rebuildMusicDay()){moveToScheduledTrack(0);return}
- moveToScheduledTrack(index+1);
+ radioTick(true);
 }
 function skipUnavailable(token=request){
- if(!current()||!listeningRequested||skipPending||token!==request)return;
- failedIndices.add(index);const q=items.get(selected.id);
- if(failedIndices.size>=q.length){listeningRequested=false;audio.pause();status(selected.id==='religion'&&religionEnabled?'Récitations indisponibles · annonces religieuses maintenues.':'En maintenance, nous revenons. Touchez Écouter pour réessayer.');updateButtons();updateMediaSession();return}
- const station=selected.id;skipPending=true;status('Programme indisponible, passage automatique au suivant…');
- setTimeout(()=>{skipPending=false;if(token!==request||station!==selected.id||!listeningRequested)return;let next=(index+1)%q.length;while(failedIndices.has(next))next=(next+1)%q.length;moveToScheduledTrack(next)},500);
+ if(!current()||!listeningRequested||token!==request||failedIndices.has(index))return;
+ failedIndices.add(index);audio.pause();status('Programme indisponible · reprise au prochain titre prévu.');updateButtons();updateMediaSession();
 }
 function selectStation(s){
  // Le seul choix public est la station. Un appui lance directement l'écoute.
@@ -228,7 +266,7 @@ function selectStation(s){
  }
  if(selected.id==='religion')stopReligion();
  listeningRequested=true;failedIndices.clear();skipPending=false;
- if(loaded)rebuildMusicDay();selected=s;index=0;setTrack();
+ selected=s;activeSlot=null;setTrack();
  if(s.id==='religion'){
   $('religion-audio-note').textContent=religionMedia.some(i=>i.religionType==='coran')?'Récitations enregistrées et annonces programmées.':'Les annonces horaires et religieuses sont disponibles en voix de synthèse selon le navigateur. Les fichiers autorisés de récitation et d’adhan restent à ajouter.';$('religion-notice').textContent='';
   if(loaded)startReligion();
@@ -246,18 +284,47 @@ for(const s of stations){
 const radioOrder=window.YSTVGridOrder,defaultRadioOrder=stations.map(s=>s.id);let publicRadioOrder=defaultRadioOrder.slice();
 function arrangeStations(){const order=radioOrder?.personal(defaultRadioOrder)||publicRadioOrder;for(const id of order){const b=buttons.get(id)?.button;if(b)$('stations').append(b)}}
 arrangeStations();if(radioOrder)radioOrder.official(defaultRadioOrder).then(result=>{if(result.ok){publicRadioOrder=result.order;arrangeStations()}});
-window.addEventListener('pageshow',arrangeStations);
+window.addEventListener('pageshow',()=>{arrangeStations();radioTick(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)radioTick(true)});
 window.addEventListener('storage',e=>{if(e.key===radioOrder?.key)arrangeStations()});
 $('play').addEventListener('click',()=>selected.id==='religion'?(religionEnabled?stopReligion():startReligion()):listeningRequested?pauseListening():beginListening());
-audio.addEventListener('playing',()=>{if(selected.id==='religion'&&!religionEnabled){religionEnabled=true;document.dispatchEvent(new Event('ystv-radio-religion-start'));}status('En écoute');updateButtons();updateMediaSession()});
+audio.addEventListener('loadedmetadata',()=>{alignRadio(true)});
+audio.addEventListener('canplay',()=>{if(pendingSeek)alignRadio(true)});
+audio.addEventListener('playing',()=>{if(pendingSeek)alignRadio(true);if(selected.id==='religion'&&!religionEnabled){religionEnabled=true;document.dispatchEvent(new Event('ystv-radio-religion-start'));}status('En écoute');updateButtons();updateMediaSession()});
 audio.addEventListener('pause',()=>{if(current()&&!noticeAudio&&!noticeUtterance&&!listeningRequested)status('En pause');updateButtons();updateMediaSession()});
 audio.addEventListener('waiting',()=>{if(current()&&listeningRequested)status('Mise en mémoire tampon…')});
 audio.addEventListener('ended',advanceLoop);
 audio.addEventListener('error',()=>{if(current()){if(listeningRequested)skipUnavailable();else status('Programme indisponible. Touchez Écouter pour réessayer.');updateButtons()}});
 if(session){const handlers={play:()=>selected.id==='religion'?startReligion():beginListening(),pause:()=>selected.id==='religion'?stopReligion():pauseListening(),stop:()=>selected.id==='religion'?stopReligion():pauseListening(),previoustrack:null,nexttrack:null,seekbackward:null,seekforward:null,seekto:null};for(const [action,handler] of Object.entries(handlers)){try{session.setActionHandler(action,handler)}catch{}}}
 async function loadJSON(file){const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw Error(file);const data=await r.json();if(!Array.isArray(data.items))throw Error(file);return data.items}
-async function load(){const results=await Promise.allSettled([loadJSON('music.json'),loadJSON('radio.json'),ownerMusic(),loadJSON('ads.json'),loadJSON('open-media.json')]);catalogFailed=results.some(r=>r.status==='rejected');const music=results[0].status==='fulfilled'?results[0].value:[],radio=results[1].status==='fulfilled'?results[1].value:[],remote=results[2].status==='fulfilled'?results[2].value:[];const openMedia=results[4].status==='fulfilled'?results[4].value.map(i=>window.YSTVOpenMedia?.parse(i)).filter(Boolean):[];religionMedia=radio.filter(i=>safeRadio(i)&&i.station==='religion');sponsorAds=rotation.sponsorSpots(results[3].status==='fulfilled'?results[3].value.filter(i=>typeof i.path==='string'&&/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/.test(i.path)):[]).map(i=>({...i,kind:'mp4',isAd:true}));const dedicatedMusic=radio.filter(i=>safeRadio(i)&&musicStations.includes(i.station)).map(i=>({...i,kind:'audio',category:window.YSTVMusicGenres.byStation(i.station)?.category||'musique_international'}));for(const s of stations){const dedicated=s.category?dedicatedMusic.filter(i=>rotation.matchesChannel(s.category,i)):radio.filter(i=>safeRadio(i)&&i.station===s.id&&(s.id!=='religion'||i.religionType==='coran')).map(i=>({...i,kind:'audio'})); if(s.id==='detente')dedicated.push(...openMedia.filter(i=>i.mediaType==='ambience'&&i.station==='detente').map(i=>({...i,kind:'audio'})));const fallback=s.category?[...music.filter(safeMusic).map(i=>({...classifyMusic(i),kind:i.source==='audio'?'audio':'mp4'})),...remote,...openMedia.filter(i=>i.mediaType==='music').map(i=>({...i,kind:'audio'}))].filter(i=>rotation.matchesChannel(s.category,i)):[];const pool=[...dedicated,...fallback].filter((i,n,list)=>list.findIndex(j=>(j.id||j.path||j.url)===(i.id||i.path||i.url))===n);if(s.category)musicPools.set(s.id,pool);else items.set(s.id,pool);}musicDay=null;rebuildMusicDay();loaded=true;setTrack();if(listeningRequested){if(selected.id==='religion')startReligion();else if(current())play();else{listeningRequested=false;updateButtons()}}}
-updateButtons();load();
+async function load(){
+ const results=await Promise.allSettled([loadJSON('music.json'),loadJSON('radio.json'),ownerMusic(),loadJSON('ads.json'),loadJSON('open-media.json')]);
+ catalogFailed=results.some(r=>r.status==='rejected');
+ const music=results[0].status==='fulfilled'?results[0].value:[],radio=results[1].status==='fulfilled'?results[1].value:[],remote=results[2].status==='fulfilled'?results[2].value:[];
+ const openMedia=results[4].status==='fulfilled'?results[4].value.map(i=>window.YSTVOpenMedia?.parse(i)).filter(Boolean):[];
+ religionMedia=radio.filter(i=>safeRadio(i)&&i.station==='religion');
+ sponsorAds=rotation.sponsorSpots(results[3].status==='fulfilled'?results[3].value.filter(i=>typeof i.path==='string'&&/^ads\/[a-z0-9][a-z0-9-]*\.mp4$/.test(i.path)):[]).map(i=>({...i,kind:'mp4',isAd:true}));
+ const localMusic=music.filter(safeMusic).map(i=>({...classifyMusic(i),kind:i.source==='audio'?'audio':'mp4'}));
+ const radioMusic=radio.filter(i=>safeRadio(i)&&musicStations.includes(i.station)).map(i=>({...i,kind:'audio',category:window.YSTVMusicGenres.byStation(i.station)?.category||'musique_international'}));
+ const knownSongs=new Set(localMusic.filter(allowedSong).map(rotation.trackKey));
+ // Les titres distants non documentés ne servent pas à remplir artificiellement les radios.
+ const verifiedRemote=remote.filter(i=>verifiedVocal(i)||knownSongs.has(rotation.trackKey(i))||isInstrumental(i));
+ const allMusic=[...radioMusic,...localMusic,...verifiedRemote,...openMedia.filter(i=>i.mediaType==='music'&&(verifiedVocal(i)||isInstrumental(i))).map(i=>({...i,kind:'audio'}))];
+ const dedupe=list=>{const seen=new Set();return list.filter(i=>{const key=rotation.trackKey(i);if(!durationMs(i)||seen.has(key))return false;seen.add(key);return true;})};
+ for(const s of stations){
+  let pool;
+  if(s.category){pool=allMusic.filter(i=>allowedSong(i)&&rotation.matchesChannel(s.category,i));}
+  else{
+   pool=radio.filter(i=>safeRadio(i)&&(s.id==='instrumental'?isInstrumental(i):i.station===s.id&&!isInstrumental(i))&&(s.id!=='religion'||i.religionType==='coran')).map(i=>({...i,kind:'audio'}));
+   if(s.id==='instrumental')pool.push(...allMusic.filter(isInstrumental));
+   if(s.id==='detente')pool.push(...openMedia.filter(i=>i.mediaType==='ambience'&&i.station==='detente').map(i=>({...i,kind:'audio'})));
+  }
+  pool=dedupe(pool);
+  if(s.category)musicPools.set(s.id,pool);else items.set(s.id,rotation.daily(pool,0,s.id,Number.MAX_SAFE_INTEGER));
+ }
+ rebuildMusicDay();loaded=true;setTrack();if(listeningRequested){if(selected.id==='religion')startReligion();else if(current())play();else{listeningRequested=false;updateButtons()}}
+}
+updateButtons();syncRadioClock();load();setInterval(syncRadioClock,300000);setInterval(radioTick,500);
 </script><script src="prayer.js?v=3" defer></script><script src="holidays.js?v=3" defer></script><script>
 (()=>{'use strict';
 const button=document.getElementById('install-radio'),feedback=document.getElementById('radio-install-feedback');
