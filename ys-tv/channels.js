@@ -271,6 +271,7 @@ favoritesEdit.addEventListener('click',()=>showFavorites(!editingFavorites));
 refreshFavoriteCount();
 const orderContent=el('div','ystv-order-content');channelGrid.append(orderContent);
 const gridOrder=window.YSTVGridOrder,defaultOrder=channels.map(ch=>ch.id);let publicOrder=defaultOrder.slice(),effectiveChannels=channels.slice();
+window.YSTVChannelNumber=id=>channels.find(c=>c.id===id)?.number;
 function renderChannelGrid(){
  const personal=gridOrder?.personal(defaultOrder),order=personal||publicOrder;
  const focused=document.activeElement,wasFocused=orderContent.contains(focused),focusId=wasFocused?focused?._guideSelection?.channel?.id:null;
@@ -358,7 +359,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  live.title='YST — '+channelLabel(channel)+' '+title;
  weekly.hidden=channel.id!=='tele7jours';live.style.visibility=weekly.hidden?'':'hidden';if(weekly.hidden){clearInterval(weeklyTimer);weeklyTimer=null;weeklyRun++;}else if(changed){weeklyDay=0;weeklySelected=null;drawWeekly();clearInterval(weeklyTimer);weeklyTimer=setInterval(()=>drawWeekly(true),60000);}
  if(changed){
-  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'60');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'61');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
