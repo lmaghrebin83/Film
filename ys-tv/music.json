@@ -433,6 +433,67 @@
       "path": "music/meknes-m-dawya.mp4",
       "durationSeconds": 182.033,
       "showTitle": "YS Music"
+    },
+    {
+      "id": "ystv-music-le-courage-sur-la-table",
+      "title": "Le courage sur la table",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Modern Afro-Pop",
+      "album": "Horizon Solidaire",
+      "category": "musique_afro",
+      "source": "mp4",
+      "path": "music/le-courage-sur-la-table.mp4",
+      "durationSeconds": 150.167,
+      "showTitle": "YS Music"
+    },
+    {
+      "id": "ystv-music-la-verite-danse-afro-pop",
+      "title": "La vérité danse — Afro-Pop",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Afro-pop",
+      "album": "Horizon Commun",
+      "category": "musique_afro",
+      "source": "mp4",
+      "path": "music/la-verite-danse-afro-pop.mp4",
+      "durationSeconds": 176.433,
+      "showTitle": "YS Music"
+    },
+    {
+      "id": "ystv-music-la-verite-danse-afro-rnb",
+      "title": "La vérité danse — Afro R&B",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Afro R&B",
+      "album": "Le Relais",
+      "musicChannels": [
+        "musique_afro"
+      ],
+      "category": "musique_rap_rnb",
+      "source": "mp4",
+      "path": "music/la-verite-danse-afro-rnb.mp4",
+      "durationSeconds": 174.833,
+      "showTitle": "YS Music"
+    },
+    {
+      "id": "ystv-music-tube-de-l-annee",
+      "title": "Tube de l’année",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "category": "musique",
+      "source": "mp4",
+      "path": "music/tube-de-l-annee.mp4",
+      "durationSeconds": 174.785,
+      "showTitle": "YS Music"
     }
   ],
   "rotation": {

@@ -595,6 +595,63 @@
       "source": "audio",
       "path": "radio/meknes-m-dawya.m4a",
       "durationSeconds": 182.021
+    },
+    {
+      "id": "ysr-20261230-le-courage-sur-la-table",
+      "title": "Le courage sur la table",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Modern Afro-Pop",
+      "album": "Horizon Solidaire",
+      "station": "afro",
+      "source": "audio",
+      "path": "radio/le-courage-sur-la-table.m4a",
+      "durationSeconds": 150.152
+    },
+    {
+      "id": "ysr-20261230-la-verite-danse-afro-pop",
+      "title": "La vérité danse — Afro-Pop",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Afro-pop",
+      "album": "Horizon Commun",
+      "station": "afro",
+      "source": "audio",
+      "path": "radio/la-verite-danse-afro-pop.m4a",
+      "durationSeconds": 176.405
+    },
+    {
+      "id": "ysr-20261230-la-verite-danse-afro-rnb",
+      "title": "La vérité danse — Afro R&B",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Afro R&B",
+      "album": "Le Relais",
+      "musicChannels": [
+        "musique_afro"
+      ],
+      "station": "rap_rnb",
+      "source": "audio",
+      "path": "radio/la-verite-danse-afro-rnb.m4a",
+      "durationSeconds": 174.811
+    },
+    {
+      "id": "ysr-20261230-tube-de-l-annee",
+      "title": "Tube de l’année",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "station": "general",
+      "source": "audio",
+      "path": "radio/tube-de-l-annee.m4a",
+      "durationSeconds": 174.785
     }
   ],
   "religionPolicy": {
