@@ -59,6 +59,14 @@ const css=document.createElement('style');css.textContent=`
 .ysny-full .ysny-subtitle{font-size:clamp(13px,3vw,34px);letter-spacing:.08em;font-weight:600}
 .ysny-full.ysny-celebrate .ysny-number{font-size:clamp(54px,18vw,220px);letter-spacing:.015em}
 .ysny-celebrate .ysny-sky{display:block}
+
+/* Décompte discret ; la mise en scène plein écran demeure inchangée à minuit. */
+.ysny-panel:not(.ysny-full){bottom:clamp(4px,.9vw,11px);left:clamp(4px,.9vw,11px);max-width:min(48%,220px);padding:3px 6px;border-left-width:2px;border-radius:4px;box-shadow:0 2px 6px #0006}
+.ysny-panel:not(.ysny-full) .ysny-copy{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;row-gap:1px}
+.ysny-panel:not(.ysny-full) .ysny-eyebrow{font-size:clamp(9px,.9vw,12px);letter-spacing:0;font-weight:650}
+.ysny-panel:not(.ysny-full) .ysny-number{font-size:clamp(10px,1vw,13px);line-height:1.15;letter-spacing:0;white-space:normal}
+.ysny-panel:not(.ysny-full) .ysny-subtitle{display:none}
+
 `;
 document.head.append(css);
 const ctx=canvas.getContext('2d');
@@ -108,14 +116,14 @@ function tick(){
   panel.hidden=state==='off';
   panel.classList.toggle('ysny-full',full);
   panel.classList.toggle('ysny-celebrate',state==='fireworks');
-  eyebrow.textContent=state==='fireworks'?'BONNE ANNÉE !':'YST • NOUVEL AN';
+  eyebrow.textContent=state==='fireworks'?'BONNE ANNÉE !':full?'YST • NOUVEL AN':'Nouvel An';
   subtitle.textContent=state==='fireworks'?'YST vous souhaite une excellente année':state==='final'?'Bienvenue en 2027':'avant 2027 · heure de Paris';
   lastPhase=state;lastText=null;paintedStatic=false;
   if(state!=='fireworks'&&frame){cancelAnimationFrame(frame);frame=0;}
  }
  setMute(full);
  const value=state==='off'?'':state==='fireworks'?'2027':countdown(now,state);
- if(value!==lastText){number.textContent=value;lastText=value;}
+ if(value!==lastText){number.textContent=value;panel.setAttribute('aria-label','Nouvel An 2027 · '+value+' · heure de Paris');lastText=value;}
  if(state==='fireworks'&&!frame&&!document.hidden&&(!reduced.matches||!paintedStatic)){lastPaint=-1;frame=requestAnimationFrame(paint);}
 }
 tick();const timer=setInterval(()=>{tick();if(broadcastNow()>=END+1000)clearInterval(timer);},100);
