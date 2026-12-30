@@ -1,7 +1,7 @@
 /* YST — édition du Nouvel An 2027, heure de Paris, sans modification des programmes. */
 (function(){
 'use strict';
-const START=Date.parse('2026-12-30T00:00:00+01:00');
+const START=Date.parse('2026-12-25T00:00:00+01:00');
 const EVE=Date.parse('2026-12-31T00:00:00+01:00');
 const LAST_HOUR=Date.parse('2026-12-31T23:00:00+01:00');
 const MIDNIGHT=Date.parse('2027-01-01T00:00:00+01:00');
@@ -46,6 +46,7 @@ const subtitle=make('div','ysny-subtitle','avant 2027 · heure de Paris');
 copy.append(eyebrow,number,subtitle);panel.append(canvas,copy);stage.append(panel);
 const css=document.createElement('style');css.textContent=`
 .ysny-panel{position:absolute;bottom:clamp(10px,2.4vw,27px);left:clamp(10px,2.4vw,27px);z-index:28;display:flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:60%;padding:clamp(7px,1.3vw,16px) clamp(12px,2vw,24px);border:1px solid #e6bf6599;border-left:3px solid #f4d184;background:linear-gradient(125deg,#06162cec,#102c45f2);border-radius:8px;box-shadow:0 3px 22px #0007;color:#fff4d5;font-family:system-ui,sans-serif;pointer-events:none}
+.ysny-panel[hidden]{display:none!important}
 .ysny-copy{position:relative;z-index:1;text-align:left;min-width:0}
 .ysny-eyebrow{font-size:clamp(8px,1.25vw,15px);font-weight:750;letter-spacing:.13em;color:#e4d8b8}
 .ysny-number{font-variant-numeric:tabular-nums;font-weight:850;font-size:clamp(18px,3.8vw,48px);line-height:1.13;color:#ffdc91;white-space:nowrap;letter-spacing:-.02em}
