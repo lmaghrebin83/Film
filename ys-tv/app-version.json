@@ -1,7 +1,8 @@
 {
   "apps": {
-    "yst": 2026123010,
-    "ysr": 2026123010
+    "yst": 2026123011,
+    "ysr": 2026123011,
+    "ysl": 2026123011
   },
   "published": "2026-12-30",
   "description": "Révisions de l’interface web, indépendantes des catalogues de diffusion."

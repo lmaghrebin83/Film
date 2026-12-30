@@ -76,7 +76,9 @@ channels=(ysService?.apply(channels,ysConfig,'tv')||channels).filter(c=>groups.c
  // Les anciens noms par défaut ne doivent pas annuler les fusions ; un renommage propriétaire reste possible.
  return {...c,title:merged&&(!c.title||c.title===legacy)?merged:c.title,number:i+1};
 });
-if(ysConfig?.apps?.tv)document.title=ysConfig.apps.tv+' · Télévision';
+const tvMark=channelToggle.querySelector('.viewer-brand-mark'),tvMarkOriginal=tvMark?.innerHTML;
+function updateTVName(config){const name=ysService?.appName?.(config,'tv','YST')||'YST';document.title=name+' · Télévision';if(tvMark){if(name==='YST'){if(tvMark.innerHTML!==tvMarkOriginal)tvMark.innerHTML=tvMarkOriginal}else if(tvMark.textContent!==name)tvMark.textContent=name;}}
+updateTVName(ysConfig);ysService?.watchRegistry?.(updateTVName);
 const channelLabel=c=>String(c.number).padStart(2,'0');
 const channelName=el('span','current-channel-name',channels[0].title);channelName.hidden=false;channelToggle.append(channelName);
 const zapStyle=el('style');zapStyle.textContent=`

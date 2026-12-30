@@ -5,7 +5,7 @@
  const script=document.currentScript;
  if(!script||window.top!==window.self)return;
  const app=script.dataset.app,current=Number(script.dataset.version);
- if(!['yst','ysr'].includes(app)||!Number.isSafeInteger(current))return;
+ if(!['yst','ysr','ysl'].includes(app)||!Number.isSafeInteger(current))return;
  const root=document.documentElement;
  const versionURL=new URL('app-version.json',script.src);
  const pendingKey='younivers-web-update-pending-'+app,seenKey='younivers-web-update-seen-'+app;
