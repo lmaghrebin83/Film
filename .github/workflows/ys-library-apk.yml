@@ -19,16 +19,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - run: gradle -p android/ys-library :app:assembleDebug
-      - run: cp android/ys-library/app/build/outputs/apk/debug/app-debug.apk YS-Library.apk
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
+      - name: Verify Android SDK
+        run: |
+          sdkmanager --list_installed
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+      - name: Build YSL
+        run: gradle --no-daemon -p android/ys-library :app:assembleDebug
+      - name: Verify and package signed APK
+        run: |
+          cp android/ys-library/app/build/outputs/apk/debug/app-debug.apk YS-Library.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose YS-Library.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging YS-Library.apk
+          sha256sum YS-Library.apk > YS-Library.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: YS-Library
-          path: YS-Library.apk
+          path: |
+            YS-Library.apk
+            YS-Library.apk.sha256
       - name: Publish test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view ys-library-test >/dev/null 2>&1 || gh release create ys-library-test --title "YS Library - version de test" --prerelease --notes "APK Android de test, signature debug."
-          gh release upload ys-library-test YS-Library.apk --clobber
+          gh release view ys-library-test >/dev/null 2>&1 || gh release create ys-library-test --target "$GITHUB_SHA" --title "YS Library - version de test" --prerelease --notes "APK Android de test, signature debug."
+          gh release upload ys-library-test YS-Library.apk YS-Library.apk.sha256 --clobber
