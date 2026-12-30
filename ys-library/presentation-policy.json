@@ -1,0 +1,12 @@
+{
+  "policy": "Chaque ouvrage actuel ou futur de YS Library possède une illustration d’ouverture distincte. Préserver les visuels officiels existants et l’identité des personnages. Les couvertures sont affichées dans le catalogue et ouvrent une présentation illustrée. Pour chaque future entrée du registre, fournir une couverture dédiée via le champ cover ou ajouter une ressource locale au catalogue.",
+  "covers": {
+    "you_space": "presentation/you-space.webp",
+    "atlas": "presentation/atlas.webp",
+    "abdellah": "presentation/abdellah.webp",
+    "livre_intemporel": "presentation/livre-intemporel.webp",
+    "malediction_du_temps": "malediction-du-temps/couverture.webp",
+    "moi_la_vie": "moi-la-vie/vie-couverture.webp",
+    "moi_la_terre": "moi-la-terre/terre-couverture.webp"
+  }
+}
