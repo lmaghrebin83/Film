@@ -108,9 +108,9 @@ const el=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return 
 const panel=el('section','ysfest'),back=el('div','ysfest-bg'),glow=el('div','ysfest-glow'),ornaments=el('div','ysfest-ornaments'),copy=el('div','ysfest-copy'),caption=el('div','ysfest-caption'),title=el('div','ysfest-title'),num=el('div','ysfest-num'),note=el('div','ysfest-note');
 panel.hidden=true;panel.setAttribute('aria-label','Calendrier des fêtes');ornaments.setAttribute('aria-hidden','true');
 for(let i=0;i<18;i++){let p=el('span','ysfest-spark');p.style.setProperty('--x',((i*37+9)%100)+'%');p.style.setProperty('--y',((i*19+3)%100)+'%');p.style.setProperty('--d',((i%7)*-.8)+'s');ornaments.append(p)}
-copy.append(caption,title,num,note);panel.append(back,glow,ornaments,copy);stage.append(panel);
+copy.append(caption,title,num,note);panel.append(back,glow,ornaments,copy);
 const css=el('style','');css.textContent=`
-.ysfest{--gold:#ffdf91;--ink:#071a2a;position:absolute;z-index:27;left:clamp(8px,2vw,24px);top:clamp(34px,8vh,82px);max-width:67%;display:flex;align-items:center;box-sizing:border-box;padding:clamp(8px,1.3vw,15px) clamp(12px,2vw,24px);border:1px solid #e6c47bba;border-left:3px solid var(--gold);border-radius:8px;overflow:hidden;background:linear-gradient(110deg,#082b30f2,#07182aef);box-shadow:0 6px 25px #0008;color:#fff4db;pointer-events:none;font-family:system-ui,sans-serif}
+.ysfest{--gold:#ffdf91;--ink:#071a2a;position:absolute;z-index:27;left:clamp(10px,2.4vw,27px);bottom:clamp(10px,2.4vw,27px);max-width:67%;display:flex;align-items:center;box-sizing:border-box;padding:clamp(8px,1.3vw,15px) clamp(12px,2vw,24px);border:1px solid #e6c47bba;border-left:3px solid var(--gold);border-radius:8px;overflow:hidden;background:linear-gradient(110deg,#082b30f2,#07182aef);box-shadow:0 6px 25px #0008;color:#fff4db;pointer-events:none;font-family:system-ui,sans-serif}
 .ysfest[hidden]{display:none!important}
 .ysfest[data-tradition="christian"]{--gold:#ffe5ac;background:linear-gradient(110deg,#38232de8,#151d37f2)}
 .ysfest[data-tradition="jewish"]{--gold:#d8eaff;background:linear-gradient(110deg,#09265cf2,#141c35f2)}
@@ -145,7 +145,7 @@ const css=el('style','');css.textContent=`
 .ysfest-full .ysfest-note{font-size:clamp(10px,1.9vw,22px);max-width:75vw;margin:auto}
 
 /* Hors célébration : un micro-cartouche, sur une ligne si la largeur le permet. */
-.ysfest:not(.ysfest-full){left:clamp(4px,.9vw,11px);top:clamp(30px,7vh,65px);max-width:min(48%,245px);padding:3px 6px;border-left-width:2px;border-radius:4px;box-shadow:0 2px 6px #0006}
+.ysfest:not(.ysfest-full){left:clamp(4px,.9vw,11px);bottom:clamp(4px,.9vw,11px);max-width:min(48%,220px);padding:3px 6px;border-left-width:2px;border-radius:4px;box-shadow:0 2px 6px #0006}
 .ysfest:not(.ysfest-full) .ysfest-copy{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;row-gap:1px;min-width:0}
 .ysfest:not(.ysfest-full) .ysfest-caption{display:none}
 .ysfest:not(.ysfest-full) .ysfest-title{font-size:clamp(9px,.9vw,12px);font-weight:650;line-height:1.15;overflow-wrap:anywhere;min-width:0}
@@ -161,8 +161,9 @@ let muted=false,last='';
 const setMute=value=>{if(value!==muted){muted=value;window.YSTVAudio?.setFestiveMuted?.(value);}};
 function tick(){
  let storage;try{storage=window.localStorage;}catch{}const now=broadcastNow(),s=compute(now,context(),storage);
- if(!s||stage.querySelector('.ysny-panel:not([hidden])')){panel.hidden=true;setMute(false);last='';return;}
+ if(!s||stage.querySelector('.ysny-panel:not([hidden])')){panel.hidden=true;panel.remove();setMute(false);last='';return;}
  stage.querySelector('.festive-garland')?.remove();
+ if(!panel.isConnected)stage.append(panel);
  panel.hidden=false;panel.classList.toggle('ysfest-full',s.full);panel.dataset.tradition=s.event.tradition;panel.dataset.event=s.event.id;setMute(s.full);
  const countdownMode=s.kind==='countdown'||s.kind==='final';
  const greeting=s.event.solemn?s.event.title:s.event.id==='ramadan'?'Ramadan Moubarak':s.event.id==='eid-fitr'||s.event.id==='eid-adha'?'Aïd Moubarak':s.event.tradition==='christian'?'Belle fête à toutes et à tous':'Nous vous souhaitons une belle fête';
