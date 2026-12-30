@@ -326,6 +326,196 @@
           "status": "to_prepare"
         }
       ]
+    },
+    {
+      "id": "les_cellules",
+      "title": "Les Cellules",
+      "status": "to_prepare",
+      "source": "les-cellules.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "systeme_solaire",
+      "title": "Le Système solaire",
+      "status": "to_prepare",
+      "source": "le-systeme-solaire.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "univers",
+      "title": "L’Univers",
+      "status": "to_prepare",
+      "source": "l-univers.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "mathematiques",
+      "title": "Les Mathématiques",
+      "status": "to_prepare",
+      "source": "les-mathematiques.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_humains",
+      "title": "Les Humains",
+      "status": "to_prepare",
+      "source": "les-humains.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     }
   ],
   "languages": [

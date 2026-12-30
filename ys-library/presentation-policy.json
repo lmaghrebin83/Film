@@ -7,6 +7,11 @@
     "livre_intemporel": "presentation/livre-intemporel.webp",
     "malediction_du_temps": "malediction-du-temps/couverture.webp",
     "moi_la_vie": "moi-la-vie/vie-couverture.webp",
-    "moi_la_terre": "moi-la-terre/terre-couverture.webp"
+    "moi_la_terre": "moi-la-terre/terre-couverture.webp",
+    "les_cellules": "les-cellules/cellules-couverture.webp",
+    "systeme_solaire": "le-systeme-solaire/solaire-couverture.webp",
+    "univers": "l-univers/univers-couverture.webp",
+    "mathematiques": "les-mathematiques/maths-couverture.webp",
+    "les_humains": "les-humains/humains-couverture.webp"
   }
 }
