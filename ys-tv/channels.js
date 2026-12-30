@@ -258,88 +258,14 @@ try{const saved=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(Array.isA
 const favoriteEntry=el('button','channel-card ystv-favorites-entry');favoriteEntry.type='button';
 const favoriteEntryTitle=el('span','','★  Mes favoris'),favoriteCount=el('span','ystv-favorite-count');favoriteEntry.append(favoriteEntryTitle,favoriteCount);
 const quickActions=el('div','ystv-quick-actions');quickActions.append(favoriteEntry);channelGrid.append(quickActions);
-// Entrée unique YSR : page audio de premier niveau, au lieu du lecteur vidéo.
-const radioEntry=el('button','channel-card ystv-radio-entry');radioEntry.type='button';
-radioEntry.setAttribute('aria-label','YSR — Music, Info et Coran');
-const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-hidden','true');const radioLabel=el('span','ystv-radio-shortcut-label');radioLabel.append(el('span','ystv-radio-shortcut-name','YSR'),el('span','ystv-radio-shortcut-sub','Music · Info · Coran'));radioEntry.append(radioArt,radioLabel);
-// Ouvrir la radio dans le même écran, sans demander à un ancien APK d'autoriser une navigation externe.
-let radioOverlay=null,radioFrame=null,radioBack=null,radioStatus=null,savedTVSrc=null,radioReadyTimer=0;
-function radioFocus(){try{radioFrame?.focus({preventScroll:true});radioFrame?.contentWindow?.focus()}catch{}}
-// Le lecteur interne reste vivant, y compris les files à durée encore inconnue.
-function setRadioTVMute(muted){
- if(muted)live.dataset.ysRadioMuted='true';else delete live.dataset.ysRadioMuted;
- try{
-  const w=live.contentWindow;
-  if(typeof w?.YSTVAudio?.setRadioMuted==='function')w.YSTVAudio.setRadioMuted(muted);
-  else if(w){w.postMessage({type:w.YSTVAudio?'ystv-replay-audio':'ystv-radio-audio',muted},location.origin)}
- }catch{}
-}
-live.addEventListener('load',()=>{if(radioOverlay&&savedTVSrc===null)setRadioTVMute(true)});
-function closeRadioView(){
- if(!radioOverlay)return;
- clearTimeout(radioReadyTimer);
- radioOverlay.remove();radioOverlay=radioFrame=radioBack=radioStatus=null;
- if(savedTVSrc!==null){delete live.dataset.ysRadioMuted;live.src=savedTVSrc;savedTVSrc=null;}
- else setRadioTVMute(false);
- channelToggle.focus({preventScroll:true});
-}
-function openRadioView(event){
- if(radioOverlay){radioFocus();return}
- setChannelMenu(false,false);
- const url=new URL('radio/',location.href);
- url.searchParams.set('embedded','yst');
- if(smartTV||event?.detail===0||/\bAFT[A-Z0-9]*\b|\bwv\b|Android TV/i.test(navigator.userAgent||''))url.searchParams.set('tv','1');
- radioOverlay=el('section');radioOverlay.id='ystv-radio-view';radioOverlay.setAttribute('role','dialog');radioOverlay.setAttribute('aria-label','YSR — Radio');radioOverlay.setAttribute('aria-modal','true');
- radioOverlay.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#071426;display:flex;flex-direction:column;overflow:hidden';
- radioStatus=el('div');radioStatus.style.cssText='display:flex;align-items:center;gap:12px;padding:8px 14px;background:#102234;color:#fff;font:600 16px system-ui';
- const wait=el('span','','Ouverture de YSR…');wait.setAttribute('role','status');radioStatus.append(wait);
- radioBack=el('button','','Retour à YST');radioBack.type='button';radioBack.style.cssText='margin-left:auto;min-height:44px;padding:8px 14px;color:#fff;background:#173846;border:1px solid #65e8ff;border-radius:8px;font:inherit';radioBack.addEventListener('click',closeRadioView);radioStatus.append(radioBack);
- radioFrame=el('iframe');radioFrame.title='YSR — La radio de Younivers';radioFrame.style.cssText='display:block;width:100%;height:100%;flex:1;min-height:0;border:0;background:#071426';radioFrame.setAttribute('allow','autoplay; fullscreen');radioFrame.setAttribute('tabindex','0');
- radioOverlay.append(radioStatus,radioFrame);
- // Garder le reportage et son horloge; couper uniquement le son.
- // Les lecteurs MONDE de diffuseurs tiers n'exposent pas de commande audio universelle:
- // pour eux uniquement, arrêter le lecteur externe et rejoindre leur direct au retour.
- const currentSrc=live.getAttribute('src')||live.src;
- if(/\/monde\.html$/.test(new URL(currentSrc,location.href).pathname)){
-  savedTVSrc=currentSrc;live.src='about:blank';
- }else{savedTVSrc=null;setRadioTVMute(true);}
- const holder=document.fullscreenElement||document.webkitFullscreenElement||document.body;
- holder.append(radioOverlay);
- radioFrame.addEventListener('load',radioFocus,{once:true});radioFrame.src=url.href;
- radioBack.focus({preventScroll:true});
- radioReadyTimer=setTimeout(()=>{if(radioOverlay)wait.textContent='YSR charge encore. Vous pouvez revenir à YST.'},10000);
-}
-radioEntry.addEventListener('click',openRadioView);
-// L'ancien APK appelle directement YSTVRemote au lieu d'émettre un keydown.
-window.YSTVRadioRemote=cmd=>{
- if(!radioOverlay)return false;
- if(cmd==='back'&&(!radioStatus?.hidden||!radioFrame?.contentDocument)){closeRadioView();return true}
- if(!radioStatus?.hidden){if(cmd==='ok'&&document.activeElement===radioBack)closeRadioView();else radioFocus();return true}
- const key={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',ok:'Enter',back:'Escape',plus:'ChannelUp',minus:'ChannelDown',menu:'Guide',play:'Enter'}[cmd];
- if(!key)return true;
- try{const w=radioFrame.contentWindow,doc=radioFrame.contentDocument;doc.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))}catch{if(cmd==='back')closeRadioView()}
- return true;
-};
+// YST et YSR indépendantes ; pont télécommande TV conservé.
+window.YSTVRadioRemote=()=>false;
 window.YSTVChannelRemote=cmd=>{
- if(cmd==='ok'&&document.activeElement===radioEntry){openRadioView({detail:0});return true}
  if(!smartTV||cmd==='menu')return false;
  const key={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',ok:'Enter',back:'Escape',plus:'ChannelUp',minus:'ChannelDown',play:'MediaPlay'}[cmd];
  if(!key)return false;
  return !document.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
 };
-window.addEventListener('message',e=>{
- if(!radioFrame||e.origin!==location.origin||e.source!==radioFrame.contentWindow)return;
- if(e.data?.type==='ystv-radio-ready'){clearTimeout(radioReadyTimer);radioStatus.hidden=true;radioStatus.style.display='none';radioFocus();}
- if(e.data?.type==='ystv-radio-return')closeRadioView();
-});
-window.addEventListener('keydown',e=>{
- if(!radioOverlay)return;
- const key=normalRemoteKey(e),code=e.keyCode||e.which||0;
- if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)||[4,461,10009].includes(code)){e.preventDefault();e.stopImmediatePropagation();closeRadioView();return}
- if(document.activeElement===radioBack&&['Enter','Accept','Select'].includes(key))return;
- if(['Enter','Accept','Select','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ChannelUp','ChannelDown'].includes(key)){e.preventDefault();e.stopImmediatePropagation();radioFocus();}
-},true);
-const radioShortcutGrid=el('div','ystv-radio-shortcut-grid');radioShortcutGrid.append(radioEntry);quickActions.append(radioShortcutGrid);
 const orderEntry=el('button','channel-card ystv-favorites-entry','Organiser ma grille');orderEntry.type='button';orderEntry.addEventListener('click',()=>location.assign(new URL('grille.html',location.href).href));quickActions.append(orderEntry);
 const resetEntry=el('button','replay-action','↺ Réinitialiser');resetEntry.type='button';resetEntry.setAttribute('aria-label','Réinitialiser ma grille à l’ordre officiel');resetEntry.addEventListener('click',()=>{if(gridOrder?.reset()){renderChannelGrid();resetEntry.textContent='✓ Grille rétablie';setTimeout(()=>resetEntry.textContent='↺ Réinitialiser',2500)}else{resetEntry.textContent='Réinitialisation impossible'}});quickActions.append(resetEntry);
 const favoritesPanel=el('section','ystv-favorites-panel');favoritesPanel.hidden=true;channelGrid.after(favoritesPanel);
@@ -546,7 +472,7 @@ if(smartTV){
  let idleTimer,infoTimer,digits='',digitTimer;
  const menuOpen=()=>!channelMenu.hidden;
  const visibleOptions=()=>!favoritesPanel.hidden?[favoritesBack,favoritesEdit,...favoritesGrid.querySelectorAll('button')]:!bouquetMenu.hidden?[bouquetBack,bouquetAll,...bouquetGrid.querySelectorAll('button')].filter(b=>!b.hidden):[...channelGrid.querySelectorAll('button')];
- function retainFocus(){if(root.dataset.ysUpdateActive!=='true'&&!radioOverlay&&!menuOpen()&&guide.hidden&&weekly.hidden&&gamesRoot.hidden)channelToggle.focus({preventScroll:true});}
+ function retainFocus(){if(root.dataset.ysUpdateActive!=='true'&&!menuOpen()&&guide.hidden&&weekly.hidden&&gamesRoot.hidden)channelToggle.focus({preventScroll:true});}
  function syncMenu(){root.classList.toggle('ystv-tv-menu',menuOpen());}
  function showInfo(message){
   if(!message){hint.hidden=true;return;}
@@ -559,9 +485,9 @@ if(smartTV){
  live.addEventListener('load',retainFocus);
  new MutationObserver(resetIdle).observe(channelMenu,{attributes:true,attributeFilter:['hidden']});
  channelMenu.addEventListener('focusin',resetIdle);channelMenu.addEventListener('click',resetIdle);
- function jumpNumber(){const n=Number(digits);digits='';clearTimeout(digitTimer);if(n===0){openRadioView({detail:0});return}const ch=channels.find(c=>c.number===n);if(ch){tuneChannel(ch);resetIdle();showInfo()}else showInfo('Chaîne non disponible');}
+ function jumpNumber(){const n=Number(digits);digits='';clearTimeout(digitTimer);const ch=channels.find(c=>c.number===n);if(ch){tuneChannel(ch);resetIdle();showInfo()}else showInfo('Chaîne non disponible');}
  document.addEventListener('keydown',e=>{
-  if(radioOverlay)return;
+  
   let key=normalRemoteKey(e);const code=e.keyCode||e.which||0;
   if(code===10009||code===461||code===4)key='Back';
   if(code===427||code===92)key='ChannelUp';if(code===428||code===93)key='ChannelDown';
@@ -600,7 +526,7 @@ if(smartTV){
  setChannelMenu(false,false);retainFocus();syncMenu();
 }
 document.addEventListener('keydown',e=>{
- if(smartTV||radioOverlay)return;
+ if(smartTV)return;
  const key=normalRemoteKey(e),stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
  if(!gamesRoot.hidden&&channelMenu.hidden&&guide.hidden){if(key==='Escape'){setChannelMenu(true,true);stop();return}if(gamesRoot.contains(document.activeElement)&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)&&gameUI?.remote(key,e)){stop();return}}
  if(navigateGuide(key,e)){stop();return}

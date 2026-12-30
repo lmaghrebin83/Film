@@ -46,7 +46,8 @@ public class MainActivity extends Activity {
             }
             @Override public void onHideCustomView(){exitFullscreen();}
         });
-        if(saved==null)web.loadUrl(HOME);else web.restoreState(saved);
+        boolean tv=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK)==android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+        if(saved==null)web.loadUrl(HOME+(tv?"&tv=1":""));else web.restoreState(saved);
         regie=new Button(this);regie.setText("Régie");regie.setAllCaps(false);regie.setTextSize(12);regie.setAlpha(.84f);regie.setVisibility(View.GONE);FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);rp.setMargins(0,0,12,12);root.addView(regie,rp);regie.setOnClickListener(v->{Intent launch=getPackageManager().getLaunchIntentForPackage("fr.younivers.ysg");if(launch!=null)startActivity(launch);});refreshRegie();
     }
     private void refreshRegie(){if(regie!=null)regie.setVisibility(fullscreen==null&&getPackageManager().getLaunchIntentForPackage("fr.younivers.ysg")!=null?View.VISIBLE:View.GONE);}
