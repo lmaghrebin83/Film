@@ -7,17 +7,39 @@
 <title>La Malédiction du Temps · YS Library</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#160b10;color:#f8f0ea;font:18px/1.75 Georgia,serif}header{background:linear-gradient(120deg,#380910,#a31d30,#380910);border-bottom:3px solid #e8c88c;padding:22px 18px 38px;text-align:center}nav{text-align:left;max-width:760px;margin:auto;font:15px system-ui}a{color:#ffe4ad;text-underline-offset:4px}a:focus-visible{outline:3px solid #ffe4ad;outline-offset:4px}h1{font-size:clamp(34px,7vw,58px);line-height:1.12;color:#ffe4ad;margin:42px 0 16px}header p{margin:8px auto;max-width:600px}small{font:14px/1.5 system-ui;color:#edcfbd}main{max-width:760px;margin:auto;padding:20px 24px 48px}section{margin:40px 0}h2{font-size:clamp(24px,4vw,32px);line-height:1.2;color:#ffe4ad;margin-bottom:20px}p{margin:0 0 16px}blockquote{border-left:3px solid #e8c88c;padding-left:18px;margin:24px 0;color:#ffe4ad;font-style:italic}ul{padding-left:22px}li{margin:10px 0}footer{text-align:center;border-top:1px solid #9a7441;padding:24px;font:15px system-ui}@media(max-width:480px){body{font-size:17px}main{padding:10px 18px 36px}}
+
+:root{--fond:#160b10;--encre:#f8f0ea;--accent:#ffe4ad;--surface:#30151d;--bord:#9a7441;--taille:19px;color-scheme:dark}
+body{background:var(--fond);color:var(--encre);font-size:var(--taille)}body[data-theme="clair"]{--fond:#fbf8f1;--encre:#24201b;--accent:#70202c;--surface:#fff;--bord:#997b57;color-scheme:light}body[data-theme="sepia"]{--fond:#f3e5cd;--encre:#392a20;--accent:#772928;--surface:#faeed8;--bord:#aa825a;color-scheme:light}
+header a{color:#ffe4ad}main h2,main a,footer a,blockquote{color:var(--accent)}header h1{margin-top:22px}
+.cover{display:block;width:min(300px,78vw);height:auto;max-height:65vh;object-fit:contain;margin:24px auto 16px;border-radius:8px;box-shadow:0 12px 35px #0007}
+figure{margin:0 0 24px}figure img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+button,select{font:600 14px/1.3 system-ui;border:1px solid var(--bord);border-radius:8px;background:var(--surface);color:var(--encre);min-height:44px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#open-reader{background:#ffe4ad;color:#380910;font-size:16px;border:0;margin:18px auto 0;padding:13px 22px}
+.reader-tools{position:sticky;top:0;z-index:5;background:var(--fond);border-bottom:1px solid var(--bord);padding:10px max(14px,calc((100% - 760px)/2));font:14px/1.4 system-ui;box-shadow:0 4px 14px #0002}
+.reader-tools .controls,.chapter-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.reader-tools label{display:flex;align-items:center;gap:6px}.reader-tools progress{display:block;width:100%;height:6px;margin-top:8px;accent-color:var(--accent)}
+.chapter-nav{justify-content:space-between;border-top:1px solid var(--bord);padding-top:18px;margin-top:26px;font:14px system-ui}
+#sommaire{border:1px solid var(--bord);border-radius:10px;padding:14px 18px;font:15px/1.5 system-ui}#sommaire summary{cursor:pointer;font-weight:600}#sommaire ol{margin:12px 0 0;padding-left:22px}#sommaire li{margin:8px 0}#reader-status{margin:0;flex:1;min-width:100px}
+[hidden]{display:none!important}.reader-mode header,.reader-mode footer{display:none}.reader-mode main{padding-top:8px}.reader-mode section{margin-top:24px}.reader-mode #sommaire{margin-top:10px}.reader-mode section h2{scroll-margin-top:160px}#narrate[hidden]{display:none}
+@media(max-width:480px){body{font-size:var(--taille)}.reader-tools .controls{gap:5px}.reader-tools button,.reader-tools select{padding:7px 9px}.reader-tools{padding:8px}.reader-mode section h2{scroll-margin-top:200px}}
+@media print{.reader-tools,#open-reader,.chapter-nav,nav,#sommaire,footer{display:none!important}.reader-mode header{display:block}.reader-mode section[hidden]{display:block!important}body{background:white;color:black}header{background:white;color:black;border:0}header h1,header small,main h2,blockquote{color:black}figure{break-inside:avoid}section{break-before:page}}
 </style>
 </head>
 <body>
 <header><nav><a href="./" id="back">← Retour à YS Library</a></nav>
+<img class="cover" src="malediction-du-temps/couverture.webp" alt="Couverture : Adam et Lina séparés par une fissure temporelle devant une horloge fracturée" width="1000" height="1500" decoding="async">
 <h1>La Malédiction du Temps</h1>
 <p><em>Deux êtres. Un amour impossible. Cinq cents millions d'années les séparent.</em></p>
 <small>Science-fiction · Aventure · Romance · Mystère</small>
+<button id="open-reader" type="button" hidden>Commencer la lecture</button>
 </header>
-<main>
-<section>
-<h2>Prologue — Le premier contact</h2>
+<div id="reader-tools" class="reader-tools" hidden aria-label="Réglages de lecture">
+<div class="controls"><button id="exit-reader" type="button">Quitter la lecture</button><button id="smaller" type="button" aria-label="Réduire la taille du texte">A−</button><button id="larger" type="button" aria-label="Agrandir le texte">A+</button><label>Thème <select id="theme"><option value="sombre">Nuit</option><option value="clair">Jour</option><option value="sepia">Sépia</option></select></label><button id="narrate" type="button" hidden>Écouter</button></div>
+<div class="controls"><label>Chapitre <select id="chapter-select" aria-label="Aller au chapitre"></select></label><span id="reader-status" aria-live="polite"></span></div><progress id="progress" max="6" value="1" aria-label="Progression par chapitre"></progress>
+</div>
+<main id="book"><details id="sommaire"><summary>Sommaire</summary><ol><li><a href="#prologue">Prologue — Le premier contact</a></li><li><a href="#chapitre-1">Chapitre 1 — Un monde sans humanité</a></li><li><a href="#chapitre-2">Chapitre 2 — Les prisonniers de l'éternité</a></li><li><a href="#chapitre-3">Chapitre 3 — Celui qui gouverne le temps</a></li><li><a href="#chapitre-4">Chapitre 4 — Avant le commencement</a></li><li><a href="#epilogue">Épilogue — Une seconde chance</a></li></ol></details>
+<section id="prologue" aria-labelledby="prologue-titre">
+<h2 id="prologue-titre">Prologue — Le premier contact</h2>
+<figure><img src="malediction-du-temps/prologue.webp" width="1600" height="900" alt="Le premier contact déclenche la malédiction : Adam se dissipe tandis que Lina lui tient la main." loading="lazy" decoding="async"></figure>
 <p>En 2027, Adam, un jeune homme de 25 ans passionné par les mystères de l'univers, rencontre Lina, une jeune femme de 23 ans fascinée par les civilisations disparues.</p>
 <p>Leur rencontre se produit lors de la visite d'un ancien site archéologique. Au fond d'une salle souterraine se trouve une étrange horloge de pierre, dont les aiguilles tournent à l'envers.</p>
 <p>Sur son socle figure une inscription :</p>
@@ -27,8 +49,9 @@
 <p>Une lumière traverse la salle. Le sol tremble et, sous les yeux terrifiés de Lina, Adam se désintègre en milliers de particules lumineuses.</p>
 <p>Il vient d'être projeté 500 millions d'années dans le passé.</p>
 </section>
-<section>
-<h2>Chapitre 1 — Un monde sans humanité</h2>
+<section id="chapitre-1" aria-labelledby="chapitre-1-titre">
+<h2 id="chapitre-1-titre">Chapitre 1 — Un monde sans humanité</h2>
+<figure><img src="malediction-du-temps/chapitre-1.webp" width="1600" height="900" alt="Adam et Lina se retrouvent sur le rivage de la Terre primitive, séparés par le temps." loading="lazy" decoding="async"></figure>
 <p>Adam ouvre les yeux sur une Terre méconnaissable. Aucun arbre, aucune ville, aucune civilisation. Des océans immenses recouvrent une grande partie de la planète, peuplés de créatures primitives.</p>
 <p>Pourtant, il entend la voix de Lina.</p>
 <p>Elle apparaît devant lui sous une forme translucide. Ils peuvent se parler, se voir, mais ne peuvent pas se toucher.</p>
@@ -37,8 +60,9 @@
 <p>Cette fois, c'est Lina qui disparaît, projetée 500 millions d'années plus loin dans le passé.</p>
 <p>Adam comprend alors que leur amour est devenu leur malédiction.</p>
 </section>
-<section>
-<h2>Chapitre 2 — Les prisonniers de l'éternité</h2>
+<section id="chapitre-2" aria-labelledby="chapitre-2-titre">
+<h2 id="chapitre-2-titre">Chapitre 2 — Les prisonniers de l'éternité</h2>
+<figure><img src="malediction-du-temps/chapitre-2.webp" width="1600" height="900" alt="Les deux voyageurs affrontent les paysages hostiles de la Terre ancienne." loading="lazy" decoding="async"></figure>
 <p>Une force mystérieuse finit toujours par les réunir. Mais chaque nouveau contact physique expédie alternativement l'un des deux 500 millions d'années avant leur dernière époque commune.</p>
 <p>Ils ne vieillissent plus. Le temps semble incapable de les tuer, mais il peut les séparer.</p>
 <p>Leur voyage devient une descente vers les origines de la Terre.</p>
@@ -50,8 +74,9 @@
 <li><strong>Au-delà de la Terre :</strong> la malédiction les entraîne désormais à travers l'histoire de l'univers.</li>
 </ul>
 </section>
-<section>
-<h2>Chapitre 3 — Celui qui gouverne le temps</h2>
+<section id="chapitre-3" aria-labelledby="chapitre-3-titre">
+<h2 id="chapitre-3-titre">Chapitre 3 — Celui qui gouverne le temps</h2>
+<figure><img src="malediction-du-temps/chapitre-3.webp" width="1600" height="900" alt="Adam et Lina rencontrent le gardien du temps devant son horloge monumentale." loading="lazy" decoding="async"></figure>
 <p>Alors qu'ils traversent une époque précédant la naissance du Soleil, Adam et Lina découvrent une mystérieuse construction flottant dans le vide cosmique.</p>
 <p>À l'intérieur se trouve un vieil homme assis devant une immense horloge.</p>
 <p>— Qui êtes-vous ? demande Adam.</p>
@@ -62,8 +87,9 @@
 <p>Adam regarde Lina.</p>
 <p>— Je préfère une éternité à te chercher qu'une vie entière sans t'avoir connue.</p>
 </section>
-<section>
-<h2>Chapitre 4 — Avant le commencement</h2>
+<section id="chapitre-4" aria-labelledby="chapitre-4-titre">
+<h2 id="chapitre-4-titre">Chapitre 4 — Avant le commencement</h2>
+<figure><img src="malediction-du-temps/chapitre-4.webp" width="1600" height="900" alt="Leur étreinte au seuil d'un univers nouveau." loading="lazy" decoding="async"></figure>
 <p>Après de nombreux voyages, ils atteignent les derniers instants précédant le Big Bang.</p>
 <p>Il n'existe plus d'étoiles, plus de planètes, plus de lumière. L'espace lui-même commence à disparaître.</p>
 <p>Lina pleure.</p>
@@ -75,8 +101,9 @@
 <p>Une lumière gigantesque jaillit autour d'eux. L'espace se dilate. La matière apparaît. Les premières particules de leur nouvel univers prennent naissance.</p>
 <p>Le temps vient de recommencer.</p>
 </section>
-<section>
-<h2>Épilogue — Une seconde chance</h2>
+<section id="epilogue" aria-labelledby="epilogue-titre">
+<h2 id="epilogue-titre">Épilogue — Une seconde chance</h2>
+<figure><img src="malediction-du-temps/epilogue.webp" width="1600" height="900" alt="Adam et Lina se rencontrent à nouveau en 2027, sans que la malédiction se manifeste." loading="lazy" decoding="async"></figure>
 <p>Des milliards d'années plus tard, en 2027, un jeune homme marche dans une rue animée. Une jeune femme le percute accidentellement.</p>
 <p>— Excusez-moi, dit-elle.</p>
 <p>Leurs regards se croisent.</p>
@@ -92,7 +119,40 @@
 <p><strong>La malédiction est brisée.</strong></p>
 <blockquote>« Il leur aura fallu remonter toute l'histoire de l'univers pour avoir enfin le droit de s'aimer. »</blockquote>
 </section>
-</main>
+<div id="chapter-nav" class="chapter-nav" hidden><button type="button" id="prev">← Précédent</button><button type="button" id="next">Suivant →</button></div></main>
 <footer><a href="./" id="bottom-back">Retour à YS Library</a></footer>
-<script>if(new URLSearchParams(location.search).get('app')==='ysl_android'){for(const id of ['back','bottom-back'])document.getElementById(id).href='./?app=ysl_android'}</script>
+<script>
+(()=>{
+'use strict';
+const by=id=>document.getElementById(id),chapters=[...document.querySelectorAll('#book>section')],key='ysl-malediction-lecture-v1';
+if(new URLSearchParams(location.search).get('app')==='ysl_android'){for(const id of ['back','bottom-back'])by(id).href='./?app=ysl_android'}
+let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+let chapter=Number.isInteger(saved.chapter)?Math.max(0,Math.min(chapters.length-1,saved.chapter)):0;
+let size=Number.isFinite(saved.size)?Math.max(16,Math.min(30,saved.size)):19;
+let theme=['sombre','clair','sepia'].includes(saved.theme)?saved.theme:'sombre';
+let mode=false,speaking=false,speechToken=0;
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({chapter,size,theme}))}catch{}};
+function settings(){document.body.style.setProperty('--taille',size+'px');document.body.dataset.theme=theme;by('theme').value=theme;by('smaller').disabled=size<=16;by('larger').disabled=size>=30;save()}
+function stopAudio(){speechToken++;speaking=false;if('speechSynthesis' in window)window.speechSynthesis.cancel();by('narrate').textContent='Écouter'}
+function showChapter(index,scroll=true){chapter=Math.max(0,Math.min(chapters.length-1,index));chapters.forEach((s,i)=>s.hidden=mode&&i!==chapter);by('chapter-select').value=String(chapter);by('reader-status').textContent=(chapter+1)+' / '+chapters.length;by('progress').value=chapter+1;by('prev').disabled=chapter===0;by('next').textContent=chapter===chapters.length-1?'Terminer':'Suivant →';save();if(scroll)window.scrollTo({top:0,behavior:'auto'})}
+function enter(index=chapter){mode=true;document.body.classList.add('reader-mode');by('reader-tools').hidden=false;by('chapter-nav').hidden=false;by('sommaire').hidden=true;showChapter(index);by('exit-reader').focus({preventScroll:true})}
+function exit(){stopAudio();mode=false;document.body.classList.remove('reader-mode');by('reader-tools').hidden=true;by('chapter-nav').hidden=true;by('sommaire').hidden=false;chapters.forEach(s=>s.hidden=false);by('open-reader').textContent='Reprendre la lecture';window.scrollTo({top:0,behavior:'auto'});by('open-reader').focus({preventScroll:true})}
+chapters.forEach((s,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=s.querySelector('h2').textContent.split(' — ')[0];by('chapter-select').append(opt)});
+by('open-reader').hidden=false;if(saved.chapter!==undefined)by('open-reader').textContent='Reprendre la lecture';
+by('open-reader').addEventListener('click',()=>enter());by('exit-reader').addEventListener('click',exit);
+by('chapter-select').addEventListener('change',e=>{stopAudio();showChapter(Number(e.target.value))});
+by('smaller').addEventListener('click',()=>{size=Math.max(16,size-2);settings()});by('larger').addEventListener('click',()=>{size=Math.min(30,size+2);settings()});
+by('theme').addEventListener('change',e=>{theme=e.target.value;settings()});
+by('prev').addEventListener('click',()=>{stopAudio();showChapter(chapter-1)});by('next').addEventListener('click',()=>{stopAudio();if(chapter===chapters.length-1){exit();return}showChapter(chapter+1)});
+if('speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined'){
+by('narrate').hidden=false;
+by('narrate').addEventListener('click',()=>{if(speaking){stopAudio();return}
+const blocks=[...chapters[chapter].querySelectorAll('h2,p,blockquote,li')].map(e=>e.textContent.trim()).filter(Boolean);
+const token=++speechToken;let pos=0;speaking=true;by('narrate').textContent='Arrêter';
+function speakNext(){if(token!==speechToken)return;if(pos>=blocks.length){speaking=false;by('narrate').textContent='Écouter';return}const u=new SpeechSynthesisUtterance(blocks[pos++]);u.lang='fr-FR';u.rate=.95;const voix=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('fr'));if(voix)u.voice=voix;u.onend=speakNext;u.onerror=()=>{if(token===speechToken){speaking=false;by('narrate').textContent='Écouter';by('reader-status').textContent='Voix indisponible sur cet appareil'}};window.speechSynthesis.speak(u)}
+speakNext()});
+window.addEventListener('pagehide',stopAudio);
+}
+settings();showChapter(chapter,false);if(new URLSearchParams(location.search).get('lecture')==='1')enter();
+})();</script>
 </body></html>
