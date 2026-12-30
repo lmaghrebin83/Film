@@ -4,24 +4,35 @@
  'use strict';
  const script=document.currentScript;
  if(!script||window.top!==window.self)return;
- const app=script.dataset.app;
- const current=Number(script.dataset.version);
+ const app=script.dataset.app,current=Number(script.dataset.version);
  if(!['yst','ysr'].includes(app)||!Number.isSafeInteger(current))return;
+ const root=document.documentElement;
  const versionURL=new URL('app-version.json',script.src);
- const pendingKey='younivers-web-update-pending-'+app;
- const seenKey='younivers-web-update-seen-'+app;
- let dismissed=0,busy=false,panel=null,priorFocus=null,available=0;
-
+ const pendingKey='younivers-web-update-pending-'+app,seenKey='younivers-web-update-seen-'+app;
+ const tvParam=new URLSearchParams(location.search).get('tv');
+ const isTV=()=>tvParam==='1'||(tvParam!=='0'&&(root.classList.contains('ystv-smart-tv')||root.classList.contains('ysr-smart-tv')||/\bAFT[A-Z0-9]*\b|Android TV|Fire\s?TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(navigator.userAgent||'')));
+ let dismissed=0,busy=false,panel=null,priorFocus=null,available=0,countdown=null,applying=false,pending=0,seen=0;
+ try{pending=Number(sessionStorage.getItem(pendingKey)||0);seen=Number(localStorage.getItem(seenKey)||0)}catch{}
+ const url=new URL(location.href),requested=Number(url.searchParams.get('_ys_update')||0);
+ if(requested||url.searchParams.has('_ys_refresh')){url.searchParams.delete('_ys_update');url.searchParams.delete('_ys_refresh');try{history.replaceState(history.state,'',url.href)}catch{}}
+ function focus(b){if(b?.isConnected)try{b.focus({preventScroll:true})}catch{b.focus()}}
+ function stopCountdown(){clearInterval(countdown);countdown=null}
  function hide(){
-  const restore=panel?.contains(document.activeElement);
-  panel?.remove();panel=null;
-  if(restore&&priorFocus?.isConnected)try{priorFocus.focus({preventScroll:true})}catch{}
+  stopCountdown();const restore=panel?.contains(document.activeElement);
+  panel?.remove();panel=null;delete root.dataset.ysUpdateActive;
+  if(restore)focus(priorFocus);
+ }
+ function activate(revision){
+  if(applying)return;applying=true;stopCountdown();
+  try{sessionStorage.setItem(pendingKey,String(revision))}catch{}
+  const dest=new URL(location.href);dest.searchParams.set('_ys_update',String(revision));dest.searchParams.set('_ys_refresh',String(Date.now()));
+  location.replace(dest.href);
  }
  function show(message,revision,success){
   hide();priorFocus=document.activeElement;
   const box=document.createElement('section');panel=box;
   box.setAttribute('aria-label','Mise à jour de l’application');
-  box.style.cssText='position:fixed;z-index:2147483640;bottom:max(12px,env(safe-area-inset-bottom));right:12px;width:min(390px,calc(100vw - 24px));box-sizing:border-box;padding:14px;border:1px solid #82cfd6;border-radius:12px;background:#102234;color:#f6fafc;box-shadow:0 6px 24px #0009;font:500 15px/1.4 system-ui,sans-serif';
+  box.style.cssText='position:fixed;z-index:2147483640;bottom:max(12px,env(safe-area-inset-bottom));right:12px;width:min(410px,calc(100vw - 24px));box-sizing:border-box;padding:14px;border:1px solid #82cfd6;border-radius:12px;background:#102234;color:#f6fafc;box-shadow:0 6px 24px #0009;font:500 15px/1.4 system-ui,sans-serif';
   const status=document.createElement('div');status.setAttribute('role','status');status.textContent=message;box.append(status);
   const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';box.append(actions);
   function button(label,fn,primary){
@@ -31,55 +42,54 @@
    b.addEventListener('blur',()=>b.style.outline='');
    b.addEventListener('click',fn);actions.append(b);return b;
   }
-  let later;
-  if(success){later=button('Fermer',hide,false)}
+  let primary;
+  if(success){primary=button('Fermer',hide,false)}
   else{
-   later=button('Plus tard',()=>{dismissed=revision;hide()},false);
-   button('Activer la mise à jour',()=>{
-    try{sessionStorage.setItem(pendingKey,String(revision))}catch{}
-    // No uninstall, no deletion of storage; reload only after explicit acceptance.
-    const dest=new URL(location.href);dest.searchParams.set('_ys_update',String(revision));
-    location.replace(dest.href);
-   },true);
+   root.dataset.ysUpdateActive='true';
+   button('Plus tard',()=>{dismissed=revision;hide()},false);
+   primary=button('Activer la mise à jour',()=>activate(revision),true);
+   primary.dataset.ysUpdatePrimary='true';
+   const hint=document.createElement('div');hint.style.cssText='margin-top:8px;font-size:13px;color:#d0e7eb';box.append(hint);
+   if(Math.max(pending,requested)>=revision){
+    // Avoid reloading endlessly if a server/cache still returns the previous revision.
+    hint.textContent='La nouvelle version n’a pas encore été chargée. Réessayez ou relancez l’application.';
+   }else{
+    let seconds=30;
+    const render=()=>{hint.textContent='Activation automatique dans '+seconds+' s · vous pouvez choisir Plus tard.'};
+    render();countdown=setInterval(()=>{if(panel!==box||document.hidden||applying)return;if(--seconds<=0){activate(revision);return}render()},1000);
+   }
   }
   document.body.append(box);
-  // Only TV mode needs explicit focus: its remote handler normally intercepts OK and arrows.
-  const tv=new URLSearchParams(location.search).get('tv')==='1'||document.documentElement.classList.contains('ystv-smart-tv')||document.documentElement.classList.contains('ysr-smart-tv')||/\bAFT[A-Z0-9]*\b|Android TV|Fire\s?TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|BRAVIA|VIDAA/i.test(navigator.userAgent||'');
-  if(tv&&!success)later.focus({preventScroll:true});
+  // A TV must start on the primary button; normal remote navigation is suspended.
+  if(isTV()&&!success)focus(primary);
   if(success)setTimeout(()=>{if(panel===box)hide()},6500);
  }
- // Capture deliberately applies only while focus is inside the update notification.
- window.addEventListener('keydown',e=>{
-  if(!panel?.contains(document.activeElement))return;
-  const key=e.key, code=e.keyCode||e.which||0;
-  const buttons=[...panel.querySelectorAll('button')];
-  if(['Escape','Back','Backspace','GoBack','BrowserBack'].includes(key)||[4,461,10009].includes(code)){
-   e.preventDefault();e.stopImmediatePropagation();dismissed=available;hide();return;
-  }
-  if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','DPAD_LEFT','DPAD_RIGHT','DPAD_UP','DPAD_DOWN','Tab'].includes(key)||[37,38,39,40].includes(code)){
-   e.preventDefault();e.stopImmediatePropagation();
-   const step=['ArrowLeft','ArrowUp','DPAD_LEFT','DPAD_UP'].includes(key)||[37,38].includes(code)||(key==='Tab'&&e.shiftKey)?-1:1;
-   buttons[(buttons.indexOf(document.activeElement)+step+buttons.length)%buttons.length]?.focus({preventScroll:true});return;
-  }
-  if(['Enter','Accept','Select','OK','DPAD_CENTER',' '].includes(key)||[13,23,32,66].includes(code)){
-   e.preventDefault();e.stopImmediatePropagation();document.activeElement?.click();return;
-  }
- },true);
- let pending=0,seen=0;
- try{pending=Number(sessionStorage.getItem(pendingKey)||0);seen=Number(localStorage.getItem(seenKey)||0)}catch{}
- const url=new URL(location.href);const requested=Number(url.searchParams.get('_ys_update')||0);
- if(requested){
-  url.searchParams.delete('_ys_update');
-  try{history.replaceState(history.state,'',url.href)}catch{}
+ function normalize(e){
+  const code=e.keyCode||e.which||0;
+  if([4,166,461,10009].includes(code))return 'Back';
+  const keys={OK:'Enter',Accept:'Enter',Select:'Enter',DPAD_CENTER:'Enter',Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight',DPAD_UP:'ArrowUp',DPAD_DOWN:'ArrowDown',DPAD_LEFT:'ArrowLeft',DPAD_RIGHT:'ArrowRight',Escape:'Back',Backspace:'Back',GoBack:'Back',BrowserBack:'Back'};
+  const key=keys[e.key]||e.key||'';
+  if(['Enter','Back','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab',' '].includes(key))return key;
+  return ({13:'Enter',19:'ArrowUp',20:'ArrowDown',21:'ArrowLeft',22:'ArrowRight',23:'Enter',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',66:'Enter'})[code]||key;
  }
+ window.addEventListener('keydown',e=>{
+  if(!panel||!(panel.contains(document.activeElement)||(root.dataset.ysUpdateActive==='true'&&isTV())))return;
+  const key=normalize(e),buttons=[...panel.querySelectorAll('button')],stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  const primary=buttons.find(b=>b.dataset.ysUpdatePrimary==='true')||buttons[0];
+  if(key==='Back'){stop();dismissed=available;hide();return}
+  if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Tab'].includes(key)){
+   stop();const currentIndex=buttons.indexOf(document.activeElement),step=['ArrowLeft','ArrowUp'].includes(key)||key==='Tab'&&e.shiftKey?-1:1;
+   focus(currentIndex<0?primary:buttons[(currentIndex+step+buttons.length)%buttons.length]);return;
+  }
+  if(key==='Enter'||key===' '){stop();if(!e.repeat)(buttons.includes(document.activeElement)?document.activeElement:primary)?.click()}
+ },true);
  if((pending>0&&current>=pending)||(requested>0&&current>=requested)||(seen>0&&current>seen)){
   try{sessionStorage.removeItem(pendingKey)}catch{}
-  show('Mise à jour activée.',current,true);
+  pending=0;show('Mise à jour activée.',current,true);
  }
  try{localStorage.setItem(seenKey,String(current))}catch{}
  async function check(){
-  if(busy||document.hidden)return;busy=true;
-  let timer;
+  if(busy||document.hidden||applying)return;busy=true;let timer;
   try{
    const controller=typeof AbortController==='function'?new AbortController():null;
    if(controller)timer=setTimeout(()=>controller.abort(),10000);
@@ -87,8 +97,7 @@
    if(!response.ok)return;
    const data=await response.json(),revision=data?.apps?.[app];
    if(!Number.isSafeInteger(revision)||revision<=current||revision<=dismissed||revision===available)return;
-   available=revision;
-   show('Mise à jour disponible. Activez-la quand vous le souhaitez.',revision,false);
+   available=revision;show('Mise à jour disponible.',revision,false);
   }catch{}finally{clearTimeout(timer);busy=false}
  }
  window.addEventListener('focus',check);

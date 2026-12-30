@@ -357,7 +357,7 @@ function setChannelMenu(open,focus=false){
  if(!open)closeGuide();
  if(open){channelToast.hidden=true;showChannelList()}
  channelMenu.hidden=!open;zapControls.hidden=true;channelToggle.setAttribute('aria-expanded',String(open));revealChannelBadge();
- if(focus){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
+ if(focus&&document.documentElement.dataset.ysUpdateActive!=='true'){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
 }
 /* Le canal guide utilise un lecteur de données sans lecture vidéo. */
 const gamesRoot=el('section');gamesRoot.hidden=true;viewerFrame.append(gamesRoot);const gameUI=window.YSTVGames?.mount(gamesRoot);
@@ -475,14 +475,14 @@ if(smartTV){
  let idleTimer,infoTimer,digits='',digitTimer;
  const menuOpen=()=>!channelMenu.hidden;
  const visibleOptions=()=>!favoritesPanel.hidden?[favoritesBack,favoritesEdit,...favoritesGrid.querySelectorAll('button')]:!bouquetMenu.hidden?[bouquetBack,bouquetAll,...bouquetGrid.querySelectorAll('button')].filter(b=>!b.hidden):[...channelGrid.querySelectorAll('button')];
- function retainFocus(){if(!radioOverlay&&!menuOpen()&&guide.hidden&&weekly.hidden&&gamesRoot.hidden)channelToggle.focus({preventScroll:true});}
+ function retainFocus(){if(root.dataset.ysUpdateActive!=='true'&&!radioOverlay&&!menuOpen()&&guide.hidden&&weekly.hidden&&gamesRoot.hidden)channelToggle.focus({preventScroll:true});}
  function syncMenu(){root.classList.toggle('ystv-tv-menu',menuOpen());}
  function showInfo(message){
   if(!message){hint.hidden=true;return;}
   root.classList.add('ystv-tv-info');hint.textContent=message;hint.hidden=false;
   clearTimeout(infoTimer);infoTimer=setTimeout(()=>{root.classList.remove('ystv-tv-info');hint.hidden=true},5500);
  }
- function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{setChannelMenu(false,true);syncMenu();retainFocus()},guide.hidden?15000:60000);}
+ function resetIdle(){clearTimeout(idleTimer);syncMenu();if(menuOpen())idleTimer=setTimeout(()=>{if(root.dataset.ysUpdateActive==='true'){resetIdle();return}setChannelMenu(false,true);syncMenu();retainFocus()},guide.hidden?15000:60000);}
  function chooseOption(delta){const list=visibleOptions();if(!list.length)return;let idx=list.indexOf(document.activeElement);idx=idx<0?(delta<0?list.length-1:0):(idx+delta+list.length)%list.length;const next=list[idx];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}
  function back(){if(!guide.hidden){closeGuide(true);resetIdle();return}if(menuOpen()&&!favoritesPanel.hidden){if(editingFavorites)showFavorites(false);else{showChannelList();favoriteEntry.focus({preventScroll:true})}resetIdle()}else if(menuOpen()&&!bouquetMenu.hidden){goBackBouquet();resetIdle()}else if(menuOpen()){setChannelMenu(false,true);resetIdle()}else showInfo();}
  live.addEventListener('load',retainFocus);
