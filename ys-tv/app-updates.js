@@ -10,7 +10,7 @@
  const versionURL=new URL('app-version.json',script.src);
  const pendingKey='younivers-web-update-pending-'+app,seenKey='younivers-web-update-seen-'+app;
  const tvParam=new URLSearchParams(location.search).get('tv');
- const isTV=()=>tvParam==='1'||(tvParam!=='0'&&(root.classList.contains('ystv-smart-tv')||root.classList.contains('ysr-smart-tv')||/\bAFT[A-Z0-9]*\b|Android TV|Fire\s?TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(navigator.userAgent||'')));
+ const isTV=()=>root.dataset.ysNativeRemote==='true'||tvParam==='1'||(tvParam!=='0'&&(root.classList.contains('ystv-smart-tv')||root.classList.contains('ysr-smart-tv')||/\bAFT[A-Z0-9]*\b|Android TV|Fire\s?TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(navigator.userAgent||'')));
  let dismissed=0,busy=false,panel=null,priorFocus=null,available=0,countdown=null,applying=false,pending=0,seen=0;
  try{pending=Number(sessionStorage.getItem(pendingKey)||0);seen=Number(localStorage.getItem(seenKey)||0)}catch{}
  const url=new URL(location.href),requested=Number(url.searchParams.get('_ys_update')||0);
@@ -72,17 +72,47 @@
   if(['Enter','Back','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab',' '].includes(key))return key;
   return ({13:'Enter',19:'ArrowUp',20:'ArrowDown',21:'ArrowLeft',22:'ArrowRight',23:'Enter',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',66:'Enter'})[code]||key;
  }
+ function updateRemoteKey(key,repeat=false){
+  if(!panel||root.dataset.ysUpdateActive!=='true')return false;
+  const buttons=[...panel.querySelectorAll('button')];
+  const primary=buttons.find(b=>b.dataset.ysUpdatePrimary==='true')||buttons[0];
+  if(key==='Back'){dismissed=available;hide();return true}
+  if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Tab','ShiftTab'].includes(key)){
+   const currentIndex=buttons.indexOf(document.activeElement),step=['ArrowLeft','ArrowUp','ShiftTab'].includes(key)?-1:1;
+   focus(currentIndex<0?primary:buttons[(currentIndex+step+buttons.length)%buttons.length]);return true;
+  }
+  if(key==='Enter'||key===' '){if(!repeat)(buttons.includes(document.activeElement)?document.activeElement:primary)?.click();return true}
+  return false
+ }
  window.addEventListener('keydown',e=>{
   if(!panel||!(panel.contains(document.activeElement)||(root.dataset.ysUpdateActive==='true'&&isTV())))return;
-  const key=normalize(e),buttons=[...panel.querySelectorAll('button')],stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
-  const primary=buttons.find(b=>b.dataset.ysUpdatePrimary==='true')||buttons[0];
-  if(key==='Back'){stop();dismissed=available;hide();return}
-  if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Tab'].includes(key)){
-   stop();const currentIndex=buttons.indexOf(document.activeElement),step=['ArrowLeft','ArrowUp'].includes(key)||key==='Tab'&&e.shiftKey?-1:1;
-   focus(currentIndex<0?primary:buttons[(currentIndex+step+buttons.length)%buttons.length]);return;
-  }
-  if(key==='Enter'||key===' '){stop();if(!e.repeat)(buttons.includes(document.activeElement)?document.activeElement:primary)?.click()}
+  let key=normalize(e);if(key==='Tab'&&e.shiftKey)key='ShiftTab';
+  if(updateRemoteKey(key,e.repeat)){e.preventDefault();e.stopImmediatePropagation()}
  },true);
+ // Le premier APK Fire TV ne transmet pas les événements DOM. Son Activity appelle
+ // window.YSTVRemote(cmd) directement, puis injecte remote.js à onPageFinished.
+ // Intercepter son affectation sans empêcher le script historique de s'initialiser.
+ if(app==='yst'){
+  const commands={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',ok:'Enter',back:'Back'};
+  let legacy=null;
+  const bridge=cmd=>{
+   if(root.dataset.ysUpdateActive==='true'){
+    if(commands[cmd])updateRemoteKey(commands[cmd]);
+    return true; // aucune action derrière la boîte de mise à jour
+   }
+   if(window.YSTVRadioRemote?.(cmd))return true;
+   const channel=window.YSTVChannelRemote?.(cmd);
+   if(channel===true)return true;
+   return typeof legacy==='function'?legacy(cmd):false;
+  };
+  const receive=fn=>{
+   if(typeof fn!=='function'||fn===bridge)return;
+   legacy=fn;root.dataset.ysNativeRemote='true';
+   setTimeout(()=>{if(root.dataset.ysUpdateActive==='true')focus(panel?.querySelectorAll('button')[1])},0);
+  };
+  try{const existing=window.YSTVRemote;Object.defineProperty(window,'YSTVRemote',{configurable:true,get:()=>legacy?bridge:undefined,set:receive});if(existing)receive(existing)}catch{}
+ }
+
  if((pending>0&&current>=pending)||(requested>0&&current>=requested)||(seen>0&&current>seen)){
   try{sessionStorage.removeItem(pendingKey)}catch{}
   pending=0;show('Mise à jour activée.',current,true);

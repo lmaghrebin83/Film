@@ -4,7 +4,7 @@ const ysService=window.YouniversService,ysConfig=await ysService?.registry();
 const art='var(--replay-art)';
 const tvParam=new URLSearchParams(location.search).get('tv');
 const tvAgent=navigator.userAgent||'';
-const smartTV=tvParam==='1'||(tvParam!=='0'&&/\bAFT[A-Z0-9]*\b|Fire\s?TV|Android TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(tvAgent));
+const smartTV=document.documentElement.dataset.ysNativeRemote==='true'||tvParam==='1'||(tvParam!=='0'&&/\bAFT[A-Z0-9]*\b|Fire\s?TV|Android TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(tvAgent));
 if(smartTV)document.documentElement.classList.add('ystv-smart-tv');
 
 const religion=window.YSTVReligion,groups=window.YSTVGroups,world=window.YSTVWorld;
@@ -299,6 +299,23 @@ function openRadioView(event){
  radioReadyTimer=setTimeout(()=>{if(radioOverlay)wait.textContent='YSR charge encore. Vous pouvez revenir à YST.'},10000);
 }
 radioEntry.addEventListener('click',openRadioView);
+// L'ancien APK appelle directement YSTVRemote au lieu d'émettre un keydown.
+window.YSTVRadioRemote=cmd=>{
+ if(!radioOverlay)return false;
+ if(cmd==='back'&&(!radioStatus?.hidden||!radioFrame?.contentDocument)){closeRadioView();return true}
+ if(!radioStatus?.hidden){if(cmd==='ok'&&document.activeElement===radioBack)closeRadioView();else radioFocus();return true}
+ const key={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',ok:'Enter',back:'Escape',plus:'ChannelUp',minus:'ChannelDown',menu:'Guide',play:'Enter'}[cmd];
+ if(!key)return true;
+ try{const w=radioFrame.contentWindow,doc=radioFrame.contentDocument;doc.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))}catch{if(cmd==='back')closeRadioView()}
+ return true;
+};
+window.YSTVChannelRemote=cmd=>{
+ if(cmd==='ok'&&document.activeElement===radioEntry){openRadioView({detail:0});return true}
+ if(!smartTV||cmd==='menu')return false;
+ const key={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',ok:'Enter',back:'Escape',plus:'ChannelUp',minus:'ChannelDown',play:'MediaPlay'}[cmd];
+ if(!key)return false;
+ return !document.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+};
 window.addEventListener('message',e=>{
  if(!radioFrame||e.origin!==location.origin||e.source!==radioFrame.contentWindow)return;
  if(e.data?.type==='ystv-radio-ready'){clearTimeout(radioReadyTimer);radioStatus.hidden=true;radioStatus.style.display='none';radioFocus();}
