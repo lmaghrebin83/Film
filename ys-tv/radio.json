@@ -25,7 +25,8 @@
       "ageRating": "TP",
       "distributionAuthorized": true,
       "genre": "Raï-Pop",
-      "album": "Trajectoires Solaires"
+      "album": "Trajectoires Solaires",
+      "hasVocals": true
     },
     {
       "id": "ysr-20261229-danser-les-coeurs",
@@ -36,7 +37,8 @@
       "durationSeconds": 181.76,
       "published": true,
       "ageRating": "TP",
-      "distributionAuthorized": true
+      "distributionAuthorized": true,
+      "hasVocals": true
     },
     {
       "id": "ysr-20261229-dhek-3la-l-bahr",
@@ -57,13 +59,16 @@
     {
       "id": "ysr-20261229-l-moussem-bda-f-meknes",
       "title": "L-moussem bda f Meknès",
-      "station": "general",
+      "station": "maroc",
       "source": "audio",
       "path": "radio/l-moussem-bda-f-meknes.mp3",
       "durationSeconds": 181.133,
       "published": true,
       "ageRating": "TP",
-      "distributionAuthorized": true
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Modern Maghreb Dance",
+      "album": "Moussem l-Afrâh"
     },
     {
       "id": "ysr-20261229-la-priere-du-coeur",
@@ -76,7 +81,8 @@
       "ageRating": "TP",
       "distributionAuthorized": true,
       "genre": "Spiritual Reggae-Rap",
-      "album": "Refuge de l'Âme"
+      "album": "Refuge de l'Âme",
+      "hasVocals": true
     },
     {
       "id": "ysr-20261229-le-passeport-sur-la-table",
@@ -105,7 +111,8 @@
       "album": "Sahra F Lmouja",
       "musicChannels": [
         "musique_maroc"
-      ]
+      ],
+      "hasVocals": true
     },
     {
       "id": "ysr-20261229-sourires-dores",
@@ -144,7 +151,8 @@
       "ageRating": "TP",
       "distributionAuthorized": true,
       "genre": "Reggae-Fusion",
-      "album": "Entre deux mondes"
+      "album": "Entre deux mondes",
+      "hasVocals": true
     },
     {
       "id": "ystv-ys-studio-gnawa-01",
@@ -545,6 +553,48 @@
       "hasVocals": false,
       "scope": "instrumental_only",
       "musicChannels": []
+    },
+    {
+      "id": "ysr-20261230-hardpoint-lockdown",
+      "title": "Hardpoint Lockdown",
+      "published": true,
+      "ageRating": "12",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Trap Rap",
+      "album": "Legendary Status",
+      "station": "rap_rnb",
+      "source": "audio",
+      "path": "radio/hardpoint-lockdown.m4a",
+      "durationSeconds": 168.228
+    },
+    {
+      "id": "ysr-20261230-le-gout-du-premier-soir",
+      "title": "Le goût du premier soir",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "French Pop-Rap",
+      "album": "L'or de l'oubli",
+      "station": "rap_rnb",
+      "source": "audio",
+      "path": "radio/le-gout-du-premier-soir.m4a",
+      "durationSeconds": 163.343
+    },
+    {
+      "id": "ysr-20261230-meknes-m-dawya",
+      "title": "Meknès m-dawya",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Maghreb Folk Fusion",
+      "album": "Mawsim l-Nour",
+      "station": "maroc",
+      "source": "audio",
+      "path": "radio/meknes-m-dawya.m4a",
+      "durationSeconds": 182.021
     }
   ],
   "religionPolicy": {

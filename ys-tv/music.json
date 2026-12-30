@@ -234,9 +234,9 @@
     {
       "id": "ystv-music-radio-danse-avec-le-regret",
       "title": "Danse avec le regret",
-      "source": "audio",
-      "path": "radio/danse-avec-le-regret.mp3",
-      "durationSeconds": 180.48,
+      "source": "mp4",
+      "path": "music/danse-avec-le-regret.mp4",
+      "durationSeconds": 180.5,
       "published": true,
       "ageRating": "TP",
       "distributionAuthorized": true,
@@ -244,19 +244,21 @@
       "album": "Trajectoires Solaires",
       "category": "musique_rai",
       "showTitle": "YS Music",
-      "coverIndex": 1
+      "coverIndex": 1,
+      "hasVocals": true
     },
     {
       "id": "ystv-music-radio-danser-les-coeurs",
       "title": "Danser les cœurs",
-      "source": "audio",
-      "path": "radio/danser-les-coeurs.mp3",
-      "durationSeconds": 181.76,
+      "source": "mp4",
+      "path": "music/danser-les-coeurs.mp4",
+      "durationSeconds": 182.4,
       "published": true,
       "ageRating": "TP",
       "distributionAuthorized": true,
       "category": "musique",
-      "showTitle": "YS Music"
+      "showTitle": "YS Music",
+      "hasVocals": true
     },
     {
       "id": "ystv-music-radio-dhek-3la-l-bahr",
@@ -279,21 +281,24 @@
     {
       "id": "ystv-music-radio-l-moussem-bda-f-meknes",
       "title": "L-moussem bda f Meknès",
-      "source": "audio",
-      "path": "radio/l-moussem-bda-f-meknes.mp3",
-      "durationSeconds": 181.133,
+      "source": "mp4",
+      "path": "music/l-moussem-bda-f-meknes.mp4",
+      "durationSeconds": 181.167,
       "published": true,
       "ageRating": "TP",
       "distributionAuthorized": true,
-      "category": "musique",
-      "showTitle": "YS Music"
+      "category": "musique_maroc",
+      "showTitle": "YS Music",
+      "hasVocals": true,
+      "genre": "Modern Maghreb Dance",
+      "album": "Moussem l-Afrâh"
     },
     {
       "id": "ystv-music-radio-la-priere-du-coeur",
       "title": "La Prière du Cœur",
-      "source": "audio",
-      "path": "radio/la-priere-du-coeur.mp3",
-      "durationSeconds": 181.708,
+      "source": "mp4",
+      "path": "music/la-priere-du-coeur.mp4",
+      "durationSeconds": 181.733,
       "published": true,
       "ageRating": "TP",
       "distributionAuthorized": true,
@@ -301,7 +306,8 @@
       "album": "Refuge de l'Âme",
       "category": "musique_reggae",
       "showTitle": "YS Music",
-      "coverIndex": 3
+      "coverIndex": 3,
+      "hasVocals": true
     },
     {
       "id": "ystv-music-radio-le-passeport-sur-la-table",
@@ -321,9 +327,9 @@
     {
       "id": "ystv-music-radio-lila-f-ddamna",
       "title": "Lila F Ddamna",
-      "source": "audio",
-      "path": "radio/lila-f-ddamna.mp3",
-      "durationSeconds": 180.663,
+      "source": "mp4",
+      "path": "music/lila-f-ddamna.mp4",
+      "durationSeconds": 180.667,
       "published": true,
       "ageRating": "TP",
       "distributionAuthorized": true,
@@ -334,7 +340,8 @@
       ],
       "category": "musique_rai",
       "showTitle": "YS Music",
-      "coverIndex": 5
+      "coverIndex": 5,
+      "hasVocals": true
     },
     {
       "id": "ystv-music-radio-sourires-dores",
@@ -369,9 +376,9 @@
     {
       "id": "ystv-music-radio-les-pieds-bien-ancres",
       "title": "Les pieds bien ancrés",
-      "source": "audio",
-      "path": "radio/les-pieds-bien-ancres.m4a",
-      "durationSeconds": 182.726,
+      "source": "mp4",
+      "path": "music/les-pieds-bien-ancres.mp4",
+      "durationSeconds": 182.733,
       "published": true,
       "ageRating": "TP",
       "distributionAuthorized": true,
@@ -379,7 +386,53 @@
       "album": "Entre deux mondes",
       "category": "musique_reggae",
       "showTitle": "YS Music",
-      "coverIndex": 8
+      "coverIndex": 8,
+      "hasVocals": true
+    },
+    {
+      "id": "ystv-music-hardpoint-lockdown",
+      "title": "Hardpoint Lockdown",
+      "published": true,
+      "ageRating": "12",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Trap Rap",
+      "album": "Legendary Status",
+      "category": "musique_rap_rnb",
+      "source": "mp4",
+      "path": "music/hardpoint-lockdown.mp4",
+      "durationSeconds": 168.233,
+      "showTitle": "YS Music"
+    },
+    {
+      "id": "ystv-music-le-gout-du-premier-soir",
+      "title": "Le goût du premier soir",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "French Pop-Rap",
+      "album": "L'or de l'oubli",
+      "category": "musique_rap_rnb",
+      "source": "mp4",
+      "path": "music/le-gout-du-premier-soir.mp4",
+      "durationSeconds": 163.367,
+      "showTitle": "YS Music"
+    },
+    {
+      "id": "ystv-music-meknes-m-dawya",
+      "title": "Meknès m-dawya",
+      "published": true,
+      "ageRating": "TP",
+      "distributionAuthorized": true,
+      "hasVocals": true,
+      "genre": "Maghreb Folk Fusion",
+      "album": "Mawsim l-Nour",
+      "category": "musique_maroc",
+      "source": "mp4",
+      "path": "music/meknes-m-dawya.mp4",
+      "durationSeconds": 182.033,
+      "showTitle": "YS Music"
     }
   ],
   "rotation": {
