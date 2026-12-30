@@ -41,7 +41,9 @@ async function syncBroadcastClock(){
   }
  }catch{}
 }
-let replayMuted=false,audioBlocked=false,playBlocked=false,lastAudioGesture=0;const effectiveMute=()=>replayMuted;const actualMute=()=>effectiveMute()||audioBlocked;
+let radioMuted=false;
+try{radioMuted=window.frameElement?.dataset.ysRadioMuted==='true'}catch{}
+let replayMuted=false,audioBlocked=false,playBlocked=false,lastAudioGesture=0;const effectiveMute=()=>replayMuted||radioMuted;const actualMute=()=>effectiveMute()||audioBlocked;
 let youtubeSession=null,directOverlayTimer=null,startupWatchdog=null;
 function clearStartupWatchdog(){clearTimeout(startupWatchdog);startupWatchdog=null;}
 function armStartupWatchdog(token){clearStartupWatchdog();startupWatchdog=setTimeout(()=>{if(token===serial)failure(token)},30000);}
@@ -83,7 +85,18 @@ function resumeAudio(){
 }
 function audioPlaying(token){if(token===serial){clearStartupWatchdog();playBlocked=false;}}
 // Laisser le lecteur et le navigateur conserver leur état audio après le démarrage.
-window.YSTVAudio={resume:resumeAudio};
+function setRadioMuted(muted){
+ const wasMuted=radioMuted;radioMuted=!!muted;applyAudio();
+ if(wasMuted&&!radioMuted&&!replayMuted&&!guideOnly){
+  // Ne pas reconstruire le lecteur. Si le système audio l'a suspendu,
+  // reprendre la lecture existante, jamais la recréer à zéro.
+  clockTick();alignMedia();
+  if(audioBlocked||playBlocked)resumeAudio();
+  else if(media?.paused&&!media.ended)playNative(media,serial);
+  else if(yt)try{if(yt.getPlayerState()===2)yt.playVideo()}catch{}
+ }
+}
+window.YSTVAudio={resume:resumeAudio,setRadioMuted};
 playerBox?.addEventListener('click',e=>{if(e.isTrusted)resumeAudio()});
 document.addEventListener('keydown',e=>{if(e.isTrusted&&!e.repeat)resumeAudio()},true);
 // Relayer l'activité de l'iframe sans intercepter les contrôles du lecteur externe.
@@ -400,11 +413,35 @@ let musicSeen=new Set(),lastMusicKey=null;
 try{const saved=JSON.parse(sessionStorage.getItem('ystv-music-rotation-v1')||'null');if(saved&&Array.isArray(saved.seen))musicSeen=new Set(saved.seen);if(saved&&typeof saved.last==='string')lastMusicKey=saved.last}catch{}
 function saveMusicRotation(){try{sessionStorage.setItem('ystv-music-rotation-v1',JSON.stringify({seen:[...musicSeen],last:lastMusicKey}))}catch{}}
 let rotationState=null;
+// Repère local uniquement pour les rotations à durées incomplètes: les grilles
+// à durées connues restent calculées sur l'horloge commune. Aucun identifiant personnel.
+const checkpointKey='ystv-rotation-resume-v1-'+(channelCategory||'general');
+const checkpointAllowed=()=>!guideOnly&&!String(channelCategory||'').startsWith('religion_coran');
+function restoredRotation(p,state,now){
+ if(!checkpointAllowed())return;
+ let stored;try{stored=JSON.parse(localStorage.getItem(checkpointKey)||'null')}catch{return}
+ if(!stored||stored.key!==p.rotation.key||!Number.isFinite(stored.at)||now<stored.at-3000||now-stored.at>6*3600000)return;
+ const item=p.rotation.pool.find(i=>rotationMediaKey(i)===stored.current);
+ if(!item||item.directMode||String(item.category).startsWith('religion_coran')||!Number.isFinite(stored.position)||stored.position<0)return;
+ const d=durationOf(item);
+ if(!d)return; // sans durée vérifiée, ne pas inventer un point de lecture.
+ const elapsed=Math.max(0,now-stored.at)/1000+stored.position;
+ const availableKeys=new Set(p.rotation.pool.map(rotationMediaKey));
+ state.done=new Set((Array.isArray(stored.done)?stored.done:[]).filter(k=>availableKeys.has(k)).slice(0,1000));
+ if(elapsed<d-1){
+  state.current=stored.current;state.startedAt=now-elapsed*1000-(channelCategory?0:INTRO_SECONDS*1000);state.restored=true;
+ }else state.done.add(stored.current);
+}
+function saveRotationCheckpoint(){
+ if(!checkpointAllowed()||!rotationState?.current||rotationState.currentAd||!activeSegment?.rotation||activeSegment.rotation.key!==rotationState.key||!activeSegment.item||activeSegment.item.directMode||String(activeSegment.item.category).startsWith('religion_coran')||rotationMediaKey(activeSegment.item)!==rotationState.current)return;
+ const position=playbackPosition();if(!position||!Number.isFinite(position[1])||position[1]<0||!durationOf(activeSegment.item))return;
+ try{localStorage.setItem(checkpointKey,JSON.stringify({key:rotationState.key,current:rotationState.current,at:broadcastNow(),position:position[1],done:[...rotationState.done].slice(-1000)}))}catch{}
+}
 // Une file demeure stable pendant le créneau et les actualisations de la régie.
 function resolveRotation(p,now){
  if(!p.rotation)return p;
  const {key,pool}=p.rotation;
- if(!rotationState||rotationState.key!==key){rotationState={key,done:new Set(),failed:new Set(),current:null,startedAt:null,lastFailureAt:0,loop:!!p.rotation.loop,adCursor:0,programmeCount:0,pendingAd:false,currentAd:null};}
+ if(!rotationState||rotationState.key!==key){rotationState={key,done:new Set(),failed:new Set(),current:null,startedAt:null,lastFailureAt:0,loop:!!p.rotation.loop,adCursor:0,programmeCount:0,pendingAd:false,currentAd:null,restored:false};restoredRotation(p,rotationState,now);}
  const state=rotationState;
  if(state.currentAd)return {...p,item:state.currentAd,start:state.startedAt};
  if(state.pendingAd){
@@ -416,7 +453,7 @@ function resolveRotation(p,now){
  if(p.rotation.loop&&state.failed.size&&now-state.lastFailureAt>=300000){state.failed.clear();state.done.clear();}
  const viable=pool.filter(i=>!state.failed.has(rotationMediaKey(i))&&!unavailable(i,now));
  let current=viable.find(i=>rotationMediaKey(i)===state.current);
- if(current){const plan={...p,item:current,start:state.startedAt};return channelCategory?plan:withIntroduction(plan,now);}
+ if(current){const plan={...p,item:current,start:state.startedAt,resumeRotation:!!state.restored};return channelCategory?plan:withIntroduction(plan,now);}
  state.current=null;
  let remaining=viable.filter(i=>!state.done.has(rotationMediaKey(i)));
  if(!remaining.length){
@@ -436,7 +473,7 @@ function resolveRotation(p,now){
  if(!remaining.length)return {...p,item:null};
  current=remaining[0];
  if(isMusic(current)&&rotationMediaKey(current)===lastMusicKey){const alternative=remaining.find(i=>rotationMediaKey(i)!==lastMusicKey);if(alternative)current=alternative;}
- const mediaKey=rotationMediaKey(current);state.current=mediaKey;state.startedAt=now;
+ const mediaKey=rotationMediaKey(current);state.current=mediaKey;state.startedAt=now;state.restored=false;
  if(isMusic(current)){musicSeen.add(mediaKey);lastMusicKey=mediaKey;saveMusicRotation()}
  const plan={...p,item:current,start:now};return channelCategory?plan:withIntroduction(plan,now);
 }
@@ -448,7 +485,7 @@ function finishRotation(failed=false){
    state.programmeCount++;state.pendingAd=breakAllowed(activeSegment.item,state.programmeCount-1);
   }
  }
- state.current=null;state.startedAt=null;
+ state.current=null;state.startedAt=null;state.restored=false;
 }
 let activeSegment=null,failedSegment=null,lastSync=0;
 function segmentKey(p){return p&&p.item?p.item.id+'@'+p.start+'-'+(p.rotation?p.rotation.key:p.end):null}
@@ -753,7 +790,7 @@ function offsetFor(p,d){if(!p||!Number.isFinite(d)||d<=0)return 0;const offset=M
 // pendant ses interruptions publicitaires ou son buffering. Les vidéos propres restent synchronisées.
 let lastNativeSeek=0;
 function alignMedia(initial=false){
- if(!activeSegment||activeSegment.rotation||!media)return;
+ if(!activeSegment||!media||(activeSegment.rotation&&(!initial||!activeSegment.resumeRotation)))return;
  try{
   if(media.readyState<1||!Number.isFinite(media.duration)||media.seeking)return;
   const target=offsetFor(activeSegment,media.duration),difference=Math.abs(media.currentTime-target);
@@ -880,7 +917,7 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
  armStartupWatchdog(token);const host=el('div');host.id='ystv-youtube-'+token;host.style.cssText='position:absolute;inset:0;width:100%;height:100%';playerBox.append(host);
  try{const YT=await api();if(token!==serial)return;
  const session={item,videoId:item.youtubeId,ended:false,started:false,mutedFallback:false,metadataTimer:null};youtubeSession=session;
- const startAt=['real','premiere'].includes(item.directMode)?0:activeSegment&&!activeSegment.rotation?Math.max(0,Math.floor(offsetFor(activeSegment,durationOf(item)))):0;
+ const startAt=['real','premiere'].includes(item.directMode)?0:activeSegment&&(!activeSegment.rotation||activeSegment.resumeRotation)?Math.max(0,Math.floor(offsetFor(activeSegment,durationOf(item)))):0;
  const learnFromPlaying=(player,p)=>{
   if(durationOf(item)>0||session.metadataTimer||!p)return;
   session.metadataTimer=setTimeout(()=>{
@@ -1064,8 +1101,17 @@ async function loadPlaylist(){
  })().finally(()=>{catalogRequest=null});
  return catalogRequest
 }
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='ystv-replay-audio'||typeof e.data.muted!=='boolean')return;replayMuted=e.data.muted;applyAudio()});
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==window.parent||typeof e.data?.muted!=='boolean')return;
+ if(e.data.type==='ystv-radio-audio'){setRadioMuted(e.data.muted);return}
+ if(e.data.type==='ystv-replay-audio'){replayMuted=e.data.muted;applyAudio()}
+});
 syncBroadcastClock();setInterval(syncBroadcastClock,300000);loadWeatherFallback();setInterval(loadWeatherFallback,30000);loadPlaylist();setInterval(loadPlaylist,30000);if(!guideOnly)setInterval(()=>{clockTick();broadcastTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){clockTick();alignMedia()}});
+if(checkpointAllowed()){
+ setInterval(saveRotationCheckpoint,5000);
+ window.addEventListener('pagehide',saveRotationCheckpoint);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRotationCheckpoint()});
+}
 /* Accès au replay uniquement sur Direct Live, sans modifier les autres chaînes. */
 if(channelCategory==='live'){
  const replayLink=el('a','','Replays Direct Live');replayLink.href='direct-replay.html';replayLink.target='_blank';replayLink.rel='noopener';replayLink.hidden=true;replayLink.style.cssText='position:absolute;z-index:11;right:2%;bottom:3%;background:#102131e8;color:white;border:1px solid #65e8ff80;border-radius:4px;padding:5px 9px;font:600 clamp(10px,1.3vw,16px) system-ui;text-decoration:none';playerBox?.closest('.screen-stage')?.append(replayLink);

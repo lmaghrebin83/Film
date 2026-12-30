@@ -254,11 +254,22 @@ const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-
 // Ouvrir la radio dans le même écran, sans demander à un ancien APK d'autoriser une navigation externe.
 let radioOverlay=null,radioFrame=null,radioBack=null,radioStatus=null,savedTVSrc=null,radioReadyTimer=0;
 function radioFocus(){try{radioFrame?.focus({preventScroll:true});radioFrame?.contentWindow?.focus()}catch{}}
+// Le lecteur interne reste vivant, y compris les files à durée encore inconnue.
+function setRadioTVMute(muted){
+ if(muted)live.dataset.ysRadioMuted='true';else delete live.dataset.ysRadioMuted;
+ try{
+  const w=live.contentWindow;
+  if(typeof w?.YSTVAudio?.setRadioMuted==='function')w.YSTVAudio.setRadioMuted(muted);
+  else if(w){w.postMessage({type:w.YSTVAudio?'ystv-replay-audio':'ystv-radio-audio',muted},location.origin)}
+ }catch{}
+}
+live.addEventListener('load',()=>{if(radioOverlay&&savedTVSrc===null)setRadioTVMute(true)});
 function closeRadioView(){
  if(!radioOverlay)return;
  clearTimeout(radioReadyTimer);
  radioOverlay.remove();radioOverlay=radioFrame=radioBack=radioStatus=null;
- if(savedTVSrc!==null){live.src=savedTVSrc;savedTVSrc=null;}
+ if(savedTVSrc!==null){delete live.dataset.ysRadioMuted;live.src=savedTVSrc;savedTVSrc=null;}
+ else setRadioTVMute(false);
  channelToggle.focus({preventScroll:true});
 }
 function openRadioView(event){
@@ -274,8 +285,13 @@ function openRadioView(event){
  radioBack=el('button','','Retour à YST');radioBack.type='button';radioBack.style.cssText='margin-left:auto;min-height:44px;padding:8px 14px;color:#fff;background:#173846;border:1px solid #65e8ff;border-radius:8px;font:inherit';radioBack.addEventListener('click',closeRadioView);radioStatus.append(radioBack);
  radioFrame=el('iframe');radioFrame.title='YSR — La radio de Younivers';radioFrame.style.cssText='display:block;width:100%;height:100%;flex:1;min-height:0;border:0;background:#071426';radioFrame.setAttribute('allow','autoplay; fullscreen');radioFrame.setAttribute('tabindex','0');
  radioOverlay.append(radioStatus,radioFrame);
- // Décharger le programme TV pour éviter deux flux sonores; le direct reprend à sa position commune au retour.
- savedTVSrc=live.getAttribute('src')||live.src;live.src='about:blank';
+ // Garder le reportage et son horloge; couper uniquement le son.
+ // Les lecteurs MONDE de diffuseurs tiers n'exposent pas de commande audio universelle:
+ // pour eux uniquement, arrêter le lecteur externe et rejoindre leur direct au retour.
+ const currentSrc=live.getAttribute('src')||live.src;
+ if(/\/monde\.html$/.test(new URL(currentSrc,location.href).pathname)){
+  savedTVSrc=currentSrc;live.src='about:blank';
+ }else{savedTVSrc=null;setRadioTVMute(true);}
  const holder=document.fullscreenElement||document.webkitFullscreenElement||document.body;
  holder.append(radioOverlay);
  radioFrame.addEventListener('load',radioFocus,{once:true});radioFrame.src=url.href;
@@ -417,7 +433,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  const isGames=channel.id==='jeux_interactifs';if(isGames&&changed)gameUI?.open();else if(!isGames&&!gamesRoot.hidden)gameUI?.close();
  weekly.hidden=channel.id!=='tele7jours';live.style.visibility=weekly.hidden&&!isGames?'':'hidden';if(weekly.hidden){clearInterval(weeklyTimer);weeklyTimer=null;weeklyRun++;}else if(changed){weeklyDay=0;weeklySelected=null;drawWeekly();clearInterval(weeklyTimer);weeklyTimer=setInterval(()=>drawWeekly(true),60000);}
  if(changed&&isGames){live.src='about:blank';}else if(changed){
-  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'68');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'70');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',['religion','religion_coran','musique'].includes(channel.id)?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id))url.searchParams.set('bouquet',bouquet.id);}
   if(channel.id!=='general'&&channel.id!=='tele7jours'&&!station)url.searchParams.set('label',channel.title);live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
