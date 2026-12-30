@@ -17,8 +17,11 @@ public final class MainActivity extends Activity {
   LinearLayout root=new LinearLayout(this);root.setPadding(dp(24),dp(32),dp(24),dp(24));root.setOrientation(LinearLayout.VERTICAL);scroll.addView(root);setContentView(scroll);
   TextView title=new TextView(this);title.setText("YSG");title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);title.setTextColor(0xffeac16e);title.setTextSize(48);root.addView(title);
   TextView desc=new TextView(this);desc.setText("Régie privée de Younivers");desc.setTextColor(0xffc2d6e5);desc.setTextSize(19);desc.setPadding(0,0,0,dp(22));root.addView(desc);
-  button(root,"Audience et gestion des antennes",DASH,safe("YST et YSR · statistiques, noms, ajouts et masquage"));
-  button(root,"Régie de programmation",REGIE,"Programmes, publications et prévisualisation");
+  button(root,"Tableau de bord",DASH,"Audience des trois applications et gestion propriétaire");
+  button(root,"YST · Télévision",DASH+"?app=tv","Chaînes, noms, visibilité et accès à la programmation");
+  button(root,"YSR · Radio",DASH+"?app=radio","Music, Info et Coran · catalogues audio et musique");
+  button(root,"YSL · Bibliothèque",DASH+"?app=library","Œuvres, noms, liens et visibilité du catalogue");
+  button(root,"Programmation TV",REGIE,"Brouillons, passages, replays et publications");
   TextView tip=new TextView(this);tip.setText("Connexion avec ton compte ChatGPT dans le navigateur. Les commandes et statistiques sont vérifiées côté serveur ; aucune autorisation n’est donnée par l’installation de l’application.");tip.setTextColor(0xffa7bed0);tip.setTextSize(14);tip.setPadding(0,dp(16),0,0);root.addView(tip);
  }
  private String safe(String x){return x;}
