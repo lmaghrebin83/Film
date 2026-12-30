@@ -1134,6 +1134,310 @@
           "status": "to_prepare"
         }
       ]
+    },
+    {
+      "id": "la_genetique",
+      "title": "La génétique",
+      "status": "to_prepare",
+      "source": "la-genetique.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "cerveau_memoire",
+      "title": "Le cerveau et la mémoire",
+      "status": "to_prepare",
+      "source": "le-cerveau-et-la-memoire.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "le_climat",
+      "title": "Le climat",
+      "status": "to_prepare",
+      "source": "le-climat.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "fossiles_temps_geologique",
+      "title": "Les fossiles et le temps géologique",
+      "status": "to_prepare",
+      "source": "les-fossiles-et-le-temps-geologique.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_etoiles",
+      "title": "Les étoiles",
+      "status": "to_prepare",
+      "source": "les-etoiles.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_trous_noirs",
+      "title": "Les trous noirs",
+      "status": "to_prepare",
+      "source": "les-trous-noirs.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_exoplanetes",
+      "title": "Les exoplanètes",
+      "status": "to_prepare",
+      "source": "les-exoplanetes.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "lumiere_couleurs",
+      "title": "La lumière et les couleurs",
+      "status": "to_prepare",
+      "source": "la-lumiere-et-les-couleurs.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     }
   ],
   "languages": [

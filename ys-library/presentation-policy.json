@@ -21,6 +21,14 @@
     "les_insectes": "les-insectes/insectes-cover.webp",
     "les_oiseaux": "les-oiseaux/oiseaux-cover.webp",
     "les_microbes": "les-microbes/microbes-cover.webp",
-    "les_dinosaures": "les-dinosaures/dinosaures-cover.webp"
+    "les_dinosaures": "les-dinosaures/dinosaures-cover.webp",
+    "la_genetique": "la-genetique/genetique-cover.webp",
+    "cerveau_memoire": "le-cerveau-et-la-memoire/cerveau-cover.webp",
+    "le_climat": "le-climat/climat-cover.webp",
+    "fossiles_temps_geologique": "les-fossiles-et-le-temps-geologique/fossiles-cover.webp",
+    "les_etoiles": "les-etoiles/etoiles-cover.webp",
+    "les_trous_noirs": "les-trous-noirs/trous-noirs-cover.webp",
+    "les_exoplanetes": "les-exoplanetes/exoplanetes-cover.webp",
+    "lumiere_couleurs": "la-lumiere-et-les-couleurs/lumiere-cover.webp"
   }
 }

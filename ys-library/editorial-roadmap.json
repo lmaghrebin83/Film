@@ -20,9 +20,7 @@
         "Les insectes",
         "Les oiseaux",
         "Les microbes",
-        "Les dinosaures"
-      ],
-      "planned": [
+        "Les dinosaures",
         "La génétique",
         "Le cerveau et la mémoire",
         "Le climat",
@@ -31,7 +29,8 @@
         "Les trous noirs",
         "Les exoplanètes",
         "La lumière et les couleurs"
-      ]
+      ],
+      "planned": []
     },
     {
       "title": "Histoire et civilisations",
