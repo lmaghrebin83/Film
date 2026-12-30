@@ -74,11 +74,11 @@ function localMaghrib(k,storage){const [y,m,d]=k.split('-');try{const saved=JSON
 function eventStart(e,storage){if(!e.evening)return parisTime(e.date);const prev=key(add(date(e.date),-1));return e.tradition==='muslim'?(localMaghrib(prev,storage)?.at??sunset(prev)??parisTime(prev,18)):sunset(prev)??parisTime(prev,18);}
 function eventEnd(e,storage){const last=key(add(date(e.date),e.days-1));if(e.evening)return e.tradition==='muslim'?(localMaghrib(last,storage)?.at??sunset(last)??parisTime(last,18)):(sunset(last)??parisTime(last,18))+60*60000;return parisTime(key(add(date(last),1)));}
 function isProtected(c){return c.guide||[c.channel,c.rawChannel,c.bouquet,c.category,c.activeCategory,c.source].some(v=>/(?:religion|coran|quran|islam)/i.test(String(v||'')));}
-const NY=Date.parse('2027-01-01T00:00:00+01:00');
+const NY=Date.parse('2027-01-01T00:00:00+01:00'),NY_START=Date.parse('2026-12-25T00:00:00+01:00'),NY_END=NY+120000;
 let scheduleMemo=null;
 function scheduledEvents(y,now,storage){const stamp=Math.floor(now/60000);if(scheduleMemo&&scheduleMemo.y===y&&scheduleMemo.stamp===stamp&&scheduleMemo.storage===storage)return scheduleMemo.events;const events=[...calendar(y-1),...calendar(y),...calendar(y+1)].map(e=>{const start=eventStart(e,storage),p=parts(DAYFMT,new Date(start)),leadDate=key(add(date(civil(start)),-FESTIVE_LEAD_DAYS));return {...e,start,end:eventEnd(e,storage),showFrom:parisTime(leadDate,+p.hour,+p.minute)};});scheduleMemo={y,stamp,storage,events};return events;}
 function compute(now,context={},storage){
- if(isProtected(context)||now>=NY-10000&&now<NY+120000)return null;
+ if(isProtected(context)||now>=NY_START&&now<NY_END)return null;
  const today=civil(now),y=+today.slice(0,4),events=scheduledEvents(y,now,storage);
  const ram=events.find(e=>e.id==='ramadan'&&now>=e.start&&now<e.end),active=events.filter(e=>now>=e.start&&now<e.end),future=events.filter(e=>now<e.start&&now>=e.showFrom).sort((a,b)=>a.start-b.start);
  const imminent=events.filter(e=>e.major&&!e.solemn&&now>=e.start-10000&&now<e.start+(['ramadan','eid-fitr'].includes(e.id)?120000:60000)).sort((a,b)=>(b.id==='ramadan')-(a.id==='ramadan'))[0];
@@ -91,14 +91,13 @@ function compute(now,context={},storage){
  }
  if(iftar?.full)return iftar;
  if(imminent)return {event:imminent,kind:now<imminent.start?'final':'greeting',full:true,target:imminent.start,certainty:imminent.certainty};
- const selected=[...active.filter(e=>e.id!=='ramadan').sort((a,b)=>Number(b.major)-Number(a.major)).map(e=>({event:e,kind:'active',full:false,certainty:e.certainty})),...future.slice(0,3).map(e=>({event:e,kind:'countdown',full:false,target:e.start,certainty:e.certainty+(e.evening&&e.tradition==='jewish'?' · coucher du soleil estimé':'')}))];
- // Ramadan toujours prioritaire ; les autres célébrations restent visibles par alternance.
- const nextRam=future.find(e=>e.id==='ramadan');if(nextRam&&!selected.some(s=>s.event.id==='ramadan'))selected.push({event:nextRam,kind:'countdown',full:false,target:nextRam.start,certainty:nextRam.certainty});
- if(nextRam&&!iftar&&!ram&&Math.floor(now/1000)%60<30)return {event:nextRam,kind:'countdown',full:false,target:nextRam.start,certainty:nextRam.certainty};
- if(iftar){if(!selected.length||Math.floor(now/1000)%60<45)return iftar;return selected[Math.floor(now/15000)%selected.length];}
- if(ram)selected.unshift({event:ram,kind:'active',full:false,certainty:ram.certainty});
- if(!selected.length)return null;
- return selected[Math.floor(now/15000)%selected.length];
+ // Une seule fête affichée : l'iftar du jour, une fête en cours, sinon la prochaine.
+ if(iftar)return iftar;
+ if(ram)return {event:ram,kind:'active',full:false,certainty:ram.certainty};
+ const current=active.sort((a,b)=>Number(b.major)-Number(a.major)||b.start-a.start||a.id.localeCompare(b.id))[0];
+ if(current)return {event:current,kind:'active',full:false,certainty:current.certainty};
+ const next=future[0];
+ return next?{event:next,kind:'countdown',full:false,target:next.start,certainty:next.certainty+(next.evening&&next.tradition==='jewish'?' · coucher du soleil estimé':'')}:null;
 }
 function countdown(now,target,final=false){const s=Math.max(0,Math.ceil((target-now)/1000));if(final)return String(s);if(s>=86400)return Math.floor(s/86400)+' j '+pad(Math.floor(s/3600)%24)+' h';if(s>=3600)return pad(Math.floor(s/3600))+' h '+pad(Math.floor(s/60)%60)+' min';return pad(Math.floor(s/60))+':'+pad(s%60);}
 if(typeof module==='object'&&module.exports){module.exports={calendar,compute,countdown,parisTime,civil,localMaghrib,eventStart,eventEnd,isProtected};return;}
@@ -162,7 +161,8 @@ let muted=false,last='';
 const setMute=value=>{if(value!==muted){muted=value;window.YSTVAudio?.setFestiveMuted?.(value);}};
 function tick(){
  let storage;try{storage=window.localStorage;}catch{}const now=broadcastNow(),s=compute(now,context(),storage);
- if(!s){panel.hidden=true;setMute(false);last='';return;}
+ if(!s||stage.querySelector('.ysny-panel:not([hidden])')){panel.hidden=true;setMute(false);last='';return;}
+ stage.querySelector('.festive-garland')?.remove();
  panel.hidden=false;panel.classList.toggle('ysfest-full',s.full);panel.dataset.tradition=s.event.tradition;panel.dataset.event=s.event.id;setMute(s.full);
  const countdownMode=s.kind==='countdown'||s.kind==='final';
  const greeting=s.event.solemn?s.event.title:s.event.id==='ramadan'?'Ramadan Moubarak':s.event.id==='eid-fitr'||s.event.id==='eid-adha'?'Aïd Moubarak':s.event.tradition==='christian'?'Belle fête à toutes et à tous':'Nous vous souhaitons une belle fête';
