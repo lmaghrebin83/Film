@@ -250,6 +250,82 @@
           "status": "to_prepare"
         }
       ]
+    },
+    {
+      "id": "moi_la_vie",
+      "title": "Moi, la Vie",
+      "status": "to_prepare",
+      "source": "moi-la-vie.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "moi_la_terre",
+      "title": "Moi, la Terre",
+      "status": "to_prepare",
+      "source": "moi-la-terre.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     }
   ],
   "languages": [
