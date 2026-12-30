@@ -144,6 +144,16 @@ const css=el('style','');css.textContent=`
 .ysfest-full .ysfest-title{font-size:clamp(20px,5.7vw,80px);line-height:1.08;font-family:Georgia,serif;color:#fff7e2}
 .ysfest-full .ysfest-num{font-size:clamp(42px,12vw,155px);line-height:1.1;letter-spacing:-.03em;color:var(--gold)}
 .ysfest-full .ysfest-note{font-size:clamp(10px,1.9vw,22px);max-width:75vw;margin:auto}
+
+/* Hors célébration : un micro-cartouche, sur une ligne si la largeur le permet. */
+.ysfest:not(.ysfest-full){left:clamp(4px,.9vw,11px);top:clamp(30px,7vh,65px);max-width:min(48%,245px);padding:3px 6px;border-left-width:2px;border-radius:4px;box-shadow:0 2px 6px #0006}
+.ysfest:not(.ysfest-full) .ysfest-copy{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;row-gap:1px;min-width:0}
+.ysfest:not(.ysfest-full) .ysfest-caption{display:none}
+.ysfest:not(.ysfest-full) .ysfest-title{font-size:clamp(9px,.9vw,12px);font-weight:650;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.ysfest:not(.ysfest-full) .ysfest-num{font-size:clamp(10px,1vw,13px);line-height:1.15;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.ysfest:not(.ysfest-full) .ysfest-note{font-size:clamp(8px,.7vw,10px);line-height:1.1}
+.ysfest:not(.ysfest-full) .ysfest-note:empty{display:none}
+
 @keyframes ysfest-cinema{from{transform:scale(1)}to{transform:scale(1.075)}}
 @keyframes ysfest-light{from{opacity:.15;transform:scale(.6)}to{opacity:.9;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.ysfest-bg,.ysfest-spark{animation:none!important}}
@@ -157,6 +167,8 @@ function tick(){
  const countdownMode=s.kind==='countdown'||s.kind==='final';
  const greeting=s.event.solemn?s.event.title:s.event.id==='ramadan'?'Ramadan Moubarak':s.event.id==='eid-fitr'||s.event.id==='eid-adha'?'Aïd Moubarak':s.event.tradition==='christian'?'Belle fête à toutes et à tous':'Nous vous souhaitons une belle fête';
  const values=['YST • '+(s.event.tradition==='muslim'?'CALENDRIER MUSULMAN':s.event.tradition==='jewish'?'CALENDRIER JUIF':'CALENDRIER CHRÉTIEN'),s.event.title,countdownMode?countdown(now,s.target,s.kind==='final'):s.kind==='iftar-greeting'?'Bon iftar !':s.kind==='greeting'?greeting:s.kind==='unavailable'?'Horaire indisponible':s.event.solemn?'Recueillement':s.event.id==='ramadan'?'Ramadan Moubarak':'Belle fête',s.certainty];
+ if(!s.full)values[3]=s.certainty.includes('indicative')||s.certainty.includes('indicatif')?'Indicatif':s.certainty.includes('estimé')?'Heure estimée':'';
+ panel.setAttribute('aria-label',s.event.title+' · '+values[2]+' · '+s.certainty);
  const encoded=JSON.stringify(values);if(encoded!==last){[caption,title,num,note].forEach((n,i)=>n.textContent=values[i]);last=encoded;}
 }
 tick();setInterval(tick,250);document.addEventListener('visibilitychange',tick);window.addEventListener('pagehide',()=>setMute(false));window.addEventListener('pageshow',tick);
