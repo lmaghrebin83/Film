@@ -1,12 +1,13 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "defaultNarrator": {
+    "id": "lina",
     "name": "Lina",
     "language": "fr-FR",
     "mode": "recorded",
     "format": "mp3"
   },
-  "policy": "Tous les livres YSL, existants et futurs, utilisent exclusivement la voix française de Lina déjà validée. Enregistrer le texte intégral de chaque chapitre, sans dépendance à la synthèse vocale de l’appareil. Ne pas annoncer une version audio tant que ses MP3 ne sont pas publiés et vérifiés. Ne pas remplacer le texte original, ne pas modifier les sites sources.",
+  "policy": "Les livres YSL, existants et futurs, proposent les voix officielles Lina (féminine) et Adam (masculine), en français, anglais et arabe littéraire standard. Lina en français demeure la version par défaut. Enregistrer chaque version intégrale, par chapitre, à partir du texte original et des traductions fidèles ; utiliser des MP3 et non la synthèse vocale de l’appareil. N’activer une combinaison voix/langue que lorsque tous ses fichiers sont publiés et vérifiés. Préserver les textes originaux et les sites sources.",
   "books": [
     {
       "id": "malediction_du_temps",
@@ -38,31 +39,256 @@
           "id": "epilogue",
           "audio": "malediction-du-temps/audio/epilogue.mp3"
         }
+      ],
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "recorded",
+          "chapters": [
+            {
+              "id": "prologue",
+              "audio": "malediction-du-temps/audio/prologue.mp3"
+            },
+            {
+              "id": "chapitre-1",
+              "audio": "malediction-du-temps/audio/chapitre-1.mp3"
+            },
+            {
+              "id": "chapitre-2",
+              "audio": "malediction-du-temps/audio/chapitre-2.mp3"
+            },
+            {
+              "id": "chapitre-3",
+              "audio": "malediction-du-temps/audio/chapitre-3.mp3"
+            },
+            {
+              "id": "chapitre-4",
+              "audio": "malediction-du-temps/audio/chapitre-4.mp3"
+            },
+            {
+              "id": "epilogue",
+              "audio": "malediction-du-temps/audio/epilogue.mp3"
+            }
+          ]
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
       ]
     },
     {
       "id": "you_space",
       "title": "YOU Space",
       "status": "to_prepare",
-      "source": "https://bible-officielle-you-space.neighborlygem16.chatgpt.site/#textes/roman"
+      "source": "https://bible-officielle-you-space.neighborlygem16.chatgpt.site/#textes/roman",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     },
     {
       "id": "atlas",
       "title": "Univers Atlas",
       "status": "to_prepare",
-      "source": "https://univers-atlas.neighborlygem16.chatgpt.site/"
+      "source": "https://univers-atlas.neighborlygem16.chatgpt.site/",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     },
     {
       "id": "abdellah",
       "title": "Abdellah",
       "status": "to_prepare",
-      "source": "https://abdellah.neighborlygem16.chatgpt.site/"
+      "source": "https://abdellah.neighborlygem16.chatgpt.site/",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     },
     {
       "id": "livre_intemporel",
       "title": "Le Livre intemporel",
       "status": "to_prepare",
-      "source": "https://le-livre-intemporel.neighborlygem16.chatgpt.site/"
+      "source": "https://le-livre-intemporel.neighborlygem16.chatgpt.site/",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "id": "fr-FR",
+      "label": "Français"
+    },
+    {
+      "id": "en",
+      "label": "English",
+      "nameFrench": "Anglais"
+    },
+    {
+      "id": "ar",
+      "label": "العربية",
+      "nameFrench": "Arabe littéraire standard",
+      "direction": "rtl"
+    }
+  ],
+  "narrators": [
+    {
+      "id": "lina",
+      "name": "Lina",
+      "gender": "female",
+      "languages": [
+        "fr-FR",
+        "en",
+        "ar"
+      ]
+    },
+    {
+      "id": "adam",
+      "name": "Adam",
+      "gender": "male",
+      "languages": [
+        "fr-FR",
+        "en",
+        "ar"
+      ]
     }
   ]
 }
