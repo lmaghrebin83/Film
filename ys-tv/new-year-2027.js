@@ -113,6 +113,7 @@ function paint(time){
 function tick(){
  const now=broadcastNow(),state=phase(now,context()),full=state==='final'||state==='fireworks';
  if(state!==lastPhase){
+  if(state!=='off'){stage.querySelector('.festive-garland')?.remove();const other=stage.querySelector('.ysfest');if(other)other.hidden=true;}
   panel.hidden=state==='off';
   panel.classList.toggle('ysny-full',full);
   panel.classList.toggle('ysny-celebrate',state==='fireworks');
