@@ -568,6 +568,6 @@ button.addEventListener('click',async()=>{
  feedback.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'Dans Safari, touchez Partager, puis Sur l’écran d’accueil.':'Dans le menu du navigateur, choisissez Installer l’application ou Ajouter à l’écran d’accueil si proposé.';
  feedback.hidden=false;
 });
-if('serviceWorker' in navigator){navigator.serviceWorker.register(new URL('radio/sw.js',document.baseURI),{scope:new URL('radio/',document.baseURI).href}).catch(console.error)}
+if('serviceWorker' in navigator){navigator.serviceWorker.register(new URL('radio/sw.js',document.baseURI),{scope:new URL('radio/',document.baseURI).href,updateViaCache:'none'}).catch(console.error)}
 })();
-</script></body></html>
+</script><script src="app-updates.js?v=2026123001" data-app="ysr" data-version="2026123001"></script></body></html>
