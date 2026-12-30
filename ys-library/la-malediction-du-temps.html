@@ -34,7 +34,7 @@ button,select{font:600 14px/1.3 system-ui;border:1px solid var(--bord);border-ra
 </header>
 <div id="reader-tools" class="reader-tools" hidden aria-label="Réglages de lecture">
 <div class="controls"><button id="exit-reader" type="button">Quitter la lecture</button><button id="smaller" type="button" aria-label="Réduire la taille du texte">A−</button><button id="larger" type="button" aria-label="Agrandir le texte">A+</button><label>Thème <select id="theme"><option value="sombre">Nuit</option><option value="clair">Jour</option><option value="sepia">Sépia</option></select></label></div>
-<div class="controls" aria-label="Lecture audio"><button id="narrate" type="button">▶ Écouter</button><button id="restart-audio" type="button">Recommencer</button><label>Vitesse <select id="rate"><option value="0.8">0,8×</option><option value="0.95">Normale</option><option value="1.15">1,15×</option></select></label></div><p id="audio-status" role="status" aria-live="polite"></p><div class="controls"><label>Chapitre <select id="chapter-select" aria-label="Aller au chapitre"></select></label><span id="reader-status" aria-live="polite"></span></div><progress id="progress" max="6" value="1" aria-label="Progression par chapitre"></progress>
+<div class="controls" aria-label="Lecture audio"><button id="narrate" type="button">▶ Écouter</button><button id="restart-audio" type="button">Recommencer</button><label>Vitesse <select id="rate"><option value="0.8">0,8×</option><option value="0.95">Normale</option><option value="1.15">1,15×</option></select></label></div><audio id="audio-player" controls preload="metadata" style="display:block;width:100%;margin-top:8px;max-width:760px" aria-label="Narration française par Lina"></audio><p id="audio-status" role="status" aria-live="polite"></p><div class="controls"><label>Chapitre <select id="chapter-select" aria-label="Aller au chapitre"></select></label><span id="reader-status" aria-live="polite"></span></div><progress id="progress" max="6" value="1" aria-label="Progression par chapitre"></progress>
 </div>
 <main id="book"><details id="sommaire"><summary>Sommaire</summary><ol><li><a href="#prologue">Prologue — Le premier contact</a></li><li><a href="#chapitre-1">Chapitre 1 — Un monde sans humanité</a></li><li><a href="#chapitre-2">Chapitre 2 — Les prisonniers de l'éternité</a></li><li><a href="#chapitre-3">Chapitre 3 — Celui qui gouverne le temps</a></li><li><a href="#chapitre-4">Chapitre 4 — Avant le commencement</a></li><li><a href="#epilogue">Épilogue — Une seconde chance</a></li></ol></details>
 <section id="prologue" aria-labelledby="prologue-titre">
@@ -121,45 +121,38 @@ button,select{font:600 14px/1.3 system-ui;border:1px solid var(--bord);border-ra
 </section>
 <div id="chapter-nav" class="chapter-nav" hidden><button type="button" id="prev">← Précédent</button><button type="button" id="next">Suivant →</button></div></main>
 <footer><a href="./" id="bottom-back">Retour à YS Library</a></footer>
-<script src="voice.js?v=1"></script><script>
+<script>
 (()=>{
 'use strict';
-const by=id=>document.getElementById(id),chapters=[...document.querySelectorAll('#book>section')],key='ysl-malediction-lecture-v1';
-const params=new URLSearchParams(location.search);
+const by=id=>document.getElementById(id),chapters=[...document.querySelectorAll('#book>section')],key='ysl-malediction-audio-v2',player=by('audio-player'),params=new URLSearchParams(location.search);
 if(params.get('app')==='ysl_android'){for(const id of ['back','bottom-back'])by(id).href='./?app=ysl_android'}
-let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+let saved={};try{saved=JSON.parse(localStorage.getItem(key)||localStorage.getItem('ysl-malediction-lecture-v1')||'{}')||{}}catch{}
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-let chapter=Number.isInteger(saved.chapter)?clamp(saved.chapter,0,chapters.length-1):0;
-let size=Number.isFinite(saved.size)?clamp(saved.size,16,30):19;
-let theme=['sombre','clair','sepia'].includes(saved.theme)?saved.theme:'sombre';
-let rate=[.8,.95,1.15].includes(saved.rate)?saved.rate:.95;
-let pos=Number.isInteger(saved.paragraph)?Math.max(0,saved.paragraph):0,mode=false,playing=false,token=0,highlight=null;
-const voice=window.YSLVoice;
-const blocks=()=>[...chapters[chapter].querySelectorAll('h2,p,blockquote,li')].filter(e=>e.textContent.trim());
-const save=()=>{try{localStorage.setItem(key,JSON.stringify({chapter,size,theme,paragraph:pos,rate}))}catch{}};
-const status=t=>{by('audio-status').textContent=t};
-function settings(){document.body.style.setProperty('--taille',size+'px');document.body.dataset.theme=theme;by('theme').value=theme;by('rate').value=String(rate);by('smaller').disabled=size<=16;by('larger').disabled=size>=30;save()}
-function mark(el){if(highlight)highlight.classList.remove('spoken');highlight=el;if(el)el.classList.add('spoken')}
-function buttons(){by('narrate').textContent=playing?'Ⅱ Pause':pos>0?'▶ Reprendre':'▶ Écouter';by('open-audio').textContent=pos>0||chapter>0?'▶ Reprendre le livre':'▶ Écouter le livre'}
-function pause(message='Lecture en pause.'){token++;playing=false;voice?.stop();mark(null);buttons();status(message);save()}
-function showChapter(index,scroll=true,keepPos=false){chapter=clamp(index,0,chapters.length-1);if(!keepPos)pos=0;pos=clamp(pos,0,Math.max(0,blocks().length-1));chapters.forEach((s,i)=>s.hidden=mode&&i!==chapter);by('chapter-select').value=String(chapter);by('reader-status').textContent=(chapter+1)+' / '+chapters.length;by('progress').value=chapter+1;by('prev').disabled=chapter===0;by('next').textContent=chapter===chapters.length-1?'Terminer':'Suivant →';save();buttons();if(scroll)window.scrollTo({top:0,behavior:'auto'})}
-function enter(index=chapter){mode=true;document.body.classList.add('reader-mode');by('reader-tools').hidden=false;by('chapter-nav').hidden=false;by('sommaire').hidden=true;showChapter(index,true,true);by('narrate').focus({preventScroll:true})}
-function exit(){pause('');mode=false;document.body.classList.remove('reader-mode');by('reader-tools').hidden=true;by('chapter-nav').hidden=true;by('sommaire').hidden=false;chapters.forEach(s=>s.hidden=false);window.scrollTo({top:0,behavior:'auto'});by('open-audio').focus({preventScroll:true})}
-function readNext(myToken){if(!playing||myToken!==token)return;const rows=blocks();if(pos>=rows.length){if(chapter===chapters.length-1){pause('Livre terminé.');showChapter(0,false);return}showChapter(chapter+1,true);return readNext(myToken)}
-const el=rows[pos];mark(el);el.scrollIntoView({block:'center',behavior:'smooth'});status('Lecture : '+chapters[chapter].querySelector('h2').textContent+' · '+(pos+1)+'/'+rows.length);save();
-voice.speak(el.textContent.trim(),rate,error=>{if(myToken!==token||!playing)return;if(error){pause(error);return}pos++;save();readNext(myToken)})}
-function start(){if(!voice?.available()){status('Voix indisponible : vérifie que la synthèse vocale française est installée, ou ouvre le livre dans un navigateur compatible.');return}if(!mode)enter();playing=true;buttons();readNext(++token)}
+let chapter=Number.isInteger(saved.chapter)?clamp(saved.chapter,0,chapters.length-1):0,size=Number.isFinite(saved.size)?clamp(saved.size,16,30):19,theme=['sombre','clair','sepia'].includes(saved.theme)?saved.theme:'sombre',rate=[.8,.95,1.15].includes(saved.rate)?saved.rate:.95,position=Number.isFinite(saved.position)?Math.max(0,saved.position):0,mode=false,loaded=-1,pendingSeek=0,lastSave=0;
+const status=t=>by('audio-status').textContent=t;
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({chapter,size,theme,rate,position}))}catch{}};
+function buttons(){const playing=!player.paused&&!player.ended;by('narrate').textContent=playing?'Ⅱ Pause':position>0?'▶ Reprendre':'▶ Écouter';by('open-audio').textContent=position>0||chapter>0?'▶ Reprendre le livre':'▶ Écouter le livre'}
+function settings(){document.body.style.setProperty('--taille',size+'px');document.body.dataset.theme=theme;by('theme').value=theme;by('rate').value=String(rate);player.playbackRate=rate;by('smaller').disabled=size<=16;by('larger').disabled=size>=30;save()}
+function loadChapter(){if(loaded===chapter)return;loaded=chapter;pendingSeek=position;player.src='malediction-du-temps/audio/'+chapters[chapter].id+'.mp3';player.playbackRate=rate;player.load()}
+function showChapter(index,scroll=true,keepPosition=false){const next=clamp(index,0,chapters.length-1);if(next!==chapter||!keepPosition){player.pause();position=0;loaded=-1}chapter=next;chapters.forEach((s,i)=>s.hidden=mode&&i!==chapter);by('chapter-select').value=String(chapter);by('reader-status').textContent=(chapter+1)+' / '+chapters.length;by('progress').value=chapter+1;by('prev').disabled=chapter===0;by('next').textContent=chapter===chapters.length-1?'Terminer':'Suivant →';save();buttons();if(mode)loadChapter();if(scroll)window.scrollTo({top:0,behavior:'auto'})}
+function enter(){mode=true;document.body.classList.add('reader-mode');by('reader-tools').hidden=false;by('chapter-nav').hidden=false;by('sommaire').hidden=true;showChapter(chapter,true,true);by('narrate').focus({preventScroll:true})}
+function exit(){player.pause();if(loaded===chapter&&Number.isFinite(player.currentTime))position=player.currentTime;save();mode=false;document.body.classList.remove('reader-mode');by('reader-tools').hidden=true;by('chapter-nav').hidden=true;by('sommaire').hidden=false;chapters.forEach(s=>s.hidden=false);window.scrollTo({top:0,behavior:'auto'});by('open-audio').focus({preventScroll:true})}
+function start(){if(!mode)enter();loadChapter();player.playbackRate=rate;player.play().catch(()=>status('Appuie sur le bouton ▶ du lecteur audio pour lancer la narration.'))}
+function navigate(i){const resume=!player.paused;showChapter(i,true,false);if(resume)start()}
+player.addEventListener('loadedmetadata',()=>{if(pendingSeek>0&&Number.isFinite(player.duration)){player.currentTime=Math.min(pendingSeek,Math.max(0,player.duration-.2));pendingSeek=0}player.playbackRate=rate});
+player.addEventListener('play',()=>{status('Narration par Lina · '+chapters[chapter].querySelector('h2').textContent);buttons()});
+player.addEventListener('pause',()=>{if(loaded===chapter&&Number.isFinite(player.currentTime))position=player.currentTime;save();buttons();if(!player.ended)status('Lecture en pause.')});
+player.addEventListener('timeupdate',()=>{if(loaded!==chapter||!Number.isFinite(player.currentTime))return;position=player.currentTime;if(Date.now()-lastSave>1500){lastSave=Date.now();save();buttons()}});
+player.addEventListener('seeked',()=>{if(loaded===chapter){position=player.currentTime;save();buttons()}});
+player.addEventListener('ended',()=>{if(chapter===chapters.length-1){showChapter(0,false,false);status('Livre terminé.');return}showChapter(chapter+1,true,false);start()});
+player.addEventListener('error',()=>status('Impossible de charger cet enregistrement. Vérifie ta connexion et réessaie.'));
 chapters.forEach((s,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=s.querySelector('h2').textContent.split(' — ')[0];by('chapter-select').append(opt)});
-by('open-reader').hidden=false;by('open-audio').hidden=false;
-by('open-reader').addEventListener('click',()=>enter());by('open-audio').addEventListener('click',()=>{enter();start()});by('exit-reader').addEventListener('click',exit);
-by('narrate').addEventListener('click',()=>playing?pause():start());by('restart-audio').addEventListener('click',()=>{pause('');showChapter(0);start()});
-by('chapter-select').addEventListener('change',e=>{const resume=playing;pause('');showChapter(Number(e.target.value));if(resume)start()});
-by('smaller').addEventListener('click',()=>{size=Math.max(16,size-2);settings()});by('larger').addEventListener('click',()=>{size=Math.min(30,size+2);settings()});
-by('theme').addEventListener('change',e=>{theme=e.target.value;settings()});
-by('rate').addEventListener('change',e=>{const resume=playing;pause('');rate=Number(e.target.value);settings();if(resume)start()});
-by('prev').addEventListener('click',()=>{const resume=playing;pause('');showChapter(chapter-1);if(resume)start()});
-by('next').addEventListener('click',()=>{const resume=playing;pause('');if(chapter===chapters.length-1){exit();return}showChapter(chapter+1);if(resume)start()});
-window.addEventListener('pagehide',()=>pause(''));settings();showChapter(chapter,false,true);
-if(params.get('lecture')==='1'||params.get('audio')==='1'){enter();status('Appuie sur Écouter pour lancer la voix.')}
-})();</script>
+by('open-reader').hidden=false;by('open-audio').hidden=false;by('open-reader').addEventListener('click',enter);by('open-audio').addEventListener('click',()=>{enter();start()});by('exit-reader').addEventListener('click',exit);
+by('narrate').addEventListener('click',()=>player.paused?start():player.pause());by('restart-audio').addEventListener('click',()=>{showChapter(0,true,false);start()});
+by('chapter-select').addEventListener('change',e=>navigate(Number(e.target.value)));by('prev').addEventListener('click',()=>navigate(chapter-1));by('next').addEventListener('click',()=>chapter===chapters.length-1?exit():navigate(chapter+1));
+by('smaller').addEventListener('click',()=>{size=Math.max(16,size-2);settings()});by('larger').addEventListener('click',()=>{size=Math.min(30,size+2);settings()});by('theme').addEventListener('change',e=>{theme=e.target.value;settings()});by('rate').addEventListener('change',e=>{rate=Number(e.target.value);settings()});
+window.addEventListener('pagehide',()=>{if(loaded===chapter&&Number.isFinite(player.currentTime))position=player.currentTime;save();player.pause()});
+settings();showChapter(chapter,false,true);if(params.get('lecture')==='1'||params.get('audio')==='1'){enter();status('Narration enregistrée par Lina. Appuie sur Écouter.')}
+})();
+</script>
 </body></html>
