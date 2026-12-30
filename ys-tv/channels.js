@@ -60,7 +60,7 @@ function categoryArt(id){
 const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channelGrid=$('channel-grid'),channelNumber=$('channel-number'),channelToast=$('channel-tuned'),channelHeading=$('channel-heading'),live=$('live-iframe');
 let channels=groups.collapse([{id:'general',title:'YS1',family:null,number:1},...families.filter(f=>f.id!=='religion').flatMap(family=>family.categories.map(id=>({id,title:cats.find(c=>c[0]===id)[1],family:family.id}))).map((channel,i)=>({...channel,number:i+2})),{id:'religion',title:religion.title,family:'religion'},...religion.thematicChannels.map(ch=>({id:ch.id,title:ch.title,family:'religion'})),...(world?world.stations.map(s=>({id:s.id,title:s.title,family:'monde'})):[]),{id:'tele7jours',title:'YS Télé 7 Jours',family:'guide'},{id:'jeux_interactifs',title:'YS Jeux Interactifs',family:'interactive'}]);
 families.push({id:'guide',title:'Guide TV',categories:[]},{id:'interactive',title:'Jeux interactifs',categories:[]},{id:'custom',title:'Nouvelles antennes',categories:[]});
-channels=(ysService?.apply(channels,ysConfig,'tv')||channels).filter(c=>groups.canonical(c.id)===c.id).map((c,i)=>{
+channels=(ysService?.apply(channels,ysConfig,'tv')||channels).filter(c=>groups.canonical(c.id)===c.id&&window.YSTVMusicGenres.publicTV(c.id)).map((c,i)=>{
  const legacy=cats.find(x=>x[0]===c.id)?.[1],merged=groups.mergedTitles[c.id];
  // Les anciens noms par défaut ne doivent pas annuler les fusions ; un renommage propriétaire reste possible.
  return {...c,title:merged&&(!c.title||c.title===legacy)?merged:c.title,number:i+1};
@@ -185,6 +185,7 @@ function bouquetsFor(channel){
  if(channel.id==='monde')return world.stations;
  if(channel.id==='publicite')return [];
  if(channel.id==='general')return [];
+ if(channel.id==='musique'&&window.YSTVMusicGenres.consolidated)return [];
  if(channel.id==='musique')return window.YSTVMusicGenres.genres.map(g=>({id:g.category,title:'YS Music · '+g.name,description:'YS Music · '+g.name}));
  if(channel.id==='religion_coran')return religion.buckets.filter(b=>b.id==='religion_coran_audio');
  if(channel.id==='religion')return selectedReligiousGroup==='religion_coran'?religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id)):religion.thematicChannels;
@@ -248,7 +249,7 @@ const favoriteEntryTitle=el('span','','★  Mes favoris'),favoriteCount=el('span
 const quickActions=el('div','ystv-quick-actions');quickActions.append(favoriteEntry);channelGrid.append(quickActions);
 // Entrée unique YSR : page audio de premier niveau, au lieu du lecteur vidéo.
 const radioEntry=el('button','channel-card ystv-radio-entry');radioEntry.type='button';
-radioEntry.setAttribute('aria-label','YSR — choisir une station de radio');
+radioEntry.setAttribute('aria-label','YSR — écouter la radio');
 const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-hidden','true');radioEntry.append(radioArt,el('span','ystv-radio-shortcut-name','YSR'));
 radioEntry.addEventListener('click',()=>{const url=new URL('radio/',location.href);if(smartTV)url.searchParams.set('tv','1');location.assign(url.href)});
 const radioShortcutGrid=el('div','ystv-radio-shortcut-grid');radioShortcutGrid.append(radioEntry);quickActions.append(radioShortcutGrid);
@@ -511,5 +512,5 @@ const favoritesCSS=el('style');favoritesCSS.textContent=`
 `;document.head.append(favoritesCSS);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);channelToggle.title='YST — Liste des chaînes';
 ysService?.start(new URLSearchParams(location.search).get('app')==='yst_android'?'yst_android':'yst_web',()=>activeChannel.id,()=>!document.hidden);
-{const id=groups.canonical(new URLSearchParams(location.search).get('channel'));const c=channels.find(c=>c.id===id);if(c&&c.id!=='general')tuneChannel(c,null,false)}
+{const id=window.YSTVMusicGenres.tvRoute(groups.canonical(new URLSearchParams(location.search).get('channel')));const c=channels.find(c=>c.id===id);if(c&&c.id!=='general')tuneChannel(c,null,false)}
 })();

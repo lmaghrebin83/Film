@@ -25,5 +25,11 @@ function applyArt(node,g){
  }
  return true;
 }
-window.YSTVMusicGenres=Object.freeze({genres,extras,categories,byCategory,byStation,normalize,metadata,extraMatches,applyArt});
+// Archivage réversible du 30/12 : les catégories et illustrations restent intactes.
+const consolidated=true;
+const isMusicAntenna=id=>typeof id==='string'&&(id==='musique'||id.startsWith('musique_'));
+const publicTV=id=>!consolidated||!isMusicAntenna(id)||id==='musique';
+const publicRadio=id=>!consolidated||id==='general'||id==='coran';
+const tvRoute=id=>consolidated&&isMusicAntenna(id)?'musique':id;
+window.YSTVMusicGenres=Object.freeze({genres,extras,categories,byCategory,byStation,normalize,metadata,extraMatches,applyArt,consolidated,isMusicAntenna,publicTV,publicRadio,tvRoute});
 })();

@@ -17,11 +17,14 @@ final class RadioCatalog {
     static final String SERVICE="https://younivers-service.neighborlygem16.chatgpt.site";
     static final LinkedHashMap<String,String> DEFAULT_STATIONS=new LinkedHashMap<>();
     static volatile Map<String,String> STATIONS;
+    static final boolean CONSOLIDATED=true;
+    static boolean publicStation(String s){return !CONSOLIDATED||"general".equals(s)||"coran".equals(s);}
     static volatile String appName="YSR";
     static {
         String[][] names={{"general","Généraliste"},{"oriental","Oriental"},{"rap_rnb","Rap & RnB"},{"pop_kpop","Pop & K-Pop"},{"original","Original"},{"generations","Générations"},{"world","World"},{"electro","Electro"},{"rock","Rock"},{"jazz_classique","Jazz & Classique"},{"maroc","Musique marocaine"},{"amazigh","Musique amazighe"},{"gnawa","Gnawa"},{"rai","Raï"},{"reggae","Reggae"},{"afro","Afro"},{"salsa","Salsa"},{"flamenco","Flamenco"},{"country","Country"},{"blues","Blues"},{"soul","Soul"},{"funk","Funk"},{"disco","Disco"},{"chanson_francaise","Chanson française"},{"jazz","Jazz"},{"classique","Classique"},{"info","Info"},{"religion","Religion"},{"detente","Détente"},{"instrumental","Instrumental"},{"coran","Coran"},{"anachid","Anachid"}};
         for(String[] pair:names)DEFAULT_STATIONS.put(pair[0],pair[1]);
-        STATIONS=Collections.unmodifiableMap(new LinkedHashMap<>(DEFAULT_STATIONS));
+        LinkedHashMap<String,String> visible=new LinkedHashMap<>();for(Map.Entry<String,String> e:DEFAULT_STATIONS.entrySet())if(publicStation(e.getKey()))visible.put(e.getKey(),e.getValue());
+        STATIONS=Collections.unmodifiableMap(visible);
     }
     static class Track {
         String id,title,artist,genre,category,station,url;long duration;boolean original,instrumental,ad;int year;
@@ -65,8 +68,8 @@ final class RadioCatalog {
             JSONObject config=new JSONObject(out.toString("UTF-8"));JSONArray rows=config.optJSONArray("radio");if(rows==null||rows.length()>500)return;
             LinkedHashMap<String,String> updated=new LinkedHashMap<>();
             Map<String,JSONObject> entries=new HashMap<>();for(int i=0;i<rows.length();i++){JSONObject x=rows.optJSONObject(i);if(x!=null)entries.put(x.optString("id"),x);}
-            for(Map.Entry<String,String> base:DEFAULT_STATIONS.entrySet()){JSONObject x=entries.get(base.getKey());if(x==null||x.optBoolean("visible",true)||"general".equals(base.getKey())){String t=x==null?base.getValue():x.optString("title",base.getValue());if(t.length()==0||t.length()>75)t=base.getValue();updated.put(base.getKey(),t.replaceFirst("^YSR\\s+",""));}}
-            for(int i=0;i<rows.length();i++){JSONObject x=rows.optJSONObject(i);if(x==null)continue;String id=x.optString("id"),t=x.optString("title");if(id.matches("custom_[a-z0-9]{12}")&&x.optBoolean("custom")&&x.optBoolean("visible",true)&&!t.isEmpty()&&t.length()<=75)updated.put(id,t);}
+            for(Map.Entry<String,String> base:DEFAULT_STATIONS.entrySet()){if(!publicStation(base.getKey()))continue;JSONObject x=entries.get(base.getKey());if(x==null||x.optBoolean("visible",true)||"general".equals(base.getKey())||"coran".equals(base.getKey())){String t=x==null?base.getValue():x.optString("title",base.getValue());if(t.length()==0||t.length()>75)t=base.getValue();updated.put(base.getKey(),t.replaceFirst("^YSR\\s+",""));}}
+            for(int i=0;i<rows.length();i++){JSONObject x=rows.optJSONObject(i);if(x==null)continue;String id=x.optString("id"),t=x.optString("title");if(publicStation(id)&&id.matches("custom_[a-z0-9]{12}")&&x.optBoolean("custom")&&x.optBoolean("visible",true)&&!t.isEmpty()&&t.length()<=75)updated.put(id,t);}
             JSONObject apps=config.optJSONObject("apps");if(apps!=null){String title=apps.optString("radio","YSR");if(title.length()>0&&title.length()<=75)appName=title;}
             STATIONS=Collections.unmodifiableMap(updated);
         }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
@@ -131,6 +134,7 @@ final class RadioCatalog {
     }
     static boolean anyExtra(Track t,String... ids){for(String id:ids)if(extra(id,t))return true;return false;}
     static boolean matches(String s,Track t){
+        if(CONSOLIDATED&&"general".equals(s))return !"coran".equals(t.station)&&!"religion".equals(t.station)&&!t.category.startsWith("religion_coran");
         if("instrumental".equals(s))return t.instrumental;
         if(t.instrumental)return false;
         if(!musical(s))return s.equals(t.station);

@@ -1,0 +1,6 @@
+# Visibilité temporaire des antennes — décision du 30 décembre 2026
+
+- TV : seule l'antenne **YS Music Généraliste** reste publique pour la musique. Toutes les autres catégories musicales et leurs illustrations, ID, fichiers et listes historiques restent intacts. Les anciens liens directs de musique sont raccordés à la généraliste.
+- Radio : **YSR Généraliste** et **YS Coran** uniquement. Toutes les autres stations sont archivées, pas supprimées. Les contenus autorisés des anciennes radios (dont instrumentaux et anachid s'ils existent) rejoignent la généraliste ; les récitations du Coran restent exclusivement séparées.
+- Règle permanente du propriétaire : ne jamais modifier, masquer, supprimer ou mélanger YS Coran, ses 114 sourates ou les chaînes TV du Coran, même lors d'une demande globale concernant les chaînes.
+- Les règles de droits, classification et rotation restent applicables. Aucun média n'a été ajouté ni retiré. Réactiver les spécialisées uniquement après accord explicite du propriétaire : le commutateur consolidated dans music-genres.js (web) et CONSOLIDATED dans RadioCatalog.java (Android) ainsi que la visibilité du registre central devront alors être adaptés. Ne pas modifier les codes des applications ni leurs signatures.

@@ -20,13 +20,13 @@ for(const group of groups.groups)labels[group.id]=group.title;
 // Chaque chaîne thématique utilise exclusivement les programmes publiés de sa catégorie ou de son bouquet.
 const channelParams=new URLSearchParams(location.search);
 const guideOnly=channelParams.get('guide')==='1';
-const rawChannel=groups.canonical(channelParams.get('channel'));
+const rawChannel=window.YSTVMusicGenres.tvRoute(groups.canonical(channelParams.get('channel')));
 const parentChannel=rawChannel===MUSIC_INTL?'musique':rawChannel==='autre'?null:rawChannel;
 const requestedBouquet=channelParams.get('bouquet');
 // Le choix explicite d’une sous-rubrique ne doit pas être redirigé vers sa chaîne fusionnée.
-const requestedChannel=groups.canonical(parentChannel===PAID_AD||parentChannel==='publicite'?'publicite':(groups.byId(parentChannel)?.categories.includes(requestedBouquet)||parentChannel==='musique'&&musicCategories.includes(requestedBouquet))?requestedBouquet:parentChannel);
+const requestedChannel=groups.canonical(parentChannel===PAID_AD||parentChannel==='publicite'?'publicite':(groups.byId(parentChannel)?.categories.includes(requestedBouquet)||parentChannel==='musique'&&!window.YSTVMusicGenres.consolidated&&musicCategories.includes(requestedBouquet))?requestedBouquet:parentChannel);
 if(/^custom_[a-z0-9]{12}$/.test(requestedChannel||''))labels[requestedChannel]='Nouvelle antenne';
-const publicLabel=channelParams.get('label');if(publicLabel&&publicLabel.length<=75&&(!groups.mergedTitles[requestedChannel]||channelParams.get('channel')===requestedChannel)&&Object.prototype.hasOwnProperty.call(labels,requestedChannel))labels[requestedChannel]=publicLabel;
+const publicLabel=channelParams.get('label');if(publicLabel&&publicLabel.length<=75&&!(window.YSTVMusicGenres.consolidated&&requestedChannel==='musique')&&(!groups.mergedTitles[requestedChannel]||channelParams.get('channel')===requestedChannel)&&Object.prototype.hasOwnProperty.call(labels,requestedChannel))labels[requestedChannel]=publicLabel;
 const channelCategory=Object.prototype.hasOwnProperty.call(labels,requestedChannel)?requestedChannel:null;
 const channelTitle=channelCategory?'YST · '+labels[channelCategory]:'YS1';
 // Horloge de diffusion commune : Date HTTPS du serveur, corrigée du délai réseau.
@@ -648,7 +648,7 @@ function themePlanAt(t,all,channel=channelCategory,preview=false){return ensureC
 
 /* Guide en lecture seule : aucune lecture en arrière-plan, aucun changement de chaîne. */
 function programmeGuide(channelId){
- const channel=channelId==='general'||channelId==='autre'?null:channelId===PAID_AD?'publicite':channelId===MUSIC_INTL?'musique':groups.canonical(channelId);
+ const channel=channelId==='general'||channelId==='autre'?null:channelId===PAID_AD?'publicite':channelId===MUSIC_INTL?'musique':window.YSTVMusicGenres.tvRoute(groups.canonical(channelId));
  if(channel!==null&&!Object.prototype.hasOwnProperty.call(labels,channel))return {rows:[],note:'Chaîne indisponible.'};
  const now=broadcastNow(),isActive=channel===channelCategory,rows=[];
  const itemOf=p=>p?.item?.programme||p?.item;
@@ -689,7 +689,7 @@ function programmeGuide(channelId){
 }
 /* Vue hebdomadaire fondée sur le même moteur de diffusion, sans démarrer de média. */
 function weekGuide(channelId,offset=0,full=false){
- const channel=channelId==='general'||channelId==='autre'?null:channelId===PAID_AD?'publicite':channelId===MUSIC_INTL?'musique':groups.canonical(channelId);
+ const channel=channelId==='general'||channelId==='autre'?null:channelId===PAID_AD?'publicite':channelId===MUSIC_INTL?'musique':window.YSTVMusicGenres.tvRoute(groups.canonical(channelId));
  if(channel!==null&&!Object.prototype.hasOwnProperty.call(labels,channel))return {rows:[],note:'Chaîne indisponible.'};
  if(!hasLoaded)return {rows:[],note:'Chargement de la programmation…'};
  const now=broadcastNow(),p=parisParts(now),d=new Date(Date.UTC(p.year,p.month-1,p.day+Math.max(0,Math.min(6,Number(offset)||0))));
