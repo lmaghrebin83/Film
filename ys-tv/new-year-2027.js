@@ -43,7 +43,7 @@ const copy=make('div','ysny-copy');
 const eyebrow=make('div','ysny-eyebrow','YST • NOUVEL AN');
 const number=make('div','ysny-number');
 const subtitle=make('div','ysny-subtitle','avant 2027 · heure de Paris');
-copy.append(eyebrow,number,subtitle);panel.append(canvas,copy);stage.append(panel);
+copy.append(eyebrow,number,subtitle);panel.append(canvas,copy);
 const css=document.createElement('style');css.textContent=`
 .ysny-panel{position:absolute;bottom:clamp(10px,2.4vw,27px);left:clamp(10px,2.4vw,27px);z-index:28;display:flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:60%;padding:clamp(7px,1.3vw,16px) clamp(12px,2vw,24px);border:1px solid #e6bf6599;border-left:3px solid #f4d184;background:linear-gradient(125deg,#06162cec,#102c45f2);border-radius:8px;box-shadow:0 3px 22px #0007;color:#fff4d5;font-family:system-ui,sans-serif;pointer-events:none}
 .ysny-panel[hidden]{display:none!important}
@@ -113,7 +113,7 @@ function paint(time){
 function tick(){
  const now=broadcastNow(),state=phase(now,context()),full=state==='final'||state==='fireworks';
  if(state!==lastPhase){
-  if(state!=='off'){stage.querySelector('.festive-garland')?.remove();const other=stage.querySelector('.ysfest');if(other)other.hidden=true;}
+  if(state!=='off'){stage.querySelector('.festive-garland')?.remove();const other=stage.querySelector('.ysfest');if(other){other.hidden=true;other.remove();}if(!panel.isConnected)stage.append(panel);}else{panel.remove();}
   panel.hidden=state==='off';
   panel.classList.toggle('ysny-full',full);
   panel.classList.toggle('ysny-celebrate',state==='fireworks');
