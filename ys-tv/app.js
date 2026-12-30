@@ -43,7 +43,7 @@ async function syncBroadcastClock(){
 }
 let radioMuted=false;
 try{radioMuted=window.frameElement?.dataset.ysRadioMuted==='true'}catch{}
-let replayMuted=false,audioBlocked=false,playBlocked=false,lastAudioGesture=0;const effectiveMute=()=>replayMuted||radioMuted;const actualMute=()=>effectiveMute()||audioBlocked;
+let replayMuted=false,newYearMuted=false,audioBlocked=false,playBlocked=false,lastAudioGesture=0;const effectiveMute=()=>replayMuted||radioMuted||newYearMuted;const actualMute=()=>effectiveMute()||audioBlocked;
 let youtubeSession=null,directOverlayTimer=null,startupWatchdog=null;
 function clearStartupWatchdog(){clearTimeout(startupWatchdog);startupWatchdog=null;}
 function armStartupWatchdog(token){clearStartupWatchdog();startupWatchdog=setTimeout(()=>{if(token===serial)failure(token)},30000);}
@@ -96,7 +96,7 @@ function setRadioMuted(muted){
   else if(yt)try{if(yt.getPlayerState()===2)yt.playVideo()}catch{}
  }
 }
-window.YSTVAudio={resume:resumeAudio,setRadioMuted};
+window.YSTVAudio={resume:resumeAudio,setRadioMuted,setNewYearMuted(value){newYearMuted=!!value;applyAudio();}};
 playerBox?.addEventListener('click',e=>{if(e.isTrusted)resumeAudio()});
 document.addEventListener('keydown',e=>{if(e.isTrusted&&!e.repeat)resumeAudio()},true);
 // Relayer l'activité de l'iframe sans intercepter les contrôles du lecteur externe.
