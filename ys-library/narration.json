@@ -906,6 +906,234 @@
           "status": "to_prepare"
         }
       ]
+    },
+    {
+      "id": "monde_animal",
+      "title": "Le monde animal",
+      "status": "to_prepare",
+      "source": "le-monde-animal.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "monde_vegetal",
+      "title": "Le monde végétal",
+      "status": "to_prepare",
+      "source": "le-monde-vegetal.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_insectes",
+      "title": "Les insectes",
+      "status": "to_prepare",
+      "source": "les-insectes.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_oiseaux",
+      "title": "Les oiseaux",
+      "status": "to_prepare",
+      "source": "les-oiseaux.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_microbes",
+      "title": "Les microbes",
+      "status": "to_prepare",
+      "source": "les-microbes.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "les_dinosaures",
+      "title": "Les dinosaures",
+      "status": "to_prepare",
+      "source": "les-dinosaures.html",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     }
   ],
   "languages": [

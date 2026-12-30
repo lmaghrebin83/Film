@@ -15,6 +15,12 @@
     "les_humains": "les-humains/humains-couverture.webp",
     "la_physique": "la-physique/physique-couverture.webp",
     "la_chimie": "la-chimie/chimie-couverture.webp",
-    "les_oceans": "les-oceans/oceans-couverture.webp"
+    "les_oceans": "les-oceans/oceans-couverture.webp",
+    "monde_animal": "le-monde-animal/animal-cover.webp",
+    "monde_vegetal": "le-monde-vegetal/vegetal-cover.webp",
+    "les_insectes": "les-insectes/insectes-cover.webp",
+    "les_oiseaux": "les-oiseaux/oiseaux-cover.webp",
+    "les_microbes": "les-microbes/microbes-cover.webp",
+    "les_dinosaures": "les-dinosaures/dinosaures-cover.webp"
   }
 }
