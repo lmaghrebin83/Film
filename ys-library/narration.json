@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "defaultNarrator": {
+    "name": "Lina",
+    "language": "fr-FR",
+    "mode": "recorded",
+    "format": "mp3"
+  },
+  "policy": "Tous les livres YSL, existants et futurs, utilisent exclusivement la voix française de Lina déjà validée. Enregistrer le texte intégral de chaque chapitre, sans dépendance à la synthèse vocale de l’appareil. Ne pas annoncer une version audio tant que ses MP3 ne sont pas publiés et vérifiés. Ne pas remplacer le texte original, ne pas modifier les sites sources.",
+  "books": [
+    {
+      "id": "malediction_du_temps",
+      "title": "La Malédiction du Temps",
+      "status": "recorded",
+      "reader": "la-malediction-du-temps.html?audio=1",
+      "chapters": [
+        {
+          "id": "prologue",
+          "audio": "malediction-du-temps/audio/prologue.mp3"
+        },
+        {
+          "id": "chapitre-1",
+          "audio": "malediction-du-temps/audio/chapitre-1.mp3"
+        },
+        {
+          "id": "chapitre-2",
+          "audio": "malediction-du-temps/audio/chapitre-2.mp3"
+        },
+        {
+          "id": "chapitre-3",
+          "audio": "malediction-du-temps/audio/chapitre-3.mp3"
+        },
+        {
+          "id": "chapitre-4",
+          "audio": "malediction-du-temps/audio/chapitre-4.mp3"
+        },
+        {
+          "id": "epilogue",
+          "audio": "malediction-du-temps/audio/epilogue.mp3"
+        }
+      ]
+    },
+    {
+      "id": "you_space",
+      "title": "YOU Space",
+      "status": "to_prepare",
+      "source": "https://bible-officielle-you-space.neighborlygem16.chatgpt.site/#textes/roman"
+    },
+    {
+      "id": "atlas",
+      "title": "Univers Atlas",
+      "status": "to_prepare",
+      "source": "https://univers-atlas.neighborlygem16.chatgpt.site/"
+    },
+    {
+      "id": "abdellah",
+      "title": "Abdellah",
+      "status": "to_prepare",
+      "source": "https://abdellah.neighborlygem16.chatgpt.site/"
+    },
+    {
+      "id": "livre_intemporel",
+      "title": "Le Livre intemporel",
+      "status": "to_prepare",
+      "source": "https://le-livre-intemporel.neighborlygem16.chatgpt.site/"
+    }
+  ]
+}
