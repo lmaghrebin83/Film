@@ -421,6 +421,10 @@ function arrangeStations(){const order=radioOrder?.personal(defaultRadioOrder)||
 arrangeStations();if(radioOrder)radioOrder.official(defaultRadioOrder).then(result=>{if(result.ok){publicRadioOrder=result.order;arrangeStations()}});
 
 /* Mode télécommande YSR : activé seulement sur TV ou avec ?tv=1. */
+const embeddedFromYST=new URLSearchParams(location.search).get('embedded')==='yst'&&window.parent!==window;
+const returnToYST=()=>{if(embeddedFromYST){window.parent.postMessage({type:'ystv-radio-return'},location.origin);return true}return false};
+const tvShortcut=document.querySelector('.ysr-tv-shortcut');
+if(embeddedFromYST)tvShortcut?.addEventListener('click',e=>{e.preventDefault();returnToYST()});
 const tvModeParam=new URLSearchParams(location.search).get('tv');
 const radioTV=tvModeParam==='1'||(tvModeParam!=='0'&&/\bAFT[A-Z0-9]*\b|Fire\s?TV|Android TV|Google\s?TV|Smart[- ]?TV|HbbTV|Tizen|WebOS|Web0S|NetCast|BRAVIA|Viera|Roku|TV Safari|TV;|MStar|Hisense|VIDAA|Ironmax/i.test(navigator.userAgent||''));
 if(radioTV){
@@ -507,7 +511,7 @@ if(radioTV){
    if(['ArrowLeft','ArrowRight','Tab','Favorites'].includes(key)){stop();return}
    return;
   }
-  if(back){if(favoritesOnly){stop();toggleFavorites()}else if($('programmes').open){stop();$('programmes').open=false;focus(guideButton)}else if(document.activeElement!==buttons.get(selected.id)?.button){stop();focus(buttons.get(selected.id)?.button)}return}
+  if(back){if(favoritesOnly){stop();toggleFavorites()}else if($('programmes').open){stop();$('programmes').open=false;focus(guideButton)}else if(embeddedFromYST){stop();returnToYST()}else if(document.activeElement!==buttons.get(selected.id)?.button){stop();focus(buttons.get(selected.id)?.button)}return}
   if(key==='Guide'){stop();if(!e.repeat)openRadioGuide();return}
   if(key==='Favorites'){stop();if(!e.repeat)toggleFavorites();return}
   if(['ChannelUp','ChannelDown','PageUp','PageDown','+','-'].includes(key)){stop();zapRadio(['ChannelUp','PageUp','+'].includes(key)?1:-1);return}
@@ -517,6 +521,7 @@ if(radioTV){
  paintFavorites();focus(buttons.get(selected.id)?.button);
 }
 
+if(embeddedFromYST)window.parent.postMessage({type:'ystv-radio-ready'},location.origin);
 window.addEventListener('pageshow',()=>{arrangeStations();radioTick(true)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radioTick(true)});
 window.addEventListener('storage',e=>{if(e.key===radioOrder?.key)arrangeStations()});
@@ -581,4 +586,4 @@ button.addEventListener('click',async()=>{
 });
 if('serviceWorker' in navigator){navigator.serviceWorker.register(new URL('radio/sw.js',document.baseURI),{scope:new URL('radio/',document.baseURI).href,updateViaCache:'none'}).catch(console.error)}
 })();
-</script><script src="app-updates.js?v=2026123001" data-app="ysr" data-version="2026123002"></script></body></html>
+</script><script src="app-updates.js?v=2026123001" data-app="ysr" data-version="2026123003"></script></body></html>
