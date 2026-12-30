@@ -18,23 +18,23 @@ final class RadioCatalog {
     static final LinkedHashMap<String,String> DEFAULT_STATIONS=new LinkedHashMap<>();
     static volatile Map<String,String> STATIONS;
     static final boolean CONSOLIDATED=true;
-    static boolean publicStation(String s){return !CONSOLIDATED||"general".equals(s)||"coran".equals(s);}
+    static boolean publicStation(String s){return !CONSOLIDATED||"general".equals(s)||"info".equals(s)||"coran".equals(s);}
     static volatile String appName="YSR";
     static {
-        String[][] names={{"general","Généraliste"},{"oriental","Oriental"},{"rap_rnb","Rap & RnB"},{"pop_kpop","Pop & K-Pop"},{"original","Original"},{"generations","Générations"},{"world","World"},{"electro","Electro"},{"rock","Rock"},{"jazz_classique","Jazz & Classique"},{"maroc","Musique marocaine"},{"amazigh","Musique amazighe"},{"gnawa","Gnawa"},{"rai","Raï"},{"reggae","Reggae"},{"afro","Afro"},{"salsa","Salsa"},{"flamenco","Flamenco"},{"country","Country"},{"blues","Blues"},{"soul","Soul"},{"funk","Funk"},{"disco","Disco"},{"chanson_francaise","Chanson française"},{"jazz","Jazz"},{"classique","Classique"},{"info","Info"},{"religion","Religion"},{"detente","Détente"},{"instrumental","Instrumental"},{"coran","Coran"},{"anachid","Anachid"}};
+        String[][] names={{"general","Music"},{"oriental","Oriental"},{"rap_rnb","Rap & RnB"},{"pop_kpop","Pop & K-Pop"},{"original","Original"},{"generations","Générations"},{"world","World"},{"electro","Electro"},{"rock","Rock"},{"jazz_classique","Jazz & Classique"},{"maroc","Musique marocaine"},{"amazigh","Musique amazighe"},{"gnawa","Gnawa"},{"rai","Raï"},{"reggae","Reggae"},{"afro","Afro"},{"salsa","Salsa"},{"flamenco","Flamenco"},{"country","Country"},{"blues","Blues"},{"soul","Soul"},{"funk","Funk"},{"disco","Disco"},{"chanson_francaise","Chanson française"},{"jazz","Jazz"},{"classique","Classique"},{"info","Info"},{"religion","Religion"},{"detente","Détente"},{"instrumental","Instrumental"},{"coran","Coran"},{"anachid","Anachid"}};
         for(String[] pair:names)DEFAULT_STATIONS.put(pair[0],pair[1]);
         LinkedHashMap<String,String> visible=new LinkedHashMap<>();for(Map.Entry<String,String> e:DEFAULT_STATIONS.entrySet())if(publicStation(e.getKey()))visible.put(e.getKey(),e.getValue());
         STATIONS=Collections.unmodifiableMap(visible);
     }
     static class Track {
-        String id,title,artist,genre,category,station,url;long duration;boolean original,instrumental,ad;int year;
+        String id,title,artist,genre,category,station,url;long duration;boolean original,instrumental,ad;int year,quranOrder;
         Track(JSONObject x,String station,String category,String url,boolean ad){
             id=x.optString("id");title=x.optString("title");artist=x.optString("artist",x.optString("artistName",x.optString("artist_name")));genre=x.optString("genre")+" "+x.optString("musicGenre")+" "+x.optString("music_genre");
             this.category=category;this.station=station;this.url=url;this.ad=ad;
             duration=Math.round(x.optDouble("durationSeconds",x.optDouble("duration",0))*1000);original=x.optBoolean("ownerOriginal")||x.optBoolean("isOriginal");
             String tags=x.optString("tags");String m=norm(title+" "+genre+" "+x.optString("generationSource")+" "+x.optString("vocalType")+" "+tags);
             instrumental="instrumental".equals(station)||x.optBoolean("instrumental")||(x.has("hasVocals")&&!x.optBoolean("hasVocals",true))||id.startsWith("ystv-ys-studio-")||m.matches(".*\\b(instrumental(e|es|s)?|karaoke|sans voix|sans paroles|no vocals|backing track|type beat|piano solo)\\b.*");
-            year=x.optInt("releaseYear",x.optInt("release_year",x.optInt("year")));
+            year=x.optInt("releaseYear",x.optInt("release_year",x.optInt("year")));quranOrder=x.optInt("quranOrder");
         }
         String key(){return norm(title)+"|"+norm(artist);}
     }
@@ -68,7 +68,7 @@ final class RadioCatalog {
             JSONObject config=new JSONObject(out.toString("UTF-8"));JSONArray rows=config.optJSONArray("radio");if(rows==null||rows.length()>500)return;
             LinkedHashMap<String,String> updated=new LinkedHashMap<>();
             Map<String,JSONObject> entries=new HashMap<>();for(int i=0;i<rows.length();i++){JSONObject x=rows.optJSONObject(i);if(x!=null)entries.put(x.optString("id"),x);}
-            for(Map.Entry<String,String> base:DEFAULT_STATIONS.entrySet()){if(!publicStation(base.getKey()))continue;JSONObject x=entries.get(base.getKey());if(x==null||x.optBoolean("visible",true)||"general".equals(base.getKey())||"coran".equals(base.getKey())){String t=x==null?base.getValue():x.optString("title",base.getValue());if(t.length()==0||t.length()>75)t=base.getValue();updated.put(base.getKey(),t.replaceFirst("^YSR\\s+",""));}}
+            for(Map.Entry<String,String> base:DEFAULT_STATIONS.entrySet()){if(!publicStation(base.getKey()))continue;JSONObject x=entries.get(base.getKey());if(CONSOLIDATED||x==null||x.optBoolean("visible",true)){String t=CONSOLIDATED||x==null?base.getValue():x.optString("title",base.getValue());if(t.length()==0||t.length()>75)t=base.getValue();updated.put(base.getKey(),t.replaceFirst("^YSR\\s+",""));}}
             for(int i=0;i<rows.length();i++){JSONObject x=rows.optJSONObject(i);if(x==null)continue;String id=x.optString("id"),t=x.optString("title");if(publicStation(id)&&id.matches("custom_[a-z0-9]{12}")&&x.optBoolean("custom")&&x.optBoolean("visible",true)&&!t.isEmpty()&&t.length()<=75)updated.put(id,t);}
             JSONObject apps=config.optJSONObject("apps");if(apps!=null){String title=apps.optString("radio","YSR");if(title.length()>0&&title.length()<=75)appName=title;}
             STATIONS=Collections.unmodifiableMap(updated);
@@ -100,6 +100,21 @@ final class RadioCatalog {
                 }
             }catch(Exception ignored){}
         }
+        // Réutilise les 114 références déjà publiées sur la radio web, sans ajout de récitation.
+        try {
+            JSONArray list=fetch("quran-radio.json").getJSONArray("items");
+            ArrayList<Track> quran=new ArrayList<>();
+            if(list.length()!=114)throw new IOException("Catalogue Coran incomplet");
+            for(int k=0;k<list.length();k++){
+                JSONObject x=list.getJSONObject(k);String url=x.getString("url");
+                URI u=new URI(url);
+                if(x.optInt("quranOrder")!=k+1||!"coran".equals(x.optString("station"))||!x.optBoolean("published")||!legal(x)||!"CC0 1.0".equals(x.optString("license"))||!"https".equals(u.getScheme())||!"upload.wikimedia.org".equals(u.getHost())||!u.getPath().startsWith("/wikipedia/commons/"))throw new IOException("Référence Coran invalide");
+                Track t=new Track(x,"coran","religion_coran_audio",url,false);
+                if(t.duration<=0||t.duration>86400000)throw new IOException("Durée Coran invalide");
+                quran.add(t);
+            }
+            c.tracks.addAll(quran);success++;
+        }catch(Exception ignored){}
         if(success==0)throw new IOException("Catalogue inaccessible");
         try {
             long sent=System.currentTimeMillis();HttpURLConnection con=(HttpURLConnection)new URL(BASE+"clock.json?t="+sent).openConnection();con.setConnectTimeout(2000);con.setReadTimeout(2000);con.setUseCaches(false);
@@ -134,7 +149,8 @@ final class RadioCatalog {
     }
     static boolean anyExtra(Track t,String... ids){for(String id:ids)if(extra(id,t))return true;return false;}
     static boolean matches(String s,Track t){
-        if(CONSOLIDATED&&"general".equals(s))return !"coran".equals(t.station)&&!"religion".equals(t.station)&&!t.category.startsWith("religion_coran");
+        if("coran".equals(s))return "coran".equals(t.station)&&t.quranOrder>=1&&t.quranOrder<=114;
+        if(CONSOLIDATED&&"general".equals(s))return !"info".equals(t.station)&&!"coran".equals(t.station)&&!"religion".equals(t.station)&&!t.category.startsWith("religion_coran");
         if("instrumental".equals(s))return t.instrumental;
         if(t.instrumental)return false;
         if(!musical(s))return s.equals(t.station);
@@ -157,7 +173,9 @@ final class RadioCatalog {
     static long period(long now){return Math.floorDiv(Instant.ofEpochMilli(now).atZone(PARIS).toLocalDate().toEpochDay()-PERIOD_ANCHOR.toEpochDay(),3);}
     List<Track> queue(String station,long now){
         LinkedHashMap<String,Track> distinct=new LinkedHashMap<>();for(Track t:tracks)if(matches(station,t))distinct.putIfAbsent(t.key(),t);
-        ArrayList<Track> ordered=new ArrayList<>(distinct.values());String channel=musical(station)?category(station):station;
+        ArrayList<Track> ordered=new ArrayList<>(distinct.values());
+        if("coran".equals(station)){ordered.sort(Comparator.comparingInt(t->t.quranOrder));return ordered.size()==114?ordered:Collections.emptyList();}
+        String channel=musical(station)?category(station):station;
         ordered.sort((a,b)->{int cmp=Long.compare(hash(channel+"|"+a.key()),hash(channel+"|"+b.key()));return cmp!=0?cmp:a.key().compareTo(b.key());});
         int n=ordered.size();if(n==0)return ordered;
         boolean music=musical(station)||"instrumental".equals(station);int count=n;

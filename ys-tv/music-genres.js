@@ -29,7 +29,7 @@ function applyArt(node,g){
 const consolidated=true;
 const isMusicAntenna=id=>typeof id==='string'&&(id==='musique'||id.startsWith('musique_'));
 const publicTV=id=>!consolidated||!isMusicAntenna(id)||id==='musique';
-const publicRadio=id=>!consolidated||id==='general'||id==='coran';
+const publicRadio=id=>!consolidated||id==='general'||id==='info'||id==='coran';
 const tvRoute=id=>consolidated&&isMusicAntenna(id)?'musique':id;
 window.YSTVMusicGenres=Object.freeze({genres,extras,categories,byCategory,byStation,normalize,metadata,extraMatches,applyArt,consolidated,isMusicAntenna,publicTV,publicRadio,tvRoute});
 })();

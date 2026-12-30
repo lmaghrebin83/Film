@@ -2,6 +2,10 @@
   "version": 1,
   "order": [
     "general",
+    "info",
+    "coran"
+  ],
+  "archivedOrder": [
     "oriental",
     "rap_rnb",
     "pop_kpop",
@@ -27,7 +31,6 @@
     "chanson_francaise",
     "jazz",
     "classique",
-    "info",
     "religion",
     "detente"
   ]
