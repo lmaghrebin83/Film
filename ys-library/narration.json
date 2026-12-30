@@ -544,13 +544,47 @@
     {
       "id": "univers",
       "title": "L’Univers",
-      "status": "to_prepare",
+      "status": "recorded",
       "source": "l-univers.html",
       "audioVariants": [
         {
           "narrator": "lina",
           "language": "fr-FR",
-          "status": "to_prepare"
+          "status": "recorded",
+          "chapters": [
+            {
+              "id": "part-0",
+              "audio": "l-univers/audio/lina/fr/part-0.mp3"
+            },
+            {
+              "id": "part-1",
+              "audio": "l-univers/audio/lina/fr/part-1.mp3"
+            },
+            {
+              "id": "part-2",
+              "audio": "l-univers/audio/lina/fr/part-2.mp3"
+            },
+            {
+              "id": "part-3",
+              "audio": "l-univers/audio/lina/fr/part-3.mp3"
+            },
+            {
+              "id": "part-4",
+              "audio": "l-univers/audio/lina/fr/part-4.mp3"
+            },
+            {
+              "id": "part-5",
+              "audio": "l-univers/audio/lina/fr/part-5.mp3"
+            },
+            {
+              "id": "part-6",
+              "audio": "l-univers/audio/lina/fr/part-6.mp3"
+            },
+            {
+              "id": "part-7",
+              "audio": "l-univers/audio/lina/fr/part-7.mp3"
+            }
+          ]
         },
         {
           "narrator": "lina",
@@ -577,18 +611,87 @@
           "language": "ar",
           "status": "to_prepare"
         }
+      ],
+      "reader": "l-univers.html?audio=1",
+      "chapters": [
+        {
+          "id": "part-0",
+          "audio": "l-univers/audio/lina/fr/part-0.mp3"
+        },
+        {
+          "id": "part-1",
+          "audio": "l-univers/audio/lina/fr/part-1.mp3"
+        },
+        {
+          "id": "part-2",
+          "audio": "l-univers/audio/lina/fr/part-2.mp3"
+        },
+        {
+          "id": "part-3",
+          "audio": "l-univers/audio/lina/fr/part-3.mp3"
+        },
+        {
+          "id": "part-4",
+          "audio": "l-univers/audio/lina/fr/part-4.mp3"
+        },
+        {
+          "id": "part-5",
+          "audio": "l-univers/audio/lina/fr/part-5.mp3"
+        },
+        {
+          "id": "part-6",
+          "audio": "l-univers/audio/lina/fr/part-6.mp3"
+        },
+        {
+          "id": "part-7",
+          "audio": "l-univers/audio/lina/fr/part-7.mp3"
+        }
       ]
     },
     {
       "id": "mathematiques",
       "title": "Les Mathématiques",
-      "status": "to_prepare",
+      "status": "recorded",
       "source": "les-mathematiques.html",
       "audioVariants": [
         {
           "narrator": "lina",
           "language": "fr-FR",
-          "status": "to_prepare"
+          "status": "recorded",
+          "chapters": [
+            {
+              "id": "part-0",
+              "audio": "les-mathematiques/audio/lina/fr/part-0.mp3"
+            },
+            {
+              "id": "part-1",
+              "audio": "les-mathematiques/audio/lina/fr/part-1.mp3"
+            },
+            {
+              "id": "part-2",
+              "audio": "les-mathematiques/audio/lina/fr/part-2.mp3"
+            },
+            {
+              "id": "part-3",
+              "audio": "les-mathematiques/audio/lina/fr/part-3.mp3"
+            },
+            {
+              "id": "part-4",
+              "audio": "les-mathematiques/audio/lina/fr/part-4.mp3"
+            },
+            {
+              "id": "part-5",
+              "audio": "les-mathematiques/audio/lina/fr/part-5.mp3"
+            },
+            {
+              "id": "part-6",
+              "audio": "les-mathematiques/audio/lina/fr/part-6.mp3"
+            },
+            {
+              "id": "part-7",
+              "audio": "les-mathematiques/audio/lina/fr/part-7.mp3"
+            }
+          ]
         },
         {
           "narrator": "lina",
@@ -614,6 +717,41 @@
           "narrator": "adam",
           "language": "ar",
           "status": "to_prepare"
+        }
+      ],
+      "reader": "les-mathematiques.html?audio=1",
+      "chapters": [
+        {
+          "id": "part-0",
+          "audio": "les-mathematiques/audio/lina/fr/part-0.mp3"
+        },
+        {
+          "id": "part-1",
+          "audio": "les-mathematiques/audio/lina/fr/part-1.mp3"
+        },
+        {
+          "id": "part-2",
+          "audio": "les-mathematiques/audio/lina/fr/part-2.mp3"
+        },
+        {
+          "id": "part-3",
+          "audio": "les-mathematiques/audio/lina/fr/part-3.mp3"
+        },
+        {
+          "id": "part-4",
+          "audio": "les-mathematiques/audio/lina/fr/part-4.mp3"
+        },
+        {
+          "id": "part-5",
+          "audio": "les-mathematiques/audio/lina/fr/part-5.mp3"
+        },
+        {
+          "id": "part-6",
+          "audio": "les-mathematiques/audio/lina/fr/part-6.mp3"
+        },
+        {
+          "id": "part-7",
+          "audio": "les-mathematiques/audio/lina/fr/part-7.mp3"
         }
       ]
     },
