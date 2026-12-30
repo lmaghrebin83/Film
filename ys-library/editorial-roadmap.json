@@ -1,0 +1,158 @@
+{
+  "target": 100,
+  "note": "Programme éditorial proposé. Seuls les titres intégrés au catalogue sont disponibles ; les titres en projet ne sont pas publiés. Les éditions audio sont suivies séparément.",
+  "collections": [
+    {
+      "title": "Sciences et découvertes",
+      "published": [
+        "Moi, la Vie",
+        "Moi, la Terre",
+        "Les Cellules",
+        "Le Système solaire",
+        "L’Univers",
+        "Les Mathématiques",
+        "Les Humains",
+        "La Physique",
+        "La Chimie",
+        "Les Océans"
+      ],
+      "planned": [
+        "Le monde animal",
+        "Le monde végétal",
+        "Les insectes",
+        "Les oiseaux",
+        "Les microbes",
+        "Les dinosaures",
+        "La génétique",
+        "Le cerveau et la mémoire",
+        "Le climat",
+        "Les fossiles et le temps géologique",
+        "Les étoiles",
+        "Les trous noirs",
+        "Les exoplanètes",
+        "La lumière et les couleurs"
+      ]
+    },
+    {
+      "title": "Histoire et civilisations",
+      "published": [],
+      "planned": [
+        "L’Égypte antique",
+        "La Mésopotamie",
+        "La Grèce antique",
+        "L’Empire romain",
+        "Les civilisations mayas",
+        "Les Incas",
+        "L’histoire du Maroc",
+        "L’histoire de France",
+        "Les grandes civilisations musulmanes",
+        "Les routes de la soie",
+        "Les royaumes d’Afrique",
+        "Les Vikings",
+        "Les grands explorateurs",
+        "La naissance des villes",
+        "La révolution industrielle"
+      ]
+    },
+    {
+      "title": "Science-fiction et fantastique",
+      "published": [
+        "YOU Space",
+        "Univers Atlas",
+        "La Malédiction du Temps"
+      ],
+      "planned": [
+        "Les Mondes parallèles",
+        "Les Voyageurs du temps",
+        "La Dernière civilisation",
+        "L’Humanité en l’an 10 000",
+        "Les Secrets de l’espace-temps",
+        "Le Signal silencieux",
+        "La Ville sous les étoiles",
+        "Le Dernier message de la Terre",
+        "Le Monde de verre",
+        "Les Archives de l’infini",
+        "Le Jardin des planètes",
+        "La Porte de minuit"
+      ]
+    },
+    {
+      "title": "Spiritualité et religions",
+      "published": [
+        "Le Livre intemporel"
+      ],
+      "planned": [
+        "L’Histoire des prophètes",
+        "Les Grandes religions du monde",
+        "La Philosophie",
+        "La Sagesse à travers les siècles",
+        "Les Mystères de l’existence",
+        "L’Héritage des manuscrits",
+        "Les Chemins de la paix",
+        "Les Traditions et fêtes religieuses",
+        "Le Voyage intérieur",
+        "La Foi et les questions du monde"
+      ]
+    },
+    {
+      "title": "Géographie et voyages",
+      "published": [],
+      "planned": [
+        "Les Continents",
+        "Les Pays du monde",
+        "Les Merveilles naturelles",
+        "Les Peuples et leurs traditions",
+        "Les Déserts",
+        "Les Grandes forêts",
+        "Les Fleuves du monde",
+        "La Méditerranée",
+        "Les Îles et archipels"
+      ]
+    },
+    {
+      "title": "Jeunesse",
+      "published": [],
+      "planned": [
+        "Les Contes du monde",
+        "Les Aventures extraordinaires",
+        "Les Petites découvertes scientifiques",
+        "Les Histoires du soir",
+        "Les Fables et leurs morales",
+        "Le Petit explorateur du ciel",
+        "Le Voyage d’une goutte d’eau",
+        "Le Royaume des animaux",
+        "L’École des inventeurs",
+        "Les Amis de la forêt"
+      ]
+    },
+    {
+      "title": "Romans et histoires humaines",
+      "published": [
+        "Abdellah"
+      ],
+      "planned": [
+        "Le Café des retrouvailles",
+        "Une Lettre à demain",
+        "L’Enquête du vieux quai",
+        "Le Mystère de la maison bleue",
+        "Les chemins de l’exil",
+        "La Lumière du retour",
+        "Le Secret de la vallée",
+        "Un Été à Meknès"
+      ]
+    },
+    {
+      "title": "Technologies et savoir-faire",
+      "published": [],
+      "planned": [
+        "Les Grandes inventions",
+        "L’Informatique",
+        "L’Intelligence artificielle",
+        "La Robotique",
+        "La Mécanique",
+        "L’Énergie",
+        "L’Architecture"
+      ]
+    }
+  ]
+}

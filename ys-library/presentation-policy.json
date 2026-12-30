@@ -12,6 +12,9 @@
     "systeme_solaire": "le-systeme-solaire/solaire-couverture.webp",
     "univers": "l-univers/univers-couverture.webp",
     "mathematiques": "les-mathematiques/maths-couverture.webp",
-    "les_humains": "les-humains/humains-couverture.webp"
+    "les_humains": "les-humains/humains-couverture.webp",
+    "la_physique": "la-physique/physique-couverture.webp",
+    "la_chimie": "la-chimie/chimie-couverture.webp",
+    "les_oceans": "les-oceans/oceans-couverture.webp"
   }
 }
