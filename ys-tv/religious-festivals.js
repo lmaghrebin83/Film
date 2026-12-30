@@ -6,7 +6,7 @@
    Maghrib : mêmes coordonnées et méthode AlAdhan 12 que prayer.js. */
 (function(){
 'use strict';
-const DAY=86400000, ZONE='Europe/Paris', DAYFMT=new Intl.DateTimeFormat('fr-FR',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const DAY=86400000, FESTIVE_LEAD_DAYS=7, ZONE='Europe/Paris', DAYFMT=new Intl.DateTimeFormat('fr-FR',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const parts=(fmt,d)=>Object.fromEntries(fmt.formatToParts(d).map(p=>[p.type,p.value]));
 const key=d=>d.toISOString().slice(0,10),date=k=>new Date(k+'T12:00:00Z'),add=(d,n)=>new Date(d.getTime()+n*DAY),pad=n=>String(n).padStart(2,'0');
 const civil=now=>{const p=parts(DAYFMT,new Date(now));return p.year+'-'+p.month+'-'+p.day};
@@ -27,41 +27,41 @@ function sunset(k){ // Coucher du soleil estimé (degrés, algorithme NOAA simpl
  const h=Math.acos(cosH)/r/15,ut=((h+ra-.06571*t-6.622-lng)%24+24)%24;return Date.parse(k+'T00:00:00Z')+Math.round(ut*3600000/60000)*60000;
 }
 function eventCalendar(y){
- const list=[];const put=(d,id,title,tradition,opts={})=>{const k=key(d);if(!k.startsWith(y+'-'))return;list.push({date:k,id,title,tradition,days:1,lead:3,evening:false,solemn:false,major:false,certainty:'Calendrier civil',...opts});};
+ const list=[];const put=(d,id,title,tradition,opts={})=>{const k=key(d);if(!k.startsWith(y+'-'))return;list.push({date:k,id,title,tradition,days:1,evening:false,solemn:false,major:false,certainty:'Calendrier civil',...opts});};
  const C=(d,id,title,opts)=>put(d,id,title,'christian',opts),E=easter(y),O=orthodox(y);
- for(const [offset,id,title,major,solemn] of [[-46,'careme','Mercredi des Cendres — Carême',false,true],[-7,'rameaux','Dimanche des Rameaux',false,false],[-3,'jeudi-saint','Jeudi saint',false,true],[-2,'vendredi-saint','Vendredi saint',false,true],[0,'paques','Pâques',true,false],[39,'ascension','Ascension',true,false],[49,'pentecote','Pentecôte',true,false],[63,'fete-dieu','Fête-Dieu',false,false],[68,'sacre-coeur','Sacré-Cœur',false,false]])C(add(E,offset),id,title,{major,solemn,lead:major?7:3});
- for(const [m,d,id,title,major,solemn] of [[1,1,'marie','Sainte Marie, Mère de Dieu',false,false],[2,2,'chandeleur','Chandeleur',false,false],[3,19,'saint-joseph','Saint Joseph',false,false],[3,25,'annonciation','Annonciation',false,false],[6,24,'saint-jean','Nativité de saint Jean-Baptiste',false,false],[6,29,'pierre-paul','Saint Pierre et saint Paul',false,false],[8,15,'assomption','Assomption',true,false],[11,1,'toussaint','Toussaint',true,false],[11,2,'defunts','Commémoration des défunts',false,true],[12,24,'veille-noel','Veillée de Noël',false,false],[12,25,'noel','Noël',true,false]]){let dt=dmy(y,m,d);if(id==='saint-joseph'&&dt>=add(E,-7)&&dt<=add(E,-1))dt=add(E,-8);else if(id==='saint-joseph'&&dt.getUTCDay()===0)dt=add(dt,1);if(id==='annonciation'&&dt>=add(E,-7)&&dt<=add(E,7))dt=add(E,8);else if(id==='annonciation'&&dt.getUTCDay()===0)dt=add(dt,1);C(dt,id,title,{major,solemn,lead:major?7:3});}
+ for(const [offset,id,title,major,solemn] of [[-46,'careme','Mercredi des Cendres — Carême',false,true],[-7,'rameaux','Dimanche des Rameaux',false,false],[-3,'jeudi-saint','Jeudi saint',false,true],[-2,'vendredi-saint','Vendredi saint',false,true],[0,'paques','Pâques',true,false],[39,'ascension','Ascension',true,false],[49,'pentecote','Pentecôte',true,false],[63,'fete-dieu','Fête-Dieu',false,false],[68,'sacre-coeur','Sacré-Cœur',false,false]])C(add(E,offset),id,title,{major,solemn});
+ for(const [m,d,id,title,major,solemn] of [[1,1,'marie','Sainte Marie, Mère de Dieu',false,false],[2,2,'chandeleur','Chandeleur',false,false],[3,19,'saint-joseph','Saint Joseph',false,false],[3,25,'annonciation','Annonciation',false,false],[6,24,'saint-jean','Nativité de saint Jean-Baptiste',false,false],[6,29,'pierre-paul','Saint Pierre et saint Paul',false,false],[8,15,'assomption','Assomption',true,false],[11,1,'toussaint','Toussaint',true,false],[11,2,'defunts','Commémoration des défunts',false,true],[12,24,'veille-noel','Veillée de Noël',false,false],[12,25,'noel','Noël',true,false]]){let dt=dmy(y,m,d);if(id==='saint-joseph'&&dt>=add(E,-7)&&dt<=add(E,-1))dt=add(E,-8);else if(id==='saint-joseph'&&dt.getUTCDay()===0)dt=add(dt,1);if(id==='annonciation'&&dt>=add(E,-7)&&dt<=add(E,7))dt=add(E,8);else if(id==='annonciation'&&dt.getUTCDay()===0)dt=add(dt,1);C(dt,id,title,{major,solemn});}
  C(sunday(dmy(y,1,2)),'epiphanie','Épiphanie',{major:false});C(sunday(dmy(y,11,27)),'avent','Premier dimanche de l’Avent',{major:false});
- for(const [offset,id,title,major,solemn] of [[-48,'careme-orthodoxe','Grand Carême orthodoxe',false,true],[-7,'rameaux-orthodoxes','Rameaux orthodoxes',false,false],[-2,'vendredi-orthodoxe','Vendredi saint orthodoxe',false,true],[0,'paques-orthodoxes','Pâques orthodoxes',true,false],[39,'ascension-orthodoxe','Ascension orthodoxe',false,false],[49,'pentecote-orthodoxe','Pentecôte orthodoxe',false,false]])if(key(add(O,offset))!==key(add(E,offset)))C(add(O,offset),id,title,{major,solemn,lead:major?7:3});
- C(dmy(y,1,7),'noel-orthodoxe','Noël (calendrier julien)',{major:true,lead:7});
+ for(const [offset,id,title,major,solemn] of [[-48,'careme-orthodoxe','Grand Carême orthodoxe',false,true],[-7,'rameaux-orthodoxes','Rameaux orthodoxes',false,false],[-2,'vendredi-orthodoxe','Vendredi saint orthodoxe',false,true],[0,'paques-orthodoxes','Pâques orthodoxes',true,false],[39,'ascension-orthodoxe','Ascension orthodoxe',false,false],[49,'pentecote-orthodoxe','Pentecôte orthodoxe',false,false]])if(key(add(O,offset))!==key(add(E,offset)))C(add(O,offset),id,title,{major,solemn});
+ C(dmy(y,1,7),'noel-orthodoxe','Noël (calendrier julien)',{major:true});
  for(let d=dmy(y,1,1);d.getUTCFullYear()===y;d=add(d,1)){
   const k=key(d),h=HIJRI?parts(HIJRI,d):{},m=+h.month,n=+h.day;
   const I=(id,title,opts={})=>put(d,id,title,'muslim',{certainty:'Date lunaire indicative',evening:true,...opts});
-  if(OVERRIDES[k]){const v=OVERRIDES[k];I(v.id,v.title,{days:v.days,major:true,lead:v.id==='ramadan'?45:14,certainty:'Date annoncée par le CFCM'});}
+  if(OVERRIDES[k]){const v=OVERRIDES[k];I(v.id,v.title,{days:v.days,major:true,certainty:'Date annoncée par le CFCM'});}
   if(!(y===2027&&['ramadan','eid-fitr'].includes(m===9&&n===1?'ramadan':m===10&&n===1?'eid-fitr':''))){
-   if(m===9&&n===1){const next=Array.from({length:31},(_,i)=>i+28).slice(0,3).find(i=>+parts(HIJRI,add(d,i)).month===10&&+parts(HIJRI,add(d,i)).day===1)||30;I('ramadan','Ramadan',{days:next,major:true,lead:45});}
-   if(m===10&&n===1)I('eid-fitr','Aïd el-Fitr',{major:true,lead:14});
+   if(m===9&&n===1){const next=Array.from({length:31},(_,i)=>i+28).slice(0,3).find(i=>+parts(HIJRI,add(d,i)).month===10&&+parts(HIJRI,add(d,i)).day===1)||30;I('ramadan','Ramadan',{days:next,major:true});}
+   if(m===10&&n===1)I('eid-fitr','Aïd el-Fitr',{major:true});
   }
-  if(m===12&&n===10)I('eid-adha','Aïd el-Adha — fête du sacrifice',{major:true,lead:14});
+  if(m===12&&n===10)I('eid-adha','Aïd el-Adha — fête du sacrifice',{major:true});
   if(m===12&&n===9)I('arafat','Jour d’Arafat',{solemn:true});
-  if(m===1&&n===1)I('hijri','Nouvel An hégirien',{major:false,lead:7});
+  if(m===1&&n===1)I('hijri','Nouvel An hégirien',{major:false});
   if(m===1&&n===10)I('achoura','Achoura',{solemn:true});
   if(m===3&&n===12)I('mawlid','Mawlid — commémoration',{solemn:true});
   if(m===7&&n===27)I('miraj','Al-Isra et Al-Mi’raj',{solemn:true});
   if((y===2027?k==='2027-03-06':m===9&&n===27))I('qadr','Nuit du Destin — nuit du 27 Ramadan',{solemn:true,certainty:'Nuit traditionnellement observée ; date indicative'});
   if(!HEBREW)continue;const j=parts(HEBREW,d),jm=j.month,jn=+j.day;
   const J=(id,title,opts={})=>put(d,id,title,'jewish',{certainty:'Calendrier juif — diaspora',evening:true,...opts});
-  if(jm==='Tishri'&&jn===1)J('roch-hachana','Roch Hachana',{major:true,lead:7,days:2});
-  if(jm==='Tishri'&&jn===10)J('kippour','Yom Kippour',{solemn:true,lead:5});
-  if(jm==='Tishri'&&jn===15)J('soukkot','Soukkot',{major:true,days:7,lead:7});
+  if(jm==='Tishri'&&jn===1)J('roch-hachana','Roch Hachana',{major:true,days:2});
+  if(jm==='Tishri'&&jn===10)J('kippour','Yom Kippour',{solemn:true});
+  if(jm==='Tishri'&&jn===15)J('soukkot','Soukkot',{major:true,days:7});
   if(jm==='Tishri'&&jn===22)J('chemini','Chemini Atséret',{days:1});
   if(jm==='Tishri'&&jn===23)J('simhat','Sim’hat Torah',{days:1});
-  if(jm==='Kislev'&&jn===25)J('hanoucca','Hanoucca',{major:true,lead:7,days:8});
+  if(jm==='Kislev'&&jn===25)J('hanoucca','Hanoucca',{major:true,days:8});
   if(jm==='Shevat'&&jn===15)J('tou-bichvat','Tou Bichvat');
-  if(['Adar','Adar II'].includes(jm)&&jn===14)J('pourim','Pourim',{major:true,lead:7});
-  if(jm==='Nisan'&&jn===15)J('pessah','Pessa’h',{major:true,lead:7,days:8});
+  if(['Adar','Adar II'].includes(jm)&&jn===14)J('pourim','Pourim',{major:true});
+  if(jm==='Nisan'&&jn===15)J('pessah','Pessa’h',{major:true,days:8});
   if(jm==='Iyar'&&jn===18)J('lag-baomer','Lag BaOmer');
-  if(jm==='Sivan'&&jn===6)J('chavouot','Chavouot',{major:true,lead:7,days:2});
+  if(jm==='Sivan'&&jn===6)J('chavouot','Chavouot',{major:true,days:2});
   if(jm==='Av'&&(jn===9&&d.getUTCDay()!==6||jn===10&&d.getUTCDay()===0))J('ticha-beav','Ticha BeAv',{solemn:true});
  }
  return list.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
@@ -76,11 +76,11 @@ function eventEnd(e,storage){const last=key(add(date(e.date),e.days-1));if(e.eve
 function isProtected(c){return c.guide||[c.channel,c.rawChannel,c.bouquet,c.category,c.activeCategory,c.source].some(v=>/(?:religion|coran|quran|islam)/i.test(String(v||'')));}
 const NY=Date.parse('2027-01-01T00:00:00+01:00');
 let scheduleMemo=null;
-function scheduledEvents(y,now,storage){const stamp=Math.floor(now/60000);if(scheduleMemo&&scheduleMemo.y===y&&scheduleMemo.stamp===stamp&&scheduleMemo.storage===storage)return scheduleMemo.events;const events=[...calendar(y-1),...calendar(y),...calendar(y+1)].map(e=>({...e,start:eventStart(e,storage),end:eventEnd(e,storage)}));scheduleMemo={y,stamp,storage,events};return events;}
+function scheduledEvents(y,now,storage){const stamp=Math.floor(now/60000);if(scheduleMemo&&scheduleMemo.y===y&&scheduleMemo.stamp===stamp&&scheduleMemo.storage===storage)return scheduleMemo.events;const events=[...calendar(y-1),...calendar(y),...calendar(y+1)].map(e=>{const start=eventStart(e,storage),p=parts(DAYFMT,new Date(start)),leadDate=key(add(date(civil(start)),-FESTIVE_LEAD_DAYS));return {...e,start,end:eventEnd(e,storage),showFrom:parisTime(leadDate,+p.hour,+p.minute)};});scheduleMemo={y,stamp,storage,events};return events;}
 function compute(now,context={},storage){
  if(isProtected(context)||now>=NY-10000&&now<NY+120000)return null;
  const today=civil(now),y=+today.slice(0,4),events=scheduledEvents(y,now,storage);
- const ram=events.find(e=>e.id==='ramadan'&&now>=e.start&&now<e.end+60000),active=events.filter(e=>now>=e.start&&now<e.end),future=events.filter(e=>now<e.start&&e.start-now<=e.lead*DAY).sort((a,b)=>a.start-b.start);
+ const ram=events.find(e=>e.id==='ramadan'&&now>=e.start&&now<e.end),active=events.filter(e=>now>=e.start&&now<e.end),future=events.filter(e=>now<e.start&&now>=e.showFrom).sort((a,b)=>a.start-b.start);
  const imminent=events.filter(e=>e.major&&!e.solemn&&now>=e.start-10000&&now<e.start+(['ramadan','eid-fitr'].includes(e.id)?120000:60000)).sort((a,b)=>(b.id==='ramadan')-(a.id==='ramadan'))[0];
  let iftar=null;
  if(ram&&today>=ram.date&&today<=key(add(date(ram.date),ram.days-1))){
@@ -112,6 +112,7 @@ for(let i=0;i<18;i++){let p=el('span','ysfest-spark');p.style.setProperty('--x',
 copy.append(caption,title,num,note);panel.append(back,glow,ornaments,copy);stage.append(panel);
 const css=el('style','');css.textContent=`
 .ysfest{--gold:#ffdf91;--ink:#071a2a;position:absolute;z-index:27;left:clamp(8px,2vw,24px);top:clamp(34px,8vh,82px);max-width:67%;display:flex;align-items:center;box-sizing:border-box;padding:clamp(8px,1.3vw,15px) clamp(12px,2vw,24px);border:1px solid #e6c47bba;border-left:3px solid var(--gold);border-radius:8px;overflow:hidden;background:linear-gradient(110deg,#082b30f2,#07182aef);box-shadow:0 6px 25px #0008;color:#fff4db;pointer-events:none;font-family:system-ui,sans-serif}
+.ysfest[hidden]{display:none!important}
 .ysfest[data-tradition="christian"]{--gold:#ffe5ac;background:linear-gradient(110deg,#38232de8,#151d37f2)}
 .ysfest[data-tradition="jewish"]{--gold:#d8eaff;background:linear-gradient(110deg,#09265cf2,#141c35f2)}
 .ysfest-copy{position:relative;z-index:3;max-width:100%;text-shadow:0 2px 6px #000a}
