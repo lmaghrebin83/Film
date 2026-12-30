@@ -50,7 +50,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();refreshRegie();}
     private void buildStations(){if(stationsPanel==null)return;displayedStations=RadioCatalog.STATIONS;stationsPanel.removeAllViews();cards.clear();notes.clear();
         Bitmap standard=asset("music-cartouches.webp"),extra=asset("music-extra-cartouches.webp"),radio=asset("radio-cartouches.webp");
-        int columns=getResources().getConfiguration().screenWidthDp>=600?3:2;
+        int columns=RadioCatalog.CONSOLIDATED?3:(getResources().getConfiguration().screenWidthDp>=600?3:2);
         LinearLayout row=null;int n=0;
         for(Map.Entry<String,String> entry:displayedStations.entrySet()){
             if(n%columns==0){row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);stationsPanel.addView(row,new LinearLayout.LayoutParams(-1,-2));}
@@ -58,7 +58,12 @@ public final class MainActivity extends Activity {
             LinearLayout tile=new LinearLayout(this);tile.setOrientation(LinearLayout.VERTICAL);tile.setPadding(dp(4),dp(4),dp(4),dp(6));tile.setFocusable(true);tile.setClickable(true);tile.setContentDescription(entry.getValue());
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(4),dp(6),dp(4),dp(4));row.addView(tile,lp);
             int artIndex=new ArrayList<>(RadioCatalog.DEFAULT_STATIONS.keySet()).indexOf(key);Bitmap picture=artIndex<0?crop(radio,2,1,3):artIndex<10?crop(standard,artIndex,2,5):artIndex<26?crop(extra,artIndex-10,2,8):artIndex<29?crop(radio,artIndex-26,1,3):"instrumental".equals(key)?crop(extra,14,2,8):crop(radio,1,1,3);
-            if(picture!=null){ImageView art=new ImageView(this);art.setImageBitmap(picture);art.setScaleType(ImageView.ScaleType.FIT_CENTER);art.setAdjustViewBounds(true);art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);tile.addView(art,new LinearLayout.LayoutParams(-1,-2));}
+            if(Arrays.asList("general","info","coran").contains(key)){
+                TextView art=label("general".equals(key)?"♫":"info".equals(key)?"◉":"☾",28,Color.WHITE,true);art.setGravity(Gravity.CENTER);
+                int[] tones="general".equals(key)?new int[]{0xff142c53,0xff256fb4}:"info".equals(key)?new int[]{0xff532233,0xffa84444}:new int[]{0xff123b35,0xff236b50};
+                GradientDrawable artwork=new GradientDrawable(GradientDrawable.Orientation.TL_BR,tones);artwork.setCornerRadius(dp(6));art.setBackground(artwork);art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                tile.addView(art,new LinearLayout.LayoutParams(-1,dp(48)));
+            }else if(picture!=null){ImageView art=new ImageView(this);art.setImageBitmap(picture);art.setScaleType(ImageView.ScaleType.FIT_CENTER);art.setAdjustViewBounds(true);art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);tile.addView(art,new LinearLayout.LayoutParams(-1,-2));}
             TextView title=label(entry.getValue(),13,TEXT,true);title.setGravity(Gravity.CENTER);title.setPadding(dp(2),dp(5),dp(2),0);tile.addView(title);
             TextView note=label("Chargement…",11,SECONDARY,false);note.setGravity(Gravity.CENTER);tile.addView(note);notes.put(key,note);
             cards.put(key,tile);tile.setOnClickListener(v->{selected=key;recolor();send(RadioService.PLAY,key);});n++;

@@ -260,8 +260,8 @@ const favoriteEntryTitle=el('span','','★  Mes favoris'),favoriteCount=el('span
 const quickActions=el('div','ystv-quick-actions');quickActions.append(favoriteEntry);channelGrid.append(quickActions);
 // Entrée unique YSR : page audio de premier niveau, au lieu du lecteur vidéo.
 const radioEntry=el('button','channel-card ystv-radio-entry');radioEntry.type='button';
-radioEntry.setAttribute('aria-label','YSR — écouter la radio');
-const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-hidden','true');radioEntry.append(radioArt,el('span','ystv-radio-shortcut-name','YSR'));
+radioEntry.setAttribute('aria-label','YSR — Music, Info et Coran');
+const radioArt=el('span','ystv-radio-shortcut-art');radioArt.setAttribute('aria-hidden','true');const radioLabel=el('span','ystv-radio-shortcut-label');radioLabel.append(el('span','ystv-radio-shortcut-name','YSR'),el('span','ystv-radio-shortcut-sub','Music · Info · Coran'));radioEntry.append(radioArt,radioLabel);
 // Ouvrir la radio dans le même écran, sans demander à un ancien APK d'autoriser une navigation externe.
 let radioOverlay=null,radioFrame=null,radioBack=null,radioStatus=null,savedTVSrc=null,radioReadyTimer=0;
 function radioFocus(){try{radioFrame?.focus({preventScroll:true});radioFrame?.contentWindow?.focus()}catch{}}

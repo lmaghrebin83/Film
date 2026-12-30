@@ -58,8 +58,18 @@ main{max-width:960px}.radio-header-actions{display:flex;align-items:center;justi
  .station strong{font-size:.85rem;padding:3.75px}
 }
 @media(max-width:279px){.stations{grid-template-columns:1fr}}
+/* Les trois nouvelles cartouches YSR — textes réels, pas les anciens titres incrustés. */
+#stations{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:620px;margin-inline:auto;justify-content:stretch}
+#stations .station{min-width:0}
+#stations .station-art.ysr-new-art{display:flex;align-items:center;justify-content:center;aspect-ratio:2.55/1;color:#fff;text-shadow:0 2px 6px #0005;font-size:clamp(24px,6.5vw,44px);font-weight:700}
+#stations .ysr-art-general{background:linear-gradient(130deg,#142c53,#256fb4)}
+#stations .ysr-art-info{background:linear-gradient(130deg,#532233,#a84444)}
+#stations .ysr-art-coran{background:linear-gradient(130deg,#123b35,#236b50)}
+#stations .station strong{font-size:clamp(.76rem,3vw,1.05rem);min-height:2.2em;white-space:nowrap}
+@media(max-width:279px){#stations{gap:3px}#stations .station strong{font-size:.68rem}}
+
 </style><style>.younivers-menu{box-sizing:border-box;display:block;margin:10px auto 0;max-width:100%;width:fit-content;color:#f3f8ff;text-align:center;font:600 14px/1.4 system-ui,sans-serif}.younivers-menu summary{cursor:pointer;list-style:none;padding:0;line-height:0;border-radius:12px;background:transparent}.younivers-menu summary::-webkit-details-marker{display:none}.younivers-menu summary img{display:block;width:204px;max-width:100%;height:auto;margin:auto;border-radius:8px}.younivers-menu nav{margin-top:7px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;padding:10px;border:1px solid #33586f;border-radius:10px;background:#081421;min-width:min(83vw,290px)}.younivers-menu nav a{display:block;color:#e3f7ff;text-decoration:none;padding:7px;border-radius:5px;border:1px solid #33586f}.younivers-menu a:focus-visible,.younivers-menu summary:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}</style></head>
-<body><main><header><h1>YS<span>R</span></h1><nav class="radio-header-actions" aria-label="Accès et installation"><button id="install-radio" type="button">Installer YSR</button><a class="back ysr-tv-shortcut" href="./" aria-label="Retour à la télévision YST"><span>YST</span></a></nav></header><p class="note install-feedback" id="radio-install-feedback" role="status" hidden></p>
+<body><main><header><h1>YS<span>R</span></h1><nav class="radio-header-actions" aria-label="Accès et installation"><button id="install-radio" type="button">Installer YSR</button><a class="back ysr-tv-shortcut" href="./" aria-label="Retour à la télévision YST"><span>YST · Télévision</span></a></nav></header><p class="note install-feedback" id="radio-install-feedback" role="status" hidden></p>
 <section class="player" aria-label="Lecteur radio"><h2 id="stationName">YSR Music</h2><p id="stationProgrammeCount" class="note" aria-live="polite"></p><p id="track">Chargement du catalogue…</p><p id="status" role="status" aria-live="polite"></p>
 <audio id="audio" preload="none" hidden aria-hidden="true"></audio>
 <div class="controls"><button id="play" type="button" disabled>Écouter</button></div><p class="note" id="loop-note">Diffusion en boucle · les titres s’enchaînent automatiquement.</p>
@@ -411,7 +421,8 @@ const artIds=["general","oriental","rap_rnb","pop_kpop","original","generations"
 for(const s of stations){
  const b=document.createElement('button');b.type='button';b.className='station';
  const art=document.createElement('span');art.className='station-art';art.setAttribute('aria-hidden','true');let artIndex=artIds.indexOf(s.id);
- if(artIndex>=0){art.style.backgroundImage='url("music-cartouches.webp?v=1")';art.style.backgroundSize='200% 500%';art.style.backgroundPosition=(artIndex%2*100)+'% '+(Math.floor(artIndex/2)*25)+'%'}
+ if(['general','info','coran'].includes(s.id)){art.classList.add('ysr-new-art','ysr-art-'+s.id);art.textContent={general:'♫',info:'◉',coran:'☾'}[s.id];}
+ else if(artIndex>=0){art.style.backgroundImage='url("music-cartouches.webp?v=1")';art.style.backgroundSize='200% 500%';art.style.backgroundPosition=(artIndex%2*100)+'% '+(Math.floor(artIndex/2)*25)+'%'}
  else if(window.YSTVMusicGenres.byStation(s.id)){window.YSTVMusicGenres.applyArt(art,window.YSTVMusicGenres.byStation(s.id))}
  else{artIndex=Math.max(0,extras.indexOf(s.id==='coran'?'religion':s.id));art.style.backgroundImage='url("radio-cartouches.webp?v=1")';art.style.backgroundSize='100% 300%';art.style.backgroundPosition='center '+(artIndex*50)+'%'}
  const title=document.createElement('strong');title.textContent=s.name.replace(/^YSR?\s*/i,'');b.setAttribute('aria-label',s.name);const note=document.createElement('small');b.append(art,title,note);b.addEventListener('click',()=>selectStation(s));$('stations').append(b);buttons.set(s.id,{button:b,note})
@@ -587,4 +598,4 @@ button.addEventListener('click',async()=>{
 });
 if('serviceWorker' in navigator){navigator.serviceWorker.register(new URL('radio/sw.js',document.baseURI),{scope:new URL('radio/',document.baseURI).href,updateViaCache:'none'}).catch(console.error)}
 })();
-</script><script src="app-updates.js?v=2026123008" data-app="ysr" data-version="2026123008"></script></body></html>
+</script><script src="app-updates.js?v=2026123009" data-app="ysr" data-version="2026123009"></script></body></html>
