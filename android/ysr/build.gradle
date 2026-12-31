@@ -1,12 +1,14 @@
 plugins { id 'com.android.application' }
 android {
+    sourceSets { main.java.srcDir '../update-common/src/main/java' }
+    
     namespace 'fr.younivers.ysr'
     compileSdk 35
     defaultConfig {
         applicationId 'fr.younivers.ysr'
         minSdk 26
         targetSdk 34
-        versionCode 4
+        versionCode (System.getenv('YS_RELEASE_VERSION') ? 100000 + System.getenv('YS_RELEASE_VERSION').toInteger() : 5)
         versionName '0.1.3'
     }
 }

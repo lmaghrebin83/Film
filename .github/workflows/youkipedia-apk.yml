@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'android/update-common/**'
       - 'android/youkipedia/**'
       - '.github/workflows/youkipedia-apk.yml'
 permissions:
@@ -13,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: android/youkipedia
+          sparse-checkout: |
+            android/youkipedia
+            android/update-common
           fetch-depth: 1
       - uses: actions/setup-java@v4
         with:

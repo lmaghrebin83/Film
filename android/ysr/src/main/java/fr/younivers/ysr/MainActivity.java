@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},42);
     }
     private void refreshRegie(){if(regie!=null)regie.setVisibility(getPackageManager().getLaunchIntentForPackage("fr.younivers.ysg")!=null?View.VISIBLE:View.GONE);}
-    @Override protected void onResume(){super.onResume();refreshRegie();}
+    @Override protected void onResume(){super.onResume(); fr.younivers.update.NativeUpdate.check(this);refreshRegie();}
     private void buildStations(){if(stationsPanel==null)return;displayedStations=RadioCatalog.STATIONS;stationsPanel.removeAllViews();cards.clear();notes.clear();
         Bitmap standard=asset("music-cartouches.webp"),extra=asset("music-extra-cartouches.webp"),radio=asset("radio-cartouches.webp");
         int columns=RadioCatalog.CONSOLIDATED?3:(getResources().getConfiguration().screenWidthDp>=600?3:2);

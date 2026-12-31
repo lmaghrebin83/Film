@@ -144,4 +144,5 @@ public class MainActivity extends Activity {
         if (tts != null) { tts.shutdown(); tts = null; }
         super.onDestroy();
     }
+    @Override protected void onResume(){super.onResume();fr.younivers.update.NativeUpdate.check(this);}
 }

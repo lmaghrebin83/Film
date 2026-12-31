@@ -1,12 +1,14 @@
 plugins { id 'com.android.application' version '8.7.3' }
 android {
+    sourceSets { main.java.srcDir '../../update-common/src/main/java' }
+    
     namespace 'com.ys.youkipedia'
     compileSdk 35
     defaultConfig {
         applicationId 'com.ys.youkipedia'
         minSdk 23
         targetSdk 35
-        versionCode 2
+        versionCode (System.getenv('YS_RELEASE_VERSION') ? 100000 + System.getenv('YS_RELEASE_VERSION').toInteger() : 3)
         versionName '1.1'
     }
 }

@@ -73,4 +73,5 @@ public class MainActivity extends Activity {
         if (web != null) { web.stopLoading(); web.destroy(); web = null; }
         super.onDestroy();
     }
+    @Override protected void onResume(){super.onResume();fr.younivers.update.NativeUpdate.check(this);}
 }

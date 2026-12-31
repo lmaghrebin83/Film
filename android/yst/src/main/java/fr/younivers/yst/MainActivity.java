@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out){web.saveState(out);super.onSaveInstanceState(out);}
     @Override protected void onPause(){super.onPause();web.onPause();}
-    @Override protected void onResume(){super.onResume();web.onResume();refreshRegie();}
+    @Override protected void onResume(){super.onResume(); fr.younivers.update.NativeUpdate.check(this);web.onResume();refreshRegie();}
     @Override public void onBackPressed(){if(fullscreen!=null)exitFullscreen();else if(web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onDestroy(){if(web!=null){root.removeView(web);web.destroy();}super.onDestroy();}
 }

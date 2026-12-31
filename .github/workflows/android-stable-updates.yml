@@ -1,0 +1,115 @@
+name: Android — signed stable updates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-stable-updates.yml'
+      - 'tools/android-update-catalog.py'
+permissions:
+  contents: write
+concurrency:
+  group: android-stable-release
+  cancel-in-progress: false
+jobs:
+  credentials:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          KS: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          STORE: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          KEY: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          CERT: ${{ secrets.ANDROID_RELEASE_CERT_SHA256 }}
+        run: |
+          if [[ -n "$KS" && -n "$STORE" && -n "$KEY" && -n "$ALIAS" && "$CERT" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Private production signing not configured. No stable APK or update catalog will be published."
+          fi
+  publish:
+    needs: credentials
+    if: needs.credentials.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      YS_RELEASE_VERSION: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            android
+            tools/android-update-catalog.py
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
+      - name: Compile stable binaries
+        run: |
+          gradle --no-daemon -p android :yst:assembleRelease :ysr:assembleRelease :ysg:assembleRelease
+          gradle --no-daemon -p android/ys-library :app:assembleRelease
+          gradle --no-daemon -p android/youkipedia :app:assembleRelease
+      - name: Sign, verify and describe every APK
+        shell: bash
+        env:
+          KS: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          STORE: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          KEY: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          CERT: ${{ secrets.ANDROID_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keyfile="$(mktemp)"
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KS" | base64 --decode > "$keyfile"
+          mkdir -p dist
+          version=$((100000+YS_RELEASE_VERSION))
+          buildtools="$ANDROID_HOME/build-tools/35.0.0"
+          sign() {
+            local input="$1" output="dist/$2-$version.apk"
+            "$buildtools/apksigner" sign --ks "$keyfile" --ks-key-alias "$ALIAS" --ks-pass env:STORE --key-pass env:KEY --out "$output" "$input"
+            "$buildtools/apksigner" verify --verbose --print-certs "$output"
+          }
+          sign android/yst/build/outputs/apk/release/yst-release-unsigned.apk YST
+          sign android/ysr/build/outputs/apk/release/ysr-release-unsigned.apk YSR
+          sign android/ysg/build/outputs/apk/release/ysg-release-unsigned.apk YSG
+          sign android/ys-library/app/build/outputs/apk/release/app-release-unsigned.apk YS-Library
+          sign android/youkipedia/app/build/outputs/apk/release/app-release-unsigned.apk Youpedia
+          python tools/android-update-catalog.py dist "$buildtools" "$CERT" "$version"
+      - name: Publish compatible signed updates only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view android-stable >/dev/null 2>&1; then
+            # Refuse certificate rotation or non-increasing versions without a separately planned migration.
+            gh release download android-stable -p updates.json -O previous.json
+            python - <<'PY'
+          import json
+          old=json.load(open("previous.json"))["apps"]
+          new=json.load(open("dist/updates.json"))["apps"]
+          for package, record in old.items():
+              assert package in new and record["certSha256"]==new[package]["certSha256"], "Signing identity changed"
+              assert record["versionCode"]<new[package]["versionCode"], "Version did not increase"
+          PY
+          else
+            gh release create android-stable --target "$GITHUB_SHA" --title "Applications officielles — versions signées" --notes "Mises à jour Android vérifiées. L’installation reste soumise à l’autorisation du système." --latest=false
+          fi
+          gh release upload android-stable dist/*.apk
+          gh release upload android-stable dist/updates.json --clobber

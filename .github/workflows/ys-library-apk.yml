@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'android/update-common/**'
       - 'android/ys-library/**'
       - '.github/workflows/ys-library-apk.yml'
 permissions:
@@ -13,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: android/ys-library
+          sparse-checkout: |
+            android/ys-library
+            android/update-common
           fetch-depth: 1
       - uses: actions/setup-java@v4
         with:

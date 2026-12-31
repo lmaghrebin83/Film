@@ -6,6 +6,8 @@ Never change package/manifest identities, start URLs, icons, or media.
 """
 import argparse
 import json
+import re
+from xml.sax.saxutils import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,15 @@ MANIFESTS = {
     'rty': ('ys-tv/manifest.webmanifest', 'RTY', 'RTY — Radio Télévision Younes'),
     'radio': ('ys-tv/radio/manifest.webmanifest', 'YSR', 'YSR — La radio de Younivers'),
     'library': ('ys-library/manifest.json', 'YSL', 'YS Library'),
+    'youpedia': ('youkipedia/manifest.webmanifest', 'Youpedia', 'Youpedia'),
+}
+
+NATIVE_MANIFESTS = {
+    'tv': 'android/yst/src/main/AndroidManifest.xml',
+    'radio': 'android/ysr/src/main/AndroidManifest.xml',
+    'library': 'android/ys-library/app/src/main/AndroidManifest.xml',
+    'regie': 'android/ysg/src/main/AndroidManifest.xml',
+    'youpedia': 'android/youkipedia/app/src/main/AndroidManifest.xml',
 }
 
 def valid_name(value):
@@ -42,6 +53,24 @@ def plan(root, registry):
             changes.append((p, old, new))
     return changes
 
+def native_plan(root, registry):
+    changes = []
+    for key, relative in NATIVE_MANIFESTS.items():
+        if key not in registry['apps']:
+            continue
+        name = registry['apps'][key]
+        if not valid_name(name):
+            raise ValueError(f'Nom invalide : {key}')
+        path = root / relative
+        old = path.read_text(encoding='utf-8')
+        pattern = r'(<application\b[^>]*?\bandroid:label=")([^"]*)(")'
+        new, count = re.subn(pattern, lambda m: m[1]+escape(name.strip(), {'"': '&quot;'})+m[3], old, count=1)
+        if count != 1:
+            raise ValueError(f'Libellé Android introuvable : {key}')
+        if new != old:
+            changes.append((path, new, name.strip()))
+    return changes
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('registry', type=Path)
@@ -49,11 +78,16 @@ def main():
     args = parser.parse_args()
     registry = json.loads(args.registry.read_text(encoding='utf-8'))
     changes = plan(ROOT, registry)
+    native = native_plan(ROOT, registry)
     for path, old, new in changes:
         print(f'{path.relative_to(ROOT)}: {old.get("name")} → {new["name"]}')
         if args.apply:
             path.write_text(json.dumps(new, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    if not changes:
+    for path, new, name in native:
+        print(f'{path.relative_to(ROOT)}: nouveau libellé Android → {name}')
+        if args.apply:
+            path.write_text(new, encoding='utf-8')
+    if not changes and not native:
         print('Aucun changement de nom des manifestes nécessaire.')
     return 0
 
