@@ -10,4 +10,4 @@ catalog.addEventListener('click',e=>{const a=e.target.closest('article a');if(a)
 let libraryStamp=null;function refreshLibrary(c){if(!validLibrary(c))return;const stamp=JSON.stringify([c.apps.library,c.library]);if(stamp!==libraryStamp&&render(c))libraryStamp=stamp;}
 (async()=>{try{const c=await service?.registry();if(c)refreshLibrary(c)}catch{}service?.watchRegistry?.(refreshLibrary);fetch('narration.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.defaultNarrator?.name==='Lina'&&Array.isArray(m.books)){narration=m;applyNarration();filter()}}).catch(()=>{});service?.start(surface,()=> 'general',()=> !document.hidden)})();
 })();
-</script><script src="../ys-tv/app-updates.js?v=2026123103" data-app="ysl" data-version="2026123103"></script></html>
+</script><script src="../ys-tv/app-updates.js?v=2026123104" data-app="ysl" data-version="2026123104"></script></html>

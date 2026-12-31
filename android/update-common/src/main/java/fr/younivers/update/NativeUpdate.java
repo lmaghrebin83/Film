@@ -1,7 +1,6 @@
 package fr.younivers.update;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -9,8 +8,6 @@ import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
-import android.provider.Settings;
-import android.widget.Toast;
 import org.json.JSONObject;
 import java.io.*;
 import java.net.URL;
@@ -20,13 +17,13 @@ import java.util.WeakHashMap;
 import java.util.Locale;
 
 /** Checks only the official signed release catalog. Never silently installs or
- * offers a different package/signature, and never modifies media or app data. */
+ * attempts a different package/signature, and never modifies media or app data. */
 public final class NativeUpdate {
     private static final String ROOT="https://github.com/lmaghrebin83/Film/releases/download/";
     private static final String CATALOG=ROOT+"android-stable/updates.json";
     private static final long LIMIT=100L*1024*1024;
     private static final WeakHashMap<Activity,State> STATES=new WeakHashMap<>();
-    private static class State { long checked; boolean busy, dialog; }
+    private static class State { long checked; boolean busy; }
     private static class Offer {
         String packageId, label, url, hash, cert; long version, size;
     }
@@ -65,7 +62,7 @@ public final class NativeUpdate {
     }
     public static void check(Activity a){
         State s=state(a);long now=SystemClock.elapsedRealtime();
-        if(s.busy||s.dialog||(s.checked!=0&&now-s.checked<15*60*1000))return;
+        if(s.busy||(s.checked!=0&&now-s.checked<15*60*1000))return;
         s.checked=now;s.busy=true;
         new Thread(()->{
             Offer offer=null;
@@ -78,30 +75,18 @@ public final class NativeUpdate {
                     if(o.version>version(installed)&&o.cert.equals(cert(installed))&&o.hash.matches("[a-f0-9]{64}")&&o.url.startsWith(ROOT)&&o.url.endsWith(".apk")&&o.size>0&&o.size<=LIMIT&&o.label.length()<=100)offer=o;
                 }
             }catch(Exception ignored){}
-            Offer found=offer;a.runOnUiThread(()->{s.busy=false;if(alive(a)&&a.hasWindowFocus()&&found!=null)prompt(a,s,found);else if(found!=null)s.checked=0;});
+            Offer found=offer;a.runOnUiThread(()->{
+                s.busy=false;
+                if(found==null||!alive(a))return;
+                if(!a.hasWindowFocus()){s.checked=0;return;}
+                long last=a.getSharedPreferences("native-updates",Activity.MODE_PRIVATE).getLong("attempt-"+found.version,0);
+                if(last>0&&System.currentTimeMillis()-last<24L*60*60*1000)return;
+                download(a,s,found);
+            });
         },"signed-update-check").start();
     }
-    private static void prompt(Activity a,State s,Offer o){
-        s.dialog=true;
-        AlertDialog d=new AlertDialog.Builder(a).setTitle("Mise à jour disponible")
-            .setMessage(o.label+" — installez la nouvelle version sans supprimer l’application ni ses données. Android peut demander votre confirmation.")
-            .setNegativeButton("Plus tard",(x,y)->{})
-            .setPositiveButton("Mettre à jour",(x,y)->{
-                if(Build.VERSION.SDK_INT>=26&&!a.getPackageManager().canRequestPackageInstalls()){
-                    s.checked=0;
-                    new AlertDialog.Builder(a).setTitle("Autorisation Android")
-                        .setMessage("Android doit autoriser cette application à proposer ses propres mises à jour. Vous pourrez ensuite confirmer l’installation. Rien ne sera installé à votre insu.")
-                        .setNegativeButton("Annuler",null).setPositiveButton("Ouvrir les paramètres",(p,q)->{try{a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+a.getPackageName())));}catch(Exception e){toast(a,"Autorisation indisponible sur cet appareil.");}}).show();
-                    return;
-                }
-                download(a,s,o);
-            }).create();
-        d.setOnDismissListener(x->s.dialog=false);d.show();
-        d.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
-    }
-    private static void toast(Activity a,String msg){Toast.makeText(a,msg,Toast.LENGTH_LONG).show();}
     private static void download(Activity a,State s,Offer o){
-        s.busy=true;toast(a,"Téléchargement de la mise à jour…");
+        s.busy=true;
         new Thread(()->{
             File partial=new File(a.getCacheDir(),"native-update.part");
             File dest=new File(a.getCacheDir(),UpdateFileProvider.APK);
@@ -124,13 +109,17 @@ public final class NativeUpdate {
             final boolean ready=valid;a.runOnUiThread(()->{
                 s.busy=false;
                 if(!alive(a))return;
-                if(!ready){s.checked=0;toast(a,"Mise à jour refusée ou indisponible. Application actuelle conservée.");return;}
+                if(!ready)return;
+                if(!a.hasWindowFocus()){s.checked=0;return;}
                 try{
                     Uri uri=Uri.parse("content://"+a.getPackageName()+".updatefiles/"+UpdateFileProvider.APK);
                     Intent install=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive");
                     install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    // The system itself may require install-source authorization or confirmation.
+                    // Never grant that permission here or bypass a rejection.
+                    a.getSharedPreferences("native-updates",Activity.MODE_PRIVATE).edit().putLong("attempt-"+o.version,System.currentTimeMillis()).apply();
                     a.startActivity(install);
-                }catch(Exception e){s.checked=0;toast(a,"Le programme d’installation Android n’est pas disponible.");}
+                }catch(Exception ignored){ /* Existing app remains installed; retry after the cooldown. */ }
             });
         },"signed-update-download").start();
     }
