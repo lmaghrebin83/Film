@@ -2,13 +2,13 @@
 <html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2940"><meta name="description" content="Youkipedia, encyclopédie internationale et bibliothèque de dictionnaires.">
+<meta name="theme-color" content="#0b2940"><meta name="description" content="Youpedia, encyclopédie internationale et bibliothèque de dictionnaires.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.wikipedia.org https://*.wiktionary.org; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="styles.css"><title>Youkipedia — Le savoir sans frontières</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="styles.css"><title>Youpedia — Le savoir sans frontières</title>
 </head>
 <body>
 <header class="topbar"><div class="shell header">
-<a class="brand" href="#home" id="home-logo" aria-label="Youkipedia"><img src="assets/icon-192.png" alt=""><span>Youki<span>pedia</span></span></a>
+<a class="brand" href="#home" id="home-logo" aria-label="Youpedia"><img src="assets/icon-192.png" alt=""><span>You<span>pedia</span></span></a>
 <nav class="nav" aria-label="Navigation"><button data-nav="home" class="selected" id="nav-home">Accueil</button><button data-nav="encyclopedia" id="nav-encyclopedia">Encyclopédie</button><button data-nav="dictionary" id="nav-dictionary">Dictionnaires</button><button data-nav="saved" id="nav-saved">Favoris <span id="saved-count"></span></button></nav>
 <div class="preferences"><label class="sr-only" for="ui-language">Langue</label><select id="ui-language" title="Langue de l’interface"><option value="fr">FR</option><option value="en">EN</option><option value="ar">العربية</option></select><button id="theme" aria-label="Changer le thème" title="Changer le thème">◐</button></div>
 </div></header>
@@ -27,7 +27,7 @@
 <section id="dictionary-section"><div class="section-title"><h2 id="dictionary-title">Dictionnaires du monde</h2><span id="dictionary-note" class="subtle">Répertoires et ressources linguistiques</span></div><div id="directory" class="directory"></div></section>
 <section id="resources-section"><div class="section-title"><h2 id="resources-title">Bibliothèques et sources ouvertes</h2></div><div id="resources" class="directory"></div></section>
 </section>
-<footer><div><strong>Youkipedia</strong><p id="footer-note">Un portail indépendant qui distingue ses propres notices des sources externes. La couverture des connaissances est progressive.</p></div><button id="install" hidden class="outline">Installer l’application</button><button id="about" class="plain">À propos et sources</button></footer>
+<footer><div><strong>Youpedia</strong><p id="footer-note">Un portail indépendant qui distingue ses propres notices des sources externes. La couverture des connaissances est progressive.</p></div><button id="install" hidden class="outline">Installer l’application</button><button id="about" class="plain">À propos et sources</button></footer>
 </div></main>
 <dialog id="reader" aria-labelledby="reader-title"><div class="dialog-top"><span id="reader-kind" class="subtle"></span><button id="close-reader" class="outline" aria-label="Fermer">×</button></div><div id="reader-body"><h2 id="reader-title"></h2><div id="reader-content"></div></div><div id="reader-actions"></div></dialog>
 <script src="data.js" defer></script><script src="app.js" defer></script>

@@ -1,4 +1,4 @@
-name: Youkipedia APK
+name: Youpedia APK
 on:
   workflow_dispatch:
   push:
@@ -26,23 +26,26 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           accept-android-sdk-licenses: true
-      - name: Build Youkipedia
+      - name: Build Youpedia
         run: gradle --no-daemon -p android/youkipedia :app:assembleDebug
       - name: Verify and package signed test APK
         run: |
-          cp android/youkipedia/app/build/outputs/apk/debug/app-debug.apk Youkipedia.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Youkipedia.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Youkipedia.apk
-          sha256sum Youkipedia.apk > Youkipedia.apk.sha256
+          cp android/youkipedia/app/build/outputs/apk/debug/app-debug.apk Youpedia.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Youpedia.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Youpedia.apk
+          sha256sum Youpedia.apk > Youpedia.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Youkipedia
+          name: Youpedia
           path: |
-            Youkipedia.apk
-            Youkipedia.apk.sha256
+            Youpedia.apk
+            Youpedia.apk.sha256
       - name: Publish test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view youkipedia-test >/dev/null 2>&1 || gh release create youkipedia-test --target "$GITHUB_SHA" --title "Youkipedia - version Android de test" --prerelease --notes "APK Android de test, signature debug. La signature de production reste à configurer."
-          gh release upload youkipedia-test Youkipedia.apk Youkipedia.apk.sha256 --clobber
+          gh release view youkipedia-test >/dev/null 2>&1 || gh release create youkipedia-test --target "$GITHUB_SHA" --title "Youpedia - version Android de test" --prerelease --notes "APK Android de test, signature debug. La signature de production reste à configurer."
+          gh release edit youkipedia-test --title "Youpedia - version Android de test" --notes "APK Android de test, signature debug. La signature de production reste à configurer."
+          cp Youpedia.apk Youkipedia.apk
+          sha256sum Youkipedia.apk > Youkipedia.apk.sha256
+          gh release upload youkipedia-test Youpedia.apk Youpedia.apk.sha256 Youkipedia.apk Youkipedia.apk.sha256 --clobber

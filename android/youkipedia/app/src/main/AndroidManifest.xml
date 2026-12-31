@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-    <application android:label="Youkipedia" android:icon="@drawable/ic_logo"
+    <application android:label="Youpedia" android:icon="@drawable/ic_logo"
         android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false"
         android:allowBackup="false" android:enableOnBackInvokedCallback="false">
         <activity android:name=".MainActivity" android:exported="true">
