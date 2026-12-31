@@ -220,9 +220,18 @@ function renderNewsStandby(){
 // Animation : ne jamais remplacer un dessin animé par un clip ou un spot musical.
 const animationChannels=new Set(['animation','religion_mangas','jeunesse_education']);
 function animationContext(channel,base){return channel?animationChannels.has(channel):!!base?.slot?.row?.[2]?.includes('animation');}
+function islamicMangaWindow(t){
+ const p=parisParts(t),m=p.hour*60+p.minute;
+ const boundaries=[0,360,480,1080,1200,1440],i=boundaries.findIndex((v,index)=>index<boundaries.length-1&&m>=v&&m<boundaries[index+1]);
+ return {youth:i===1||i===3,start:boundaries[i],end:boundaries[i+1],i};
+}
 function animationEligible(item,channel,base,t){
  if(!item||!publicSafe(item)||isAdvertising(item)||isMusic(item)||!['youtube','mp4'].includes(item.source)||item.isMusic===true||item.mediaType==='music'||(item.expiresAt&&!(Date.parse(item.expiresAt)>t)))return false;
  if(/^(?:clip musical|anashid|nasheed|musique |comptine (?:musicale|chantée)|générique (?:de début|de fin))/i.test(String(item.title||'').trim()))return false;
+ if(channel==='religion_mangas'){
+  const youth=item.audienceSegment==='jeunesse'||/madrass/i.test(String(item.sourceName||''));
+  if(islamicMangaWindow(t).youth!==youth)return false;
+ }
  return channel?groups.accepts(channel,item.category,item):!!base?.slot?.row?.[2]?.includes(item.category);
 }
 function animationContinuityPlan(t,base,channel){
@@ -546,6 +555,7 @@ function segmentKey(p){return p&&p.item?p.item.id+'@'+p.start+'-'+(p.rotation?p.
 function themeSlot(t,weather=false,channel=channelCategory){
  const p=parisParts(t),day=Math.floor(Date.UTC(p.year,p.month-1,p.day)/86400000),m=p.hour*60+p.minute;
  const row=weather?(m<720?[360,'Météo PACA',['meteo']]:m<1080?[805,'Météo PACA',['meteo']]:[1135,'Météo PACA',['meteo']]):[0,labels[channel]||'Programme',[channel]];
+ if(channel==='religion_mangas'){const w=islamicMangaWindow(t);return {i:w.i,row,start:civilEpoch(p,w.start),end:civilEpoch(p,w.end),day};}
  const musicCycle=!weather&&musicCategories.includes(channel)&&window.YSTVMusicRotation;
  const cycleDay=musicCycle?musicCycle.periodStartDay(day):day;
  const start=civilEpoch(p,musicCycle?(cycleDay-day)*1440:weather?(m<720?0:m<1080?720:1080):0),end=civilEpoch(p,musicCycle?(cycleDay-day+musicCycle.PERIOD_DAYS)*1440:weather?(m<720?720:m<1080?1080:1440):1440);
@@ -610,9 +620,9 @@ function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  if(!sorted.length)return emptyChannelPromo(t,base,channel,all);
  const ads=['publicite',PAID_AD].includes(channel)||newsChannels.has(channel)||animationContext(channel,base)?[]:themeAdsFor(channel,all);
  // Même avec un seul programme, la chaîne le rediffuse après ses intercalaires.
- const key='theme-'+channel+'-continuous'+(weather?'-'+slot.day:'')+(animationContext(channel,base)?'-animation-v1':'');
+ const key='theme-'+channel+'-continuous'+(weather?'-'+slot.day:'')+(animationContext(channel,base)?'-animation-v1':'')+(channel==='religion_mangas'?'-'+slot.start:'');
  const hasRegie=sorted.some(i=>i.regieMode);
- if(sorted.every(i=>durationOf(i)>0)&&(hasRegie||!(!preview&&rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd))))return cycleAt(interleaveAds(sorted,ads,0,true),t,weather?slot.start:THEME_EPOCH,weather?slot.end:Infinity,base);
+ if(sorted.every(i=>durationOf(i)>0)&&(hasRegie||!(!preview&&rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd))))return cycleAt(interleaveAds(sorted,ads,0,true),t,weather||channel==='religion_mangas'?slot.start:THEME_EPOCH,weather||channel==='religion_mangas'?slot.end:Infinity,base);
  // En attendant les métadonnées réelles, conserver la file complète et ne pas couper la vidéo en cours.
  return {...base,item:sorted[0],rotation:{key,pool:sorted,loop:true,ads}};
 }
@@ -871,7 +881,7 @@ function holdYoutubeTransition(plan,key,force){
  if(force||plan.animationContinuity||activeSegment?.animationContinuity||plan.newsContinuity||activeSegment?.newsContinuity||plan.regieTimed||activeSegment?.regieTimed||plan.item?.regieMode||activeSegment?.item?.regieMode||!youtubeSession||youtubeSession.ended||!activeSegment||!activeId||key===segmentKey(activeSegment))return false;
  // Les horaires fixes de YS1 restent prioritaires. À l'intérieur d'une tranche (ou d'une
  // chaîne thématique), laisser jusqu'à deux minutes de marge aux transitions du lecteur.
- if(!channelCategory&&plan.slot?.start!==activeSegment.slot?.start)return false;
+ if((!channelCategory||channelCategory==='religion_mangas')&&plan.slot?.start!==activeSegment.slot?.start)return false;
  const end=activeSegment.end;
  return !Number.isFinite(end)||broadcastNow()<end+120000;
 }
