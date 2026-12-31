@@ -60,9 +60,9 @@ function categoryArt(id){
 // Bouquet annoncé publiquement ; aucune source vidéo, aucun accès payé ni contrôle
 // d'abonnement simulé dans le client public. Découverte fait partie de Science.
 const premiumBouquet=Object.freeze([
- Object.freeze({id:'premium_cinema',title:'YS Cinéma Premium',art:'film',description:'Films et grands rendez-vous cinéma.',premium:true}),
- Object.freeze({id:'premium_music',title:'YS Music Premium',art:'musique',description:'Concerts, clips et programmes musicaux exclusifs.',premium:true}),
- Object.freeze({id:'premium_science',title:'YS Science Premium',art:'sciences',description:'Sciences, espace, technologies et documentaires de découverte.',premium:true})
+ Object.freeze({id:'premium_cinema',title:'YS Cinéma Premium',description:'Films et grands rendez-vous cinéma.',premium:true}),
+ Object.freeze({id:'premium_music',title:'YS Music Premium',description:'Concerts, clips et programmes musicaux exclusifs.',premium:true}),
+ Object.freeze({id:'premium_science',title:'YS Science Premium',description:'Sciences, espace, technologies et documentaires de découverte.',premium:true})
 ]);
 function previousPremiumEntry(c){
  const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -151,7 +151,7 @@ let guideTarget=null,guideOrigin=null,guideSig='',guideTimer=null;
 const gf=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function refreshGuide(){
  if(!guideTarget||guide.hidden)return;
- let d;if(guideTarget.channel.premium){d={rows:[{label:'À venir · Bouquet Premium',title:guideTarget.channel.description}],note:'Antenne en préparation. L’accès et les programmes seront ouverts après validation des droits et du service d’abonnement. Aucun paiement n’est proposé actuellement.'};gw.textContent='Fermer'}else if(guideTarget.channel.id==='jeux_interactifs'){d={rows:[{label:'En continu',title:'Jeux interactifs et défis du jour'}],note:'Joue directement depuis ton téléviseur.'};gw.textContent='Ouvrir les jeux'}else if(guideTarget.channel.id==='tele7jours'){d={rows:[{label:'En continu',title:'Guide des programmes sur 7 jours'}],note:'Retrouvez les horaires prévisionnels de toutes les antennes YST.'};gw.textContent='Ouvrir le guide'}else if(world?.byId(guideTarget.channel.id)||guideTarget.channel.id==='monde'){const station=world?.byId(guideTarget.channel.id)||guideTarget.bouquet||world.byId(world.defaultId);d={rows:[{label:'Direct officiel · '+station.country,title:station.title}],note:station.note+' · Horaires et accès gérés par le diffuseur.'};gw.textContent='Ouvrir le site officiel'}else{gw.textContent='Regarder la chaîne';try{d=live.contentWindow?.YSTVGuide?.get(guideTarget.bouquet?.id||guideTarget.channel.id)}catch{}}
+ let d;if(guideTarget.channel.premium){d={rows:[{label:'Bientôt',title:guideTarget.channel.description}]};gw.textContent='Fermer'}else if(guideTarget.channel.id==='jeux_interactifs'){d={rows:[{label:'En continu',title:'Jeux interactifs et défis du jour'}],note:'Joue directement depuis ton téléviseur.'};gw.textContent='Ouvrir les jeux'}else if(guideTarget.channel.id==='tele7jours'){d={rows:[{label:'En continu',title:'Guide des programmes sur 7 jours'}],note:'Retrouvez les horaires prévisionnels de toutes les antennes YST.'};gw.textContent='Ouvrir le guide'}else if(world?.byId(guideTarget.channel.id)||guideTarget.channel.id==='monde'){const station=world?.byId(guideTarget.channel.id)||guideTarget.bouquet||world.byId(world.defaultId);d={rows:[{label:'Direct officiel · '+station.country,title:station.title}],note:station.note+' · Horaires et accès gérés par le diffuseur.'};gw.textContent='Ouvrir le site officiel'}else{gw.textContent='Regarder la chaîne';try{d=live.contentWindow?.YSTVGuide?.get(guideTarget.bouquet?.id||guideTarget.channel.id)}catch{}}
  d=d||{rows:[],note:'Chargement de la programmation…'};
  const sig=JSON.stringify(d);if(sig===guideSig)return;guideSig=sig;gr.replaceChildren();
  for(const r of d.rows||[]){const line=el('div','guide-row');line.append(el('small','',(Number.isFinite(r.at)?gf.format(new Date(r.at))+' · ':'')+r.label),el('strong','',r.title));gr.append(line);}
@@ -303,6 +303,9 @@ const premiumStyle=el('style');premiumStyle.textContent=`
 #channel-picker .ystv-premium-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #channel-picker .ystv-premium-card{border:1px solid #c9a35a;background:#131b2b;box-shadow:inset 0 0 0 1px #7f5d2555;text-align:left;min-width:0}
 #channel-picker .ystv-premium-card .replay-card-art{position:relative;display:block;width:100%;aspect-ratio:2.55/1;filter:saturate(.85)}
+#channel-picker [data-premium="premium_cinema"] .replay-card-art{background:url("promos/02-film.webp") 50% 59%/131% 279% no-repeat}
+#channel-picker [data-premium="premium_music"] .replay-card-art{background:url("music-cartouches.webp?v=1") 0 8.7%/201% 816% no-repeat}
+#channel-picker [data-premium="premium_science"] .replay-card-art{background:url("promos/17-sciences.webp") 50% 58%/124% 295% no-repeat}
 #channel-picker .ystv-premium-card .replay-card-name{color:#fff3d3;font-weight:750;min-height:0;padding:5px 6px 2px}
 #channel-picker .ystv-premium-status{display:block;color:#f4d18c;font:650 clamp(10px,1.05vw,16px)/1.2 system-ui;padding:0 6px 6px;white-space:nowrap}
 #channel-picker .ystv-premium-card:focus-visible{outline:3px solid #65e8ff;outline-offset:2px}
@@ -318,9 +321,9 @@ const premiumSection=el('section','channel-family ystv-premium-section');premium
 const premiumTitle=el('h3','','Bouquet Premium'),premiumGrid=el('div','channel-grid ystv-premium-grid');premiumSection.append(premiumTitle,premiumGrid);
 for(const c of premiumBouquet){
  const card=el('button','channel-card ystv-premium-card');card.type='button';card.dataset.premium=c.id;
- card.setAttribute('aria-label',c.title+' — à venir, accès non ouvert');
- const art=categoryArt(c.art);art.setAttribute('aria-hidden','true');
- card.append(art,el('span','replay-card-name',c.title),el('span','ystv-premium-status','🔒  À venir'));
+ card.setAttribute('aria-label',c.title+' · Bientôt');
+ const art=el('span','replay-card-art');art.setAttribute('aria-hidden','true');
+ card.append(art,el('span','replay-card-name',c.title),el('span','ystv-premium-status','Bientôt'));
  card.addEventListener('click',()=>openGuide(c,null,card,true));bindGuideCard(card,c);premiumGrid.append(card);
 }
 channelGrid.append(premiumSection);
