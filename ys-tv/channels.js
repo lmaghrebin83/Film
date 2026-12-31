@@ -35,27 +35,101 @@ const boundaries=[
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n};
-function imageStyle(node,idx){const r=Math.floor(idx/5),c=idx%5,[xs,y0,y1]=boundaries[r];const x=xs[c]+2,y=y0+2,w=xs[c+1]-xs[c]-4,h=y1-y0-4;
- node.style.backgroundImage=art;node.style.backgroundSize=(1672/w*100)+'% '+(941/h*100)+'%';node.style.backgroundPosition=(x/(1672-w)*100)+'% '+(y/(941-h)*100)+'%';
+function cropArtwork(node,image,sourceWidth,sourceHeight,x,y,w,h){
+ if(image)node.style.backgroundImage=image;
+ node.style.backgroundSize=(sourceWidth/w*100)+'% '+(sourceHeight/h*100)+'%';
+ node.style.backgroundPosition=(x/(sourceWidth-w)*100)+'% '+(y/(sourceHeight-h)*100)+'%';
 }
-function religionArt(node,id){node.classList.add('religion-card-art');node.dataset.religionArt=id;const title=id==='religion'?religion.title:(religion.thematicChannels?.find(b=>b.id===id)||religion.buckets.find(b=>b.id===id))?.title;node.append(el('span','religion-art-label',title));return node}
+const legacyTitleDepth={
+ shortcom:.64,spectacles:.52,evenements:.54,info:.47,edition_speciale:.52,
+ jeux:.55,divertissement:.54,service:.55,formats_courts:.56,weekend:.53,
+ soutien_scolaire:.55,infotainment:.54
+};
+function imageStyle(node,idx,id){
+ const r=Math.floor(idx/5),c=idx%5,[xs,y0,y1]=boundaries[r];
+ const top=y0+Math.ceil((y1-y0)*(legacyTitleDepth[id]??.36));
+ cropArtwork(node,art,1672,941,xs[c]+2,top,xs[c+1]-xs[c]-4,y1-top-2);
+}
+const quranArtwork=new Set(['religion_coran','religion_coran_audio','religion_coran_images']);
+function religionArt(node,id){
+ node.classList.add('religion-card-art');
+ node.dataset.religionArt=id;
+ if(quranArtwork.has(id))node.append(el('span','religion-art-label',labelForQuran(id)));
+}
+function labelForQuran(id){
+ return (religion.thematicChannels.find(b=>b.id===id)||religion.buckets.find(b=>b.id===id))?.title;
+}
 
-const musicCartouches=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique"],themeCartouches=["science_fiction","histoire_civilisations","mediterranee","technologie_ia","metiers_entreprises","nature_animaux","voyages","culture_arts","espace_astronomie","environnement"];
-function newCartouche(node,id){const extra=additionalMusic.find(g=>g.category===id);if(extra)return window.YSTVMusicGenres.applyArt(node,extra);let idx=musicCartouches.indexOf(id),path='music-cartouches.webp';if(idx<0){idx=themeCartouches.indexOf(id);path='theme-cartouches.webp'}if(idx<0)return false;node.style.backgroundImage='url("'+path+'?v=1")';node.style.backgroundSize='200% 500%';node.style.backgroundPosition=(idx%2*100)+'% '+(Math.floor(idx/2)*25)+'%';return true;}
+const musicCartouches=["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original","musique_generations","musique_world","musique_electro","musique_rock","musique_jazz_classique"];
+const themeCartouches=["science_fiction","histoire_civilisations","mediterranee","technologie_ia","metiers_entreprises","nature_animaux","voyages","culture_arts","espace_astronomie","environnement"];
+const twoLineThemes=new Set(['histoire_civilisations','metiers_entreprises','espace_astronomie']);
+function newCartouche(node,id){
+ const extra=additionalMusic.find(g=>g.category===id);
+ if(extra){
+  const hasArt=window.YSTVMusicGenres.applyArt(node,extra);
+  if(hasArt)node.replaceChildren();
+  return hasArt;
+ }
+ const music=musicCartouches.includes(id);
+ const idx=(music?musicCartouches:themeCartouches).indexOf(id);
+ if(idx<0)return false;
+ const path=music?'music-cartouches.webp':'theme-cartouches.webp';
+ const top=music?59:twoLineThemes.has(id)?61:52;
+ cropArtwork(node,'url("'+path+'?v=1")',800,800,idx%2*400+1,Math.floor(idx/2)*160+top,398,159-top);
+ return true;
+}
+const symbolicCards={
+ flash_info:['⚡','radial-gradient(ellipse at 42% 42%,#17599b,#0d2748 56%,#130e24)'],
+ live:['◉','radial-gradient(ellipse at 42% 42%,#913538,#3b1a3e 48%,#100e28)'],
+ tele7jours:['▦','linear-gradient(145deg,#601820,#0c172d 60%,#b28b42)'],
+ jeux_interactifs:['♞ ▦ ⚃','radial-gradient(ellipse at 30% 20%,#826039,#18263c 60%,#400f24)']
+};
 function categoryArt(id){
  const picture=el('span','replay-card-art');
- const idx=cats.findIndex(([category])=>category===id);
- if(id==='tele7jours'){picture.style.cssText='display:grid;place-items:center;background:linear-gradient(145deg,#601820,#0c172d 60%,#b28b42);color:#fff;text-align:center';const mark=el('span','','▦  TÉLÉ 7 JOURS');mark.style.cssText='font:800 clamp(10px,1.3vw,20px) system-ui;color:#ffe8b1;padding:8px';picture.append(mark);return picture}
+ if(id==='general'){
+  picture.classList.add('channel-main-art');
+  cropArtwork(picture,null,840,473,1,1,838,155);
+  return picture;
+ }
+ if(id==='religion'){
+  picture.classList.add('channel-religion-art');
+  cropArtwork(picture,null,840,473,1,1,838,183);
+  return picture;
+ }
+ if(Object.hasOwn(symbolicCards,id)){
+  const [mark,background]=symbolicCards[id];
+  picture.classList.add('ystv-symbolic-art');
+  picture.style.backgroundImage=background;
+  picture.append(el('span','',mark));
+  return picture;
+ }
  if(newCartouche(picture,id))return picture;
- if(id==='jeux_interactifs'){picture.style.cssText='display:grid;place-items:center;background:radial-gradient(ellipse at 30% 20%,#826039,#18263c 60%,#400f24);color:#ffe0a2;text-align:center';picture.append(el('span','world-game-mark','♞ ▦ ⚃'),el('span','world-art-name','YS JEUX INTERACTIFS'));return picture}
- if(id==='monde'||world?.byId(id)){const station=world?.byId(id);picture.classList.add('world-card-art');const flag=el('span','world-emblem',station?station.flag:'🌐'),name=el('span','world-art-name',station?station.title:'MONDE');picture.append(flag,name);const logo=window.YSTVWorldLogos?.[id.replace(/^monde-/,'')];if(logo){const img=el('img','world-logo');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onload=()=>{picture.classList.add('has-logo')};img.onerror=()=>{if(logo.fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=logo.fallback;return}img.remove();picture.classList.remove('has-logo')};picture.prepend(img);img.src=logo.url;picture.title='Logo · '+station.title;}return picture}
+ if(id==='monde'||world?.byId(id)){
+  const station=world?.byId(id);
+  picture.classList.add('world-card-art');
+  picture.append(el('span','world-emblem',station?station.flag:'🌐'));
+  const logo=window.YSTVWorldLogos?.[id.replace(/^monde-/,'')];
+  if(logo){
+   const img=el('img','world-logo');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+   img.onload=()=>{picture.classList.add('has-logo')};
+   img.onerror=()=>{if(logo.fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=logo.fallback;return}img.remove();picture.classList.remove('has-logo')};
+   picture.prepend(img);img.src=logo.url;
+  }
+  return picture;
+ }
  const group=groups.byId(id);
  if(group)return categoryArt(({information:'info',divertissement_direct:'divertissement',jeunesse_education:'jeunesse',autres_programmes:'publicite'})[group.id]||group.anchor);
- else if(["musique","musique_orient","musique_rap_rnb","musique_pop_kpop","musique_original"].includes(id)){picture.classList.add('music-channel-art');const labels={musique:'YS MUSIC',musique_orient:'ORIENTAL · RAÏ',musique_rap_rnb:'RAP & RnB',musique_pop_kpop:'POP & K-POP',musique_original:'CRÉATIONS ORIGINALES'};const tint={musique:'#0b2338aa',musique_orient:'#3c25168a',musique_rap_rnb:'#1e1640aa',musique_pop_kpop:'#71185491',musique_original:'#172e26aa'};picture.style.cssText='display:grid;place-items:center;position:relative;background-image:linear-gradient('+tint[id]+','+tint[id]+'),url("promos/music-duo.png?v=1");background-size:cover,'+(id==='musique'?'cover':'200% auto')+';background-position:center,'+(id==='musique_orient'?'left center':'right center');const label=el('span','',labels[id]);label.style.cssText='padding:5px 8px;text-align:center;color:#fff;text-shadow:0 2px 6px #000;background:#071527c9;border-radius:4px;font:800 clamp(10px,1.3vw,20px) system-ui';picture.append(label);}
- else if(id==='mecanique')picture.classList.add('replay-mechanics-art');
- else if(religion.isBucket(id)||id==='religion_coran')religionArt(picture,id);
- else if(idx>=0)imageStyle(picture,idx-(idx>mechanicsIndex?1:0));else if(/^custom_/.test(id)){picture.style.backgroundImage='url("theme-cartouches.webp")';picture.style.backgroundSize='200% 500%';picture.style.backgroundPosition='0% 50%';}
- return picture
+ if(id==='mecanique'){
+  picture.classList.add('replay-mechanics-art');
+  cropArtwork(picture,null,800,314,7,187,786,120);
+ }else if(religion.isBucket(id)||id==='religion_coran'){
+  religionArt(picture,id);
+ }else{
+  const idx=cats.findIndex(([category])=>category===id);
+  if(idx>=0)imageStyle(picture,idx-(idx>mechanicsIndex?1:0),id);
+  else if(/^custom_/.test(id))picture.classList.add('ystv-custom-art');
+ }
+ return picture;
 }
 // Bouquet annoncé publiquement ; aucune source vidéo, aucun accès payé ni contrôle
 // d'abonnement simulé dans le client public. Découverte fait partie de Science.
@@ -249,7 +323,7 @@ function showBouquetChoices(channel,subgroup=null){
 }
 function makeChannelCard(channel,register=true){
  const b=el('button','channel-card');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
- const picture=channel.id==='general'?el('span','replay-card-art channel-main-art',''):channel.id==='religion'?el('span','replay-card-art channel-religion-art'):channel.family==='religion'?bouquetArt(channel,channel,0):categoryArt(channel.id);
+ const picture=channel.family==='religion'&&channel.id!=='religion'?bouquetArt(channel,channel,0):categoryArt(channel.id);
  picture.setAttribute('aria-hidden','true');b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
  b.addEventListener('click',()=>{tuneChannel(channel);const station=world?.byId(channel.id);if(station&&!station.embed)window.open(station.url,'_blank','noopener,noreferrer')});if(register)channelButtons.set(channel.id,b);bindGuideCard(b,channel);return b
 }
@@ -298,6 +372,8 @@ favoritesBack.addEventListener('click',()=>{showChannelList();favoriteEntry.focu
 favoritesEdit.addEventListener('click',()=>showFavorites(!editingFavorites));
 refreshFavoriteCount();
 const premiumStyle=el('style');premiumStyle.textContent=`
+#channel-picker .ystv-symbolic-art{display:grid;place-items:center;color:#ffe1a0;font:800 clamp(18px,2.4vw,36px)/1 system-ui;text-shadow:0 2px 8px #000}
+#channel-picker .ystv-custom-art{background:radial-gradient(ellipse at 66% 32%,#24597b,#132a47 48%,#08152a 74%)}
 #channel-picker .ystv-premium-section{border:1px solid #b69149;border-radius:10px;padding:8px;margin:6px 0 12px;background:linear-gradient(145deg,#2c2118,#101723 70%);min-width:0}
 #channel-picker .ystv-premium-section h3{display:block;color:#f6dfa3;font:800 clamp(13px,1.35vw,22px)/1.3 system-ui;margin:0 0 7px;letter-spacing:.025em}
 #channel-picker .ystv-premium-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
