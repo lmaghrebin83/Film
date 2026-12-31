@@ -1,6 +1,6 @@
 {
   "description": "Catalogue provisoire YS.TV : liens vers les vidéos publiques mises à disposition par leurs éditeurs, via le lecteur YouTube d’origine. Priorité systématique au catalogue propriétaire. Ne pas télécharger/re-publier les vidéos. Les bulletins météo et le Coran en images conservent leurs règles propres. Les anciennes pistes musicales provisoires sont retirées : aucune musique de remplacement sans chant vérifié.",
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-31",
   "items": [
     {
       "id": "provisoire-youtube-Q2MQcRHo4_0",
@@ -3710,6 +3710,88 @@
       "ageRating": "TP",
       "ratingProvisional": true,
       "curatedCollection": "yst-enrichissement-continu-2026-12-29"
+    },
+    {
+      "id": "provisoire-youtube-Dl0NteOT0cw",
+      "source": "youtube",
+      "category": "info",
+      "youtubeId": "Dl0NteOT0cw",
+      "title": "JT de 13 h du 30/12/2026 (rediffusion) — franceinfo",
+      "sourceName": "franceinfo",
+      "sourceUrl": "https://www.youtube.com/watch?v=Dl0NteOT0cw",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2027-01-01T12:00:00+01:00",
+      "broadcastSlot": "midi",
+      "noSponsor": true
+    },
+    {
+      "id": "provisoire-youtube-f_qmVmcm3GA",
+      "source": "youtube",
+      "category": "info",
+      "youtubeId": "f_qmVmcm3GA",
+      "title": "Le 64’ — actualité internationale du 30/12/2026 (rediffusion) — TV5MONDE Info",
+      "sourceName": "TV5MONDE Info",
+      "sourceUrl": "https://www.youtube.com/watch?v=f_qmVmcm3GA",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2027-01-01T12:00:00+01:00",
+      "broadcastSlot": "soir",
+      "noSponsor": true
+    },
+    {
+      "id": "provisoire-youtube-yQnXh07RN5U",
+      "source": "youtube",
+      "category": "info",
+      "youtubeId": "yQnXh07RN5U",
+      "title": "Journal Afrique du 30/12/2026 (rediffusion) — TV5MONDE Info",
+      "sourceName": "TV5MONDE Info",
+      "sourceUrl": "https://www.youtube.com/watch?v=yQnXh07RN5U",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2027-01-01T12:00:00+01:00",
+      "noSponsor": true
+    },
+    {
+      "id": "provisoire-youtube-ccUFUf2xvdw",
+      "source": "youtube",
+      "category": "flash_info",
+      "youtubeId": "ccUFUf2xvdw",
+      "title": "L’info du jour — 30/12/2026, mi-journée (rediffusion) — euronews",
+      "sourceName": "euronews (en français)",
+      "sourceUrl": "https://www.youtube.com/watch?v=ccUFUf2xvdw",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2027-01-01T12:00:00+01:00",
+      "noSponsor": true
+    },
+    {
+      "id": "provisoire-youtube-6ij59KVVihs",
+      "source": "youtube",
+      "category": "edition_speciale",
+      "youtubeId": "6ij59KVVihs",
+      "title": "Le Grand Dossier du 30/12/2026 (rediffusion) — LCI",
+      "sourceName": "LCI",
+      "sourceUrl": "https://www.youtube.com/watch?v=6ij59KVVihs",
+      "published": true,
+      "provisional": true,
+      "ageRating": "12",
+      "ratingProvisional": true,
+      "curatedCollection": "yst-enrichissement-continu-2026-12-29",
+      "expiresAt": "2027-01-01T12:00:00+01:00",
+      "noSponsor": true
     }
   ]
 }

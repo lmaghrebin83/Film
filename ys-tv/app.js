@@ -192,7 +192,33 @@ const unavailableMedia=new Map();
 const unavailable=(item,t=broadcastNow())=>!!item&&(unavailableMedia.get(rotationMediaKey(item))||0)>t;
 function noteUnavailable(item,t=broadcastNow()){if(!item)return;unavailableMedia.set(rotationMediaKey(item),t+300000);if(unavailableMedia.size>1024)for(const [k,v] of unavailableMedia)if(v<=t)unavailableMedia.delete(k);}
 const continuityCards=preferredCampaigns.map(c=>({id:'ystv-continuity-'+c.id,category:'publicite',title:c.title,copy:c.copy,detail:c.detail,campaign:c.id,source:'ystv-promo',durationSeconds:8,ageRating:'TP'}));
+// Les antennes journalistiques ne basculent jamais sur les clips ou autopromotions.
+const newsCategories=new Set(['info','flash_info','edition_speciale','reportage','live','infotainment']);
+const currentNewsCategories=new Set(['info','flash_info','edition_speciale']);
+const newsChannels=new Set(['information',...newsCategories]);
+function newsContext(channel,base){return channel?newsChannels.has(channel):!!base?.slot?.row?.[2]?.some(c=>currentNewsCategories.has(c));}
+function editorialItem(i,t){return !!i&&newsCategories.has(i.category)&&publicSafe(i)&&!isAdvertising(i)&&!isMusic(i)&&(!i.expiresAt||Date.parse(i.expiresAt)>t);}
+const officialNewsLive={id:'ystv-info-france24-direct',category:'info',source:'youtube',youtubeId:'a47ckXKZjxI',title:'France 24 — information en direct',sourceName:'France 24',sourceUrl:'https://www.youtube.com/watch?v=a47ckXKZjxI',directMode:'real',noSponsor:true};
+const newsStandby={id:'ystv-info-standby',category:'info',source:'ystv-news-standby',title:'Information — recherche d’un flux officiel disponible',noSponsor:true};
+function newsContinuityPlan(t,base,channel){
+ const live=!unavailable(officialNewsLive,t);
+ const {rotation,...stable}=base;
+ // Créneau stable pour éviter les réinitialisations périodiques du direct.
+ const start=live&&channel?Math.floor(t/86400000)*86400000:live&&Number.isFinite(base.slot?.start)?base.slot.start:Math.floor(t/60000)*60000;
+ const limit=live&&channel?start+86400000:live&&Number.isFinite(base.slot?.end)?base.slot.end:Math.floor(t/60000)*60000+60000;
+ const end=Math.min(limit,Number.isFinite(base.end)&&base.end>t?base.end:limit);
+ return {...stable,item:live?officialNewsLive:newsStandby,start,end,label:live?'France 24 · direct officiel':'Information · continuité',repeat:false,continuity:true,newsContinuity:true};
+}
+function renderNewsStandby(){
+ const frame=el('section');frame.style.cssText='position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:6%;color:white;background:#071527;font-family:system-ui;gap:12px';
+ const brand=el('strong','','YST · INFORMATION');brand.style.cssText='color:#65e8ff;font-size:clamp(18px,3vw,34px)';
+ const heading=el('h2','','Le flux d’information est temporairement indisponible.');heading.style.cssText='font-size:clamp(16px,2.4vw,27px);margin:0';
+ frame.append(brand,heading,el('p','','Nouvelle tentative automatique. Retrouvez aussi les sources officielles :'));
+ for(const [name,url] of [['France 24','https://www.france24.com/fr/direct'],['LCI','https://www.tf1.fr/lci/direct'],['franceinfo','https://www.francetvinfo.fr/en-direct/']]){const link=el('a','',name);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:#bcecff;font-weight:700';frame.append(link)}
+ playerBox.append(frame);if(badge)badge.textContent='Information';status(newsStandby.title);
+}
 function continuityPlan(t,base,channel=channelCategory,all=playlist,skipUnavailable=false){
+ if(newsContext(channel,base))return newsContinuityPlan(t,base,channel);
  const epoch=Number.isFinite(base.start)&&base.start<=t?base.start:Math.floor(t/60000)*60000;
  const cutoff=Number.isFinite(base.end)&&base.end>t?base.end:t+60000;
  const own=ownChannelPromo(channel||'general');
@@ -377,6 +403,7 @@ if(categories.includes('publicite')){
   return cycleAt(others,t,groupEnd,s.end,{label,slot:s,start:groupEnd,end:s.end});
  }
  let chosen=safe.filter(i=>categories.includes(i.category));
+if(categories.some(c=>currentNewsCategories.has(c)))chosen=chosen.filter(i=>editorialItem(i,t));
 if(categories.includes('meteo')){
  const uploaded=publishedWeatherFor(s),fallback=weatherFallbackFor(s);
  if(uploaded){const videoEnd=Math.min(s.end,s.start+INTRO_SECONDS*1000+Math.round(uploaded.durationSeconds*1000));if(t<videoEnd)return withIntroduction({item:uploaded,start:s.start,end:videoEnd,label,slot:s,repeat:false},t);return {item:fallback,start:videoEnd,end:s.end,label,slot:s,repeat:!!fallback}}
@@ -384,7 +411,7 @@ if(categories.includes('meteo')){
 }
 if(part){const explicit=chosen.filter(i=>newsMatch(i,part));if(explicit.length)chosen=explicit;else {const generic=chosen.filter(i=>!['matin','midi','soir'].some(p=>newsMatch(i,p)));const idx=['matin','midi','soir'].indexOf(part);chosen=generic.length>=3?[ordered(generic,s.day)[idx]]:[];}}
 if(!chosen.length)return {item:null,start:s.start,end:s.end,label,slot:s};
-const end=s.end,ads=categories.includes('publicite')?[]:[ownChannelPromo('general'),...priorityAds(safe,seed)].filter(Boolean);
+const end=s.end,ads=categories.includes('publicite')||categories.some(c=>currentNewsCategories.has(c))?[]:[ownChannelPromo('general'),...priorityAds(safe,seed)].filter(Boolean);
 // La chaîne 01 mutualise le catalogue publié : toutes les catégories ont un créneau.
 const religious=chosen.every(i=>religion.isBucket(i.category));
 let sorted=uniqueRotationItems(categories.includes('publicite')?chosen:religious?generalReligionOrder(chosen,seed):preferOwned(ordered(chosen,seed)));
@@ -539,7 +566,10 @@ function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  const weather=channel==='meteo',slot=themeSlot(t,weather,channel),label=labels[channel],base={label,slot,start:slot.start,end:slot.end,repeat:false};
  let pool=channel==='publicite'?adCycle(all,slot.day):all.filter(i=>groups.accepts(channel,i.category,i)&&publicSafe(i));
  // Les journaux récents peuvent être rediffusés sur les autres antennes d'information, sans les rebaptiser.
- if(!pool.length&&['info','flash_info','edition_speciale'].includes(channel))pool=all.filter(i=>['info','flash_info','edition_speciale'].includes(i.category)&&publicSafe(i));
+ if(newsChannels.has(channel)){
+  pool=pool.filter(i=>editorialItem(i,t));
+  if(!pool.some(i=>!unavailable(i,t)))pool=all.filter(i=>currentNewsCategories.has(i.category)&&editorialItem(i,t)&&!unavailable(i,t));
+ }
  if(musicCategories.includes(channel)){const daily=dailyMusicPlan(t,all,channel,slot,base,pool);return daily?.item?daily:emptyChannelPromo(t,daily||base,channel,all);}
  if(weather){
   // Les bulletins périmés ne reviennent jamais à l'antenne. Prévisions du jour et de demain seulement.
@@ -552,7 +582,7 @@ function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  const isReligious=channel==='religion'||channel==='religion_coran'||religion.isBucket(channel);
  const sorted=uniqueRotationItems(channel==='religion'?religion.generalOrder(pool,slot.day):channel==='religion_coran'?religion.generalOrder(pool,slot.day,religion.thematicChannels.filter(ch=>ch.id==='religion_coran')):isReligious?religion.orderItems(pool):channel==='publicite'?pool:preferOwned(themeOrder(pool)));
  if(!sorted.length)return emptyChannelPromo(t,base,channel,all);
- const ads=['publicite',PAID_AD].includes(channel)?[]:themeAdsFor(channel,all);
+ const ads=['publicite',PAID_AD].includes(channel)||newsChannels.has(channel)?[]:themeAdsFor(channel,all);
  // Même avec un seul programme, la chaîne le rediffuse après ses intercalaires.
  const key='theme-'+channel+'-continuous'+(weather?'-'+slot.day:'');
  const hasRegie=sorted.some(i=>i.regieMode);
@@ -763,7 +793,7 @@ function recoveryPlan(t,p){
  const channel=channelCategory,category=p.item?.category;
  const scope=i=>channel?groups.accepts(channel,i.category,i):p.slot?.row?.[2]?.includes(i.category);
  const candidates=uniqueRotationItems(playlist.filter(i=>scope(i)&&publicSafe(i)&&!isAdvertising(i)&&!unavailable(i,t)&&i.id!==p.item?.id&&(!isMusic(i)||window.YSTVMusicRotation.documentedSong(i))&&i.category!=='meteo'));
- const eligible=candidates.filter(i=>category!=='meteo'&&!isAdvertising(p.item)&&(!isMusic(p.item)||isMusic(i)));
+ const eligible=candidates.filter(i=>category!=='meteo'&&!isAdvertising(p.item)&&(!isMusic(p.item)||isMusic(i))&&(!newsContext(channel,p)||editorialItem(i,t)));
  const candidate=preferOwned(themeOrder(eligible))[0];
  const cutoff=Number.isFinite(p.end)&&p.end>t?p.end:t+300000;
  const {rotation,...base}=p;
@@ -812,7 +842,7 @@ function youtubePosition(player,id,expected=0){
  }catch{return null}
 }
 function holdYoutubeTransition(plan,key,force){
- if(force||plan.regieTimed||activeSegment?.regieTimed||plan.item?.regieMode||activeSegment?.item?.regieMode||!youtubeSession||youtubeSession.ended||!activeSegment||!activeId||key===segmentKey(activeSegment))return false;
+ if(force||plan.newsContinuity||activeSegment?.newsContinuity||plan.regieTimed||activeSegment?.regieTimed||plan.item?.regieMode||activeSegment?.item?.regieMode||!youtubeSession||youtubeSession.ended||!activeSegment||!activeId||key===segmentKey(activeSegment))return false;
  // Les horaires fixes de YS1 restent prioritaires. À l'intérieur d'une tranche (ou d'une
  // chaîne thématique), laisser jusqu'à deux minutes de marge aux transitions du lecteur.
  if(!channelCategory&&plan.slot?.start!==activeSegment.slot?.start)return false;
@@ -870,10 +900,10 @@ function programmeArt(node,category){
 function directOverlay(item,token){
  if(!item.directMode)return;
  const box=el('div');box.style.cssText='position:absolute;z-index:9;left:2%;top:3%;max-width:76%;display:flex;gap:8px;align-items:center;color:white;font:700 clamp(10px,1.5vw,16px) system-ui;pointer-events:none';
- const label=el('span','',({real:'DIRECT RÉEL · flux YouTube',premiere:'PREMIÈRE INTERACTIVE · préenregistrée',recorded:'ÉMISSION ENREGISTRÉE'})[item.directMode]);
+ const label=el('span','',({real:item.sourceName?'DIRECT · '+item.sourceName:'DIRECT RÉEL · flux YouTube',premiere:'PREMIÈRE INTERACTIVE · préenregistrée',recorded:'ÉMISSION ENREGISTRÉE'})[item.directMode]);
  label.style.cssText='background:#101827e8;padding:5px 9px;border-radius:4px';box.append(label);
  if(item.directMode!=='recorded'&&item.source==='youtube'){
-  const chat=el('a','','Chat YouTube');chat.href='https://www.youtube.com/watch?v='+item.youtubeId;chat.target='_blank';chat.rel='noopener noreferrer';chat.style.cssText='pointer-events:auto;background:#143d52;color:white;padding:5px 9px;border-radius:4px';box.append(chat);
+  const chat=el('a','',item.sourceName?'Source officielle':'Chat YouTube');chat.href='https://www.youtube.com/watch?v='+item.youtubeId;chat.target='_blank';chat.rel='noopener noreferrer';chat.style.cssText='pointer-events:auto;background:#143d52;color:white;padding:5px 9px;border-radius:4px';box.append(chat);
  }
  const question=el('div');question.hidden=true;question.style.cssText='position:absolute;z-index:9;left:3%;bottom:12%;max-width:80%;background:#101827ed;color:white;border-left:3px solid #65e8ff;padding:7px 12px;font:600 clamp(12px,2vw,22px) system-ui;pointer-events:none;overflow-wrap:anywhere';
  playerBox.append(box,question);
@@ -894,6 +924,7 @@ function renderIntroduction(item,token){
 }
 async function play(item){if(!playerBox||!item)return;playerBox.classList.remove('landscape-standby');const token=++serial;stop();cancelMetadataProbe?.();audioBlocked=false;playBlocked=false;lastAudioGesture=0;hideNextNotice();activeId=item.id;activeCategory=item.category;if(isAdvertising(item))lastAd=item.id;else lastProgramme=item.id;playerBox.replaceChildren();playBlocked=false;
  if(badge)badge.textContent=isAdvertising(item)?'Publicité':'À l’antenne';status('À l’antenne : '+item.title+' · Heure de Paris');nextLabel();directOverlay(item,token);
+ if(item.source==='ystv-news-standby'){renderNewsStandby();return}
  if(item.source==='ystv-intro'){renderIntroduction(item,token);return}
  if(item.source==='ystv-promo'){renderPriorityPromo(item,token);return}
  if(item.source==='ystv-channel-promo'||item.source==='ystv-group-promo'){renderChannelPromo(item,token);return}
@@ -919,7 +950,7 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
  const session={item,videoId:item.youtubeId,ended:false,started:false,mutedFallback:false,metadataTimer:null};youtubeSession=session;
  const startAt=['real','premiere'].includes(item.directMode)?0:activeSegment&&(!activeSegment.rotation||activeSegment.resumeRotation)?Math.max(0,Math.floor(offsetFor(activeSegment,durationOf(item)))):0;
  const learnFromPlaying=(player,p)=>{
-  if(durationOf(item)>0||session.metadataTimer||!p)return;
+  if(item.directMode==='real'||durationOf(item)>0||session.metadataTimer||!p)return;
   session.metadataTimer=setTimeout(()=>{
    session.metadataTimer=null;
    if(token!==serial||youtubeSession!==session||session.ended)return;
@@ -936,7 +967,7 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
   session.ended=true;failures=0;next();
  };
  yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
- playerVars:{autoplay:0,controls:0,disablekb:1,playsinline:1,cc_load_policy:0,rel:0,fs:0,start:startAt,origin:location.origin},
+ playerVars:{autoplay:0,controls:0,disablekb:1,playsinline:1,cc_load_policy:0,rel:0,fs:0,...(item.directMode==='real'?{}:{start:startAt}),origin:location.origin},
  events:{
   onReady:e=>{
    if(token!==serial||youtubeSession!==session)return;
