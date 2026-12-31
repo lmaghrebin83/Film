@@ -217,7 +217,31 @@ function renderNewsStandby(){
  for(const [name,url] of [['France 24','https://www.france24.com/fr/direct'],['LCI','https://www.tf1.fr/lci/direct'],['franceinfo','https://www.francetvinfo.fr/en-direct/']]){const link=el('a','',name);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:#bcecff;font-weight:700';frame.append(link)}
  playerBox.append(frame);if(badge)badge.textContent='Information';status(newsStandby.title);
 }
+// Animation : ne jamais remplacer un dessin animé par un clip ou un spot musical.
+const animationChannels=new Set(['animation','religion_mangas','jeunesse_education']);
+function animationContext(channel,base){return channel?animationChannels.has(channel):!!base?.slot?.row?.[2]?.includes('animation');}
+function animationEligible(item,channel,base,t){
+ if(!item||!publicSafe(item)||isAdvertising(item)||isMusic(item)||!['youtube','mp4'].includes(item.source)||item.isMusic===true||item.mediaType==='music'||(item.expiresAt&&!(Date.parse(item.expiresAt)>t)))return false;
+ if(/^(?:clip musical|anashid|nasheed|musique |comptine (?:musicale|chantée)|générique (?:de début|de fin))/i.test(String(item.title||'').trim()))return false;
+ return channel?groups.accepts(channel,item.category,item):!!base?.slot?.row?.[2]?.includes(item.category);
+}
+function animationContinuityPlan(t,base,channel){
+ const islamic=channel==='religion_mangas';
+ const start=Math.floor(t/60000)*60000,end=Math.min(start+60000,Number.isFinite(base.end)&&base.end>t?base.end:start+60000);
+ const {rotation,...stable}=base;
+ const item={id:islamic?'ystv-manga-islamique-standby':'ystv-animation-standby',source:'ystv-animation-standby',category:islamic?'religion_mangas':'animation',title:islamic?'Mangas islamiques — recherche d’un épisode disponible':'Animation — recherche d’un épisode disponible',noSponsor:true};
+ return {...stable,item,start,end,label:'Animation · continuité',repeat:false,continuity:true,animationContinuity:true};
+}
+function renderAnimationStandby(item){
+ const islamic=item.category==='religion_mangas';
+ const frame=el('section');frame.style.cssText='position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:6%;color:white;background:#071527;font-family:system-ui;gap:12px';
+ const brand=el('strong','',islamic?'YST · MANGAS ISLAMIQUES':'YST · ANIMATION');brand.style.cssText='color:#65e8ff;font-size:clamp(18px,3vw,34px)';
+ const heading=el('h2','','Un épisode sera disponible dès que la source répondra.');heading.style.cssText='font-size:clamp(16px,2.4vw,27px);margin:0';
+ frame.append(brand,heading,el('p','','Nouvelle tentative automatique — aucun interlude musical.'));
+ playerBox.append(frame);if(badge)badge.textContent=islamic?'Mangas islamiques':'Animation';status(item.title);
+}
 function continuityPlan(t,base,channel=channelCategory,all=playlist,skipUnavailable=false){
+ if(animationContext(channel,base))return animationContinuityPlan(t,base,channel);
  if(newsContext(channel,base))return newsContinuityPlan(t,base,channel);
  const epoch=Number.isFinite(base.start)&&base.start<=t?base.start:Math.floor(t/60000)*60000;
  const cutoff=Number.isFinite(base.end)&&base.end>t?base.end:t+60000;
@@ -404,6 +428,7 @@ if(categories.includes('publicite')){
  }
  let chosen=safe.filter(i=>categories.includes(i.category));
 if(categories.some(c=>currentNewsCategories.has(c)))chosen=chosen.filter(i=>editorialItem(i,t));
+if(animationContext(null,{slot:s}))chosen=chosen.filter(i=>animationEligible(i,null,{slot:s},t));
 if(categories.includes('meteo')){
  const uploaded=publishedWeatherFor(s),fallback=weatherFallbackFor(s);
  if(uploaded){const videoEnd=Math.min(s.end,s.start+INTRO_SECONDS*1000+Math.round(uploaded.durationSeconds*1000));if(t<videoEnd)return withIntroduction({item:uploaded,start:s.start,end:videoEnd,label,slot:s,repeat:false},t);return {item:fallback,start:videoEnd,end:s.end,label,slot:s,repeat:!!fallback}}
@@ -411,7 +436,7 @@ if(categories.includes('meteo')){
 }
 if(part){const explicit=chosen.filter(i=>newsMatch(i,part));if(explicit.length)chosen=explicit;else {const generic=chosen.filter(i=>!['matin','midi','soir'].some(p=>newsMatch(i,p)));const idx=['matin','midi','soir'].indexOf(part);chosen=generic.length>=3?[ordered(generic,s.day)[idx]]:[];}}
 if(!chosen.length)return {item:null,start:s.start,end:s.end,label,slot:s};
-const end=s.end,ads=categories.includes('publicite')||categories.some(c=>currentNewsCategories.has(c))?[]:[ownChannelPromo('general'),...priorityAds(safe,seed)].filter(Boolean);
+const end=s.end,ads=categories.includes('publicite')||categories.some(c=>currentNewsCategories.has(c))||animationContext(null,{slot:s})?[]:[ownChannelPromo('general'),...priorityAds(safe,seed)].filter(Boolean);
 // La chaîne 01 mutualise le catalogue publié : toutes les catégories ont un créneau.
 const religious=chosen.every(i=>religion.isBucket(i.category));
 let sorted=uniqueRotationItems(categories.includes('publicite')?chosen:religious?generalReligionOrder(chosen,seed):preferOwned(ordered(chosen,seed)));
@@ -570,6 +595,7 @@ function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
   pool=pool.filter(i=>editorialItem(i,t));
   if(!pool.some(i=>!unavailable(i,t)))pool=all.filter(i=>currentNewsCategories.has(i.category)&&editorialItem(i,t)&&!unavailable(i,t));
  }
+ if(animationContext(channel,base))pool=pool.filter(i=>animationEligible(i,channel,base,t));
  if(musicCategories.includes(channel)){const daily=dailyMusicPlan(t,all,channel,slot,base,pool);return daily?.item?daily:emptyChannelPromo(t,daily||base,channel,all);}
  if(weather){
   // Les bulletins périmés ne reviennent jamais à l'antenne. Prévisions du jour et de demain seulement.
@@ -582,9 +608,9 @@ function baseThemePlanAt(t,all,channel=channelCategory,preview=false){
  const isReligious=channel==='religion'||channel==='religion_coran'||religion.isBucket(channel);
  const sorted=uniqueRotationItems(channel==='religion'?religion.generalOrder(pool,slot.day):channel==='religion_coran'?religion.generalOrder(pool,slot.day,religion.thematicChannels.filter(ch=>ch.id==='religion_coran')):isReligious?religion.orderItems(pool):channel==='publicite'?pool:preferOwned(themeOrder(pool)));
  if(!sorted.length)return emptyChannelPromo(t,base,channel,all);
- const ads=['publicite',PAID_AD].includes(channel)||newsChannels.has(channel)?[]:themeAdsFor(channel,all);
+ const ads=['publicite',PAID_AD].includes(channel)||newsChannels.has(channel)||animationContext(channel,base)?[]:themeAdsFor(channel,all);
  // Même avec un seul programme, la chaîne le rediffuse après ses intercalaires.
- const key='theme-'+channel+'-continuous'+(weather?'-'+slot.day:'');
+ const key='theme-'+channel+'-continuous'+(weather?'-'+slot.day:'')+(animationContext(channel,base)?'-animation-v1':'');
  const hasRegie=sorted.some(i=>i.regieMode);
  if(sorted.every(i=>durationOf(i)>0)&&(hasRegie||!(!preview&&rotationState?.key===key&&(rotationState.current||rotationState.currentAd||rotationState.pendingAd))))return cycleAt(interleaveAds(sorted,ads,0,true),t,weather?slot.start:THEME_EPOCH,weather?slot.end:Infinity,base);
  // En attendant les métadonnées réelles, conserver la file complète et ne pas couper la vidéo en cours.
@@ -674,7 +700,7 @@ function regiePlanAt(t,all,channel,preview){
  const regularSlot=channel?themeSlot(t,channel==='meteo',channel):timeSlot(t);
  const day=regularSlot.day;
  const items=regieItemsFor(all);
- const applicable=items.filter(i=>regieAccepts(i,channel)&&regieWeatherValid(i,day));
+ const applicable=items.filter(i=>regieAccepts(i,channel)&&regieWeatherValid(i,day)&&(!channel||!animationContext(channel,{slot:regularSlot})||animationEligible(i,channel,{slot:regularSlot},t)));
  let nextStart=Infinity,scheduled=null;
  for(const item of applicable.filter(i=>i.regieMode==='slot')){
   for(const d of [day-1,day,day+1]){
@@ -793,7 +819,7 @@ function recoveryPlan(t,p){
  const channel=channelCategory,category=p.item?.category;
  const scope=i=>channel?groups.accepts(channel,i.category,i):p.slot?.row?.[2]?.includes(i.category);
  const candidates=uniqueRotationItems(playlist.filter(i=>scope(i)&&publicSafe(i)&&!isAdvertising(i)&&!unavailable(i,t)&&i.id!==p.item?.id&&(!isMusic(i)||window.YSTVMusicRotation.documentedSong(i))&&i.category!=='meteo'));
- const eligible=candidates.filter(i=>category!=='meteo'&&!isAdvertising(p.item)&&(!isMusic(p.item)||isMusic(i))&&(!newsContext(channel,p)||editorialItem(i,t)));
+ const eligible=candidates.filter(i=>category!=='meteo'&&!isAdvertising(p.item)&&(!isMusic(p.item)||isMusic(i))&&(!newsContext(channel,p)||editorialItem(i,t))&&(!animationContext(channel,p)||animationEligible(i,channel,p,t)));
  const candidate=preferOwned(themeOrder(eligible))[0];
  const cutoff=Number.isFinite(p.end)&&p.end>t?p.end:t+300000;
  const {rotation,...base}=p;
@@ -842,7 +868,7 @@ function youtubePosition(player,id,expected=0){
  }catch{return null}
 }
 function holdYoutubeTransition(plan,key,force){
- if(force||plan.newsContinuity||activeSegment?.newsContinuity||plan.regieTimed||activeSegment?.regieTimed||plan.item?.regieMode||activeSegment?.item?.regieMode||!youtubeSession||youtubeSession.ended||!activeSegment||!activeId||key===segmentKey(activeSegment))return false;
+ if(force||plan.animationContinuity||activeSegment?.animationContinuity||plan.newsContinuity||activeSegment?.newsContinuity||plan.regieTimed||activeSegment?.regieTimed||plan.item?.regieMode||activeSegment?.item?.regieMode||!youtubeSession||youtubeSession.ended||!activeSegment||!activeId||key===segmentKey(activeSegment))return false;
  // Les horaires fixes de YS1 restent prioritaires. À l'intérieur d'une tranche (ou d'une
  // chaîne thématique), laisser jusqu'à deux minutes de marge aux transitions du lecteur.
  if(!channelCategory&&plan.slot?.start!==activeSegment.slot?.start)return false;
@@ -925,6 +951,7 @@ function renderIntroduction(item,token){
 async function play(item){if(!playerBox||!item)return;playerBox.classList.remove('landscape-standby');const token=++serial;stop();cancelMetadataProbe?.();audioBlocked=false;playBlocked=false;lastAudioGesture=0;hideNextNotice();activeId=item.id;activeCategory=item.category;if(isAdvertising(item))lastAd=item.id;else lastProgramme=item.id;playerBox.replaceChildren();playBlocked=false;
  if(badge)badge.textContent=isAdvertising(item)?'Publicité':'À l’antenne';status('À l’antenne : '+item.title+' · Heure de Paris');nextLabel();directOverlay(item,token);
  if(item.source==='ystv-news-standby'){renderNewsStandby();return}
+ if(item.source==='ystv-animation-standby'){renderAnimationStandby(item);return}
  if(item.source==='ystv-intro'){renderIntroduction(item,token);return}
  if(item.source==='ystv-promo'){renderPriorityPromo(item,token);return}
  if(item.source==='ystv-channel-promo'||item.source==='ystv-group-promo'){renderChannelPromo(item,token);return}
