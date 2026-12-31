@@ -29,6 +29,10 @@
     "les_etoiles": "les-etoiles/etoiles-cover.webp",
     "les_trous_noirs": "les-trous-noirs/trous-noirs-cover.webp",
     "les_exoplanetes": "les-exoplanetes/exoplanetes-cover.webp",
-    "lumiere_couleurs": "la-lumiere-et-les-couleurs/lumiere-cover.webp"
+    "lumiere_couleurs": "la-lumiere-et-les-couleurs/lumiere-cover.webp",
+    "egypte_antique": "l-egypte-antique/cover.webp",
+    "mesopotamie": "la-mesopotamie/cover.webp",
+    "grece_antique": "la-grece-antique/cover.webp",
+    "empire_romain": "l-empire-romain/cover.webp"
   }
 }

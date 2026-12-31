@@ -34,12 +34,13 @@
     },
     {
       "title": "Histoire et civilisations",
-      "published": [],
-      "planned": [
+      "published": [
         "L’Égypte antique",
         "La Mésopotamie",
         "La Grèce antique",
-        "L’Empire romain",
+        "L’Empire romain"
+      ],
+      "planned": [
         "Les civilisations mayas",
         "Les Incas",
         "L’histoire du Maroc",
