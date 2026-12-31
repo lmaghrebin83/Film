@@ -1,6 +1,6 @@
 {
-  "target": 100,
-  "note": "Programme éditorial proposé. Seuls les titres intégrés au catalogue sont disponibles ; les titres en projet ne sont pas publiés. Les éditions audio sont suivies séparément.",
+  "target": 106,
+  "note": "Programme éditorial de 106 ouvrages : objectif initial de 100 + six ouvrages demandés le 31/12/2026 sur les Arabes et cinq religions. Seuls les titres intégrés au catalogue sont disponibles ; les titres en projet ne sont pas publiés. Les éditions audio sont suivies séparément. Traiter les religions avec respect, dans leur diversité ; ne pas ajouter d’autres monographies individuelles de religions avant accord de Younes. Les Grandes religions du monde reste une introduction comparative.",
   "collections": [
     {
       "title": "Sciences et découvertes",
@@ -38,7 +38,8 @@
         "L’Égypte antique",
         "La Mésopotamie",
         "La Grèce antique",
-        "L’Empire romain"
+        "L’Empire romain",
+        "L’histoire des Arabes"
       ],
       "planned": [
         "Les civilisations mayas",
@@ -79,7 +80,12 @@
     {
       "title": "Spiritualité et religions",
       "published": [
-        "Le Livre intemporel"
+        "Le Livre intemporel",
+        "L’histoire de l’islam",
+        "L’histoire du christianisme",
+        "L’histoire du judaïsme",
+        "L’histoire de l’hindouisme",
+        "L’histoire du bouddhisme"
       ],
       "planned": [
         "L’Histoire des prophètes",

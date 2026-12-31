@@ -33,6 +33,12 @@
     "egypte_antique": "l-egypte-antique/cover.webp",
     "mesopotamie": "la-mesopotamie/cover.webp",
     "grece_antique": "la-grece-antique/cover.webp",
-    "empire_romain": "l-empire-romain/cover.webp"
+    "empire_romain": "l-empire-romain/cover.webp",
+    "histoire_des_arabes": "l-histoire-des-arabes/cover.webp",
+    "histoire_islam": "l-histoire-de-l-islam/cover.webp",
+    "histoire_christianisme": "l-histoire-du-christianisme/cover.webp",
+    "histoire_judaisme": "l-histoire-du-judaisme/cover.webp",
+    "histoire_hindouisme": "l-histoire-de-l-hindouisme/cover.webp",
+    "histoire_bouddhisme": "l-histoire-du-bouddhisme/cover.webp"
   }
 }
