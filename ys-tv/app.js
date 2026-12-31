@@ -51,7 +51,19 @@ let playlist=[],activeId=null,media=null,yt=null,serial=0,ytReady=null,hasLoaded
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 const visibilityStyle=el("style");visibilityStyle.textContent="[hidden]{display:none!important}";document.head.append(visibilityStyle);
 function status(text){if(note)note.textContent=text}
-// Sous-titres séparés désactivés pour la diffusion linéaire ; ne pas toucher aux bandeaux ou textes incrustés.
+// Sous-titres désactivés pour la diffusion linéaire hors dessins animés islamiques étrangers.
+// Ne pas toucher aux bandeaux, aux textes incrustés ni aux chaînes et radios du Coran.
+function islamicMangaCaptions(item){
+ if(item?.category!=='religion_mangas')return false;
+ const language=String(item.language||item.audioLanguage||'').trim().toLowerCase();
+ return !/^fr(?:[-_]|$)/.test(language)&&!(/madrass/i.test(String(item.sourceName||''))&&!language);
+}
+function youtubeCaptionPreferences(item){
+ // Paramètres officiels YouTube : sous-titres français à l’ouverture si une piste existe.
+ // Le menu d’origine permet de choisir l’arabe ou la traduction automatique si proposée.
+ // Aucun contournement de restrictions et aucune promesse de piste inexistante.
+ return islamicMangaCaptions(item)?{controls:1,cc_load_policy:1,cc_lang_pref:'fr',hl:'fr'}:{controls:0,cc_load_policy:0};
+}
 const captionBusy=new WeakSet();
 function disableYoutubeCaptions(player){if(!player||captionBusy.has(player))return;try{const modules=player.getOptions?.()||[];if(modules.includes('captions')){captionBusy.add(player);try{player.setOption?.('captions','track',{})}catch{}try{player.unloadModule?.('captions')}catch{}}}catch{}}
 function disableVideoCaptions(video){for(const track of Array.from(video.textTracks||[]))if(['subtitles','captions'].includes(track.kind)&&track.mode!=='disabled')track.mode='disabled'}
@@ -985,6 +997,7 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
  armStartupWatchdog(token);const host=el('div');host.id='ystv-youtube-'+token;host.style.cssText='position:absolute;inset:0;width:100%;height:100%';playerBox.append(host);
  try{const YT=await api();if(token!==serial)return;
  const session={item,videoId:item.youtubeId,ended:false,started:false,mutedFallback:false,metadataTimer:null};youtubeSession=session;
+ const mangaCaptions=islamicMangaCaptions(item);
  const startAt=['real','premiere'].includes(item.directMode)?0:activeSegment&&(!activeSegment.rotation||activeSegment.resumeRotation)?Math.max(0,Math.floor(offsetFor(activeSegment,durationOf(item)))):0;
  const learnFromPlaying=(player,p)=>{
   if(item.directMode==='real'||durationOf(item)>0||session.metadataTimer||!p)return;
@@ -1004,18 +1017,18 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
   session.ended=true;failures=0;next();
  };
  yt=new YT.Player(host,{videoId:item.youtubeId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
- playerVars:{autoplay:0,controls:0,disablekb:1,playsinline:1,cc_load_policy:0,rel:0,fs:0,...(item.directMode==='real'?{}:{start:startAt}),origin:location.origin},
+ playerVars:{autoplay:0,disablekb:1,playsinline:1,...youtubeCaptionPreferences(item),rel:0,fs:0,...(item.directMode==='real'?{}:{start:startAt}),origin:location.origin},
  events:{
   onReady:e=>{
    if(token!==serial||youtubeSession!==session)return;
-   disableYoutubeCaptions(e.target);
+   if(!mangaCaptions)disableYoutubeCaptions(e.target);
    try{e.target.getIframe().setAttribute('allow','autoplay; encrypted-media; fullscreen; picture-in-picture')}catch{}
    try{if(actualMute())e.target.mute();else if(e.target.isMuted())e.target.unMute()}catch{}
    e.target.playVideo();
    // Pas de commande de relance en boucle : une lecture qui charge est laissée intacte.
    if(!session.started)timer=setTimeout(()=>{if(token===serial&&youtubeSession===session&&!session.started){try{if([-1,2,5].includes(e.target.getPlayerState()))playBlocked=true}catch{}}},8000);
   },
-  onApiChange:e=>{if(token===serial&&youtubeSession===session)disableYoutubeCaptions(e.target)},
+  onApiChange:e=>{if(token===serial&&youtubeSession===session&&!mangaCaptions)disableYoutubeCaptions(e.target)},
   onStateChange:e=>{
    if(token!==serial||youtubeSession!==session)return;
    if(e.data===2&&session.started)notifyViewerActivity();
