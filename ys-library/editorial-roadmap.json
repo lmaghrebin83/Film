@@ -1,6 +1,6 @@
 {
-  "target": 106,
-  "note": "Programme éditorial de 106 ouvrages : objectif initial de 100 + six ouvrages demandés le 31/12/2026 sur les Arabes et cinq religions. Seuls les titres intégrés au catalogue sont disponibles ; les titres en projet ne sont pas publiés. Les éditions audio sont suivies séparément. Traiter les religions avec respect, dans leur diversité ; ne pas ajouter d’autres monographies individuelles de religions avant accord de Younes. Les Grandes religions du monde reste une introduction comparative.",
+  "target": 113,
+  "note": "Programme éditorial de 113 ouvrages : objectif initial de 100 + six ouvrages demandés le 31/12/2026 sur les Arabes et cinq religions + sept ouvrages sur les extinctions et l’avenir humain. Seuls les titres intégrés au catalogue sont disponibles ; les titres en projet ne sont pas publiés. Les éditions audio sont suivies séparément. Traiter les religions avec respect, dans leur diversité ; ne pas ajouter d’autres monographies individuelles de religions avant accord de Younes. Les Grandes religions du monde reste une introduction comparative. Distinguer les cinq grandes extinctions confirmées dans les archives géologiques de la crise contemporaine souvent appelée sixième extinction, et les scénarios prospectifs de l’avenir humain.",
   "collections": [
     {
       "title": "Sciences et découvertes",
@@ -159,6 +159,19 @@
         "L’Énergie",
         "L’Architecture"
       ]
+    },
+    {
+      "title": "Extinctions et avenir du vivant",
+      "published": [
+        "La première grande extinction : Ordovicien-Silurien",
+        "La deuxième grande extinction : Dévonien supérieur",
+        "La troisième grande extinction : Permien-Trias",
+        "La quatrième grande extinction : Trias-Jurassique",
+        "La cinquième grande extinction : Crétacé-Paléogène",
+        "La sixième extinction : le vivant en danger",
+        "L’avenir de l’humanité : extinction ou survie ?"
+      ],
+      "planned": []
     }
   ]
 }

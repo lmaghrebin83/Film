@@ -39,6 +39,13 @@
     "histoire_christianisme": "l-histoire-du-christianisme/cover.webp",
     "histoire_judaisme": "l-histoire-du-judaisme/cover.webp",
     "histoire_hindouisme": "l-histoire-de-l-hindouisme/cover.webp",
-    "histoire_bouddhisme": "l-histoire-du-bouddhisme/cover.webp"
+    "histoire_bouddhisme": "l-histoire-du-bouddhisme/cover.webp",
+    "extinction_ordovicien_silurien": "extinction-ordovicien-silurien/cover.webp",
+    "extinction_devonien": "extinction-devonien-superieur/cover.webp",
+    "extinction_permien_trias": "extinction-permien-trias/cover.webp",
+    "extinction_trias_jurassique": "extinction-trias-jurassique/cover.webp",
+    "extinction_cretace_paleogene": "extinction-cretace-paleogene/cover.webp",
+    "sixieme_extinction": "la-sixieme-extinction/cover.webp",
+    "avenir_humanite": "l-avenir-de-l-humanite/cover.webp"
   }
 }
