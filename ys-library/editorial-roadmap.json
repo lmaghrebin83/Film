@@ -1,6 +1,6 @@
 {
-  "target": 200,
-  "note": "Objectif confirmé et rééquilibré au 01/01/2027 : exactement 200 ouvrages, dont 12 volumes YOU Space – Les Chroniques condensées, distincts et fidèles aux sources. Les 139 titres précédemment retrouvés sont conservés ; les 61 places non renseignées sont consacrées à 24 œuvres littéraires, 10 ouvrages de psychologie, 10 de médecine et 17 de culture et découverte. Les titres de ce lot sont des choix éditoriaux proposés dans ces places, sans créer de 201e titre. Priorité aux fiches avec couverture originale portrait (titre en haut, signature YS Library en bas), prologue et mention « À venir » tant que le manuscrit n’est pas terminé. Compléter le texte et une illustration originale par chapitre, puis les éditions audio officielles Lina/Adam selon disponibilité. Maintenir les anciens formats courts. La littérature doit inclure romans de 12 et de 18 chapitres riches, et deux nouveaux romans courts. Les contenus scientifiques, médicaux et psychologiques doivent s’appuyer sur des sources fiables et actualisées, avec une distinction claire entre vulgarisation, fiction et conseil médical personnel. Traiter les religions avec respect dans leur diversité ; ne pas ajouter d’autres monographies individuelles sans accord de Younes. Les Grandes religions du monde reste une introduction comparative. Distinguer les cinq grandes extinctions confirmées dans les archives géologiques de la crise contemporaine souvent appelée sixième extinction, et les scénarios prospectifs de l’avenir humain. Priorité confirmée : terminer et mettre en place les couvertures des 200 titres avant de produire d’autres manuscrits. Les titres sont affichés en haut sur chaque couverture ; signature YS Library et mention YSL · LIBRAIRIE en bas. Les cartes des ouvrages sans manuscrit sont marquées « À venir ».",
+  "target": 250,
+  "note": "Objectif confirmé et rééquilibré au 01/01/2027 : 200 ouvrages dans le programme initial, dont 12 volumes YOU Space – Les Chroniques condensées, distincts et fidèles aux sources. Les 139 titres précédemment retrouvés sont conservés ; les 61 places non renseignées sont consacrées à 24 œuvres littéraires, 10 ouvrages de psychologie, 10 de médecine et 17 de culture et découverte. Les titres de ce lot sont des choix éditoriaux proposés dans ces places, sans ajouter d’autres titres à ce lot. Priorité aux fiches avec couverture originale portrait (titre en haut, signature YS Library en bas), prologue et mention « À venir » tant que le manuscrit n’est pas terminé. Compléter le texte et une illustration originale par chapitre, puis les éditions audio officielles Lina/Adam selon disponibilité. Maintenir les anciens formats courts. La littérature doit inclure romans de 12 et de 18 chapitres riches, et deux nouveaux romans courts. Les contenus scientifiques, médicaux et psychologiques doivent s’appuyer sur des sources fiables et actualisées, avec une distinction claire entre vulgarisation, fiction et conseil médical personnel. Traiter les religions avec respect dans leur diversité ; ne pas ajouter d’autres monographies individuelles sans accord de Younes. Les Grandes religions du monde reste une introduction comparative. Distinguer les cinq grandes extinctions confirmées dans les archives géologiques de la crise contemporaine souvent appelée sixième extinction, et les scénarios prospectifs de l’avenir humain. Priorité confirmée : terminer et mettre en place les couvertures de tous les titres avant de produire d’autres manuscrits. Les titres sont affichés en haut sur chaque couverture ; signature YS Library et mention YSL · LIBRAIRIE en bas. Les cartes des ouvrages sans manuscrit sont marquées « À venir ». Extension jeunesse validée par Younes le 01/01/2027 : 50 nouveaux titres pour les enfants de 0 à 10 ans, en plus des 200 ouvrages précédents. Total exact 250. Répartition : 10 livres de 0 à 2 ans, 15 de 3 à 5 ans, 15 de 6 à 8 ans et 10 de 9 à 10 ans. Préparer les couvertures et fiches À venir avant la rédaction ; imagiers et albums courts adaptés au niveau de lecture plutôt que des chapitres d’adultes.",
   "collections": [
     {
       "title": "Sciences et découvertes",
@@ -283,9 +283,83 @@
         "L’Histoire du cinéma",
         "Le Monde des parfums"
       ]
+    },
+    {
+      "title": "Jeunesse · 0 à 2 ans",
+      "published": [],
+      "planned": [
+        "Coucou, petit chat !",
+        "Mon premier soleil",
+        "Mes premières couleurs",
+        "Tout doux, bébé panda",
+        "Bonne nuit, petit nuage",
+        "Où est mon doudou ?",
+        "Les petits bruits de la ferme",
+        "Un, deux, trois petits canards",
+        "Mes petites mains",
+        "La ronde des formes"
+      ]
+    },
+    {
+      "title": "Jeunesse · 3 à 5 ans",
+      "published": [],
+      "planned": [
+        "Lila et la lune en papier",
+        "Le dragon qui éternuait des fleurs",
+        "Le lapin aux bottes rouges",
+        "Mila et le jardin des bisous",
+        "Le petit dinosaure courageux",
+        "La forêt des lanternes",
+        "Le goûter des animaux",
+        "Le bateau de la baignoire",
+        "Nora et le manteau arc-en-ciel",
+        "Le réveil de Monsieur Hérisson",
+        "Le message de la petite étoile",
+        "La cabane des petits secrets",
+        "Le crocodile qui voulait sourire",
+        "La fête des chaussettes",
+        "Le renard et le premier flocon"
+      ]
+    },
+    {
+      "title": "Jeunesse · 6 à 8 ans",
+      "published": [],
+      "planned": [
+        "Le mystère du coffre à jouets",
+        "La fusée de Sami",
+        "Les gardiens du jardin secret",
+        "Le train des animaux voyageurs",
+        "Le jour où les crayons parlèrent",
+        "Lina, chercheuse de coquillages",
+        "La carte aux mille chemins",
+        "Le robot qui apprenait à rire",
+        "Le royaume sous les vagues",
+        "L’énigme des horloges perdues",
+        "Les champions de la cour",
+        "La montgolfière de Zoé",
+        "Le village des métiers magiques",
+        "Le cahier des petites expériences",
+        "Le trésor du vieux phare"
+      ]
+    },
+    {
+      "title": "Jeunesse · 9 à 10 ans",
+      "published": [],
+      "planned": [
+        "Les détectives de la rue des glycines",
+        "Le passage des nuages",
+        "La bibliothèque des livres vivants",
+        "Mission : planète Azuria",
+        "Le secret du médaillon d’ambre",
+        "Les cartographes de l’île invisible",
+        "Le club des inventeurs de demain",
+        "Les lettres du vent",
+        "Le mystère de la montre bleue",
+        "L’équipe des grandes découvertes"
+      ]
     }
   ],
-  "knownTitles": 200,
+  "knownTitles": 250,
   "pendingTitleRecovery": 0,
   "bookSpecifications": {
     "Le Passage des jasmins": {
@@ -1589,6 +1663,706 @@
       "cover": "covers/you-space-les-chroniques-condensees-saison-12.webp",
       "coverId": "ysl_you_space_les_chroniques_condensees_saison_12",
       "productionStatus": "cover_ready"
+    },
+    "Coucou, petit chat !": {
+      "format": "litterature",
+      "age": "0–12 mois",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Coucou ! Un petit chat découvre son monde, une image et un mot à la fois.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-coucou-petit-chat.webp",
+      "coverId": "ysl_jeunesse_coucou_petit_chat",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Mon premier soleil": {
+      "format": "litterature",
+      "age": "0–12 mois",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Le soleil se lève et la journée commence, dans un petit monde fait de lumière et de douceur.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-mon-premier-soleil.webp",
+      "coverId": "ysl_jeunesse_mon_premier_soleil",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Mes premières couleurs": {
+      "format": "litterature",
+      "age": "0–12 mois",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Rouge, bleu, jaune : un imagier invite bébé à observer les couleurs et à les retrouver autour de lui.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-mes-premieres-couleurs.webp",
+      "coverId": "ysl_jeunesse_mes_premieres_couleurs",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Tout doux, bébé panda": {
+      "format": "litterature",
+      "age": "0–12 mois",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Un bébé panda partage une journée de câlins, de feuilles et de découvertes.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-tout-doux-bebe-panda.webp",
+      "coverId": "ysl_jeunesse_tout_doux_bebe_panda",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Bonne nuit, petit nuage": {
+      "format": "litterature",
+      "age": "0–12 mois",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Un petit nuage regarde le soir arriver et souhaite bonne nuit à ses amis.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-bonne-nuit-petit-nuage.webp",
+      "coverId": "ysl_jeunesse_bonne_nuit_petit_nuage",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Où est mon doudou ?": {
+      "format": "litterature",
+      "age": "1–2 ans",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Un enfant cherche son doudou préféré, et chaque page offre un petit indice à montrer du doigt.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-ou-est-mon-doudou.webp",
+      "coverId": "ysl_jeunesse_ou_est_mon_doudou",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Les petits bruits de la ferme": {
+      "format": "litterature",
+      "age": "1–2 ans",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Meuh, coin-coin, cocorico : les bruits de la ferme deviennent un jeu à écouter et à imiter.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-les-petits-bruits-de-la-ferme.webp",
+      "coverId": "ysl_jeunesse_les_petits_bruits_de_la_ferme",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Un, deux, trois petits canards": {
+      "format": "litterature",
+      "age": "1–2 ans",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Trois petits canards nagent ensemble ; on les compte et on les retrouve au fil des pages.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-un-deux-trois-petits-canards.webp",
+      "coverId": "ysl_jeunesse_un_deux_trois_petits_canards",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Mes petites mains": {
+      "format": "litterature",
+      "age": "1–2 ans",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Deux petites mains tapent, attrapent, saluent et découvrent les gestes du quotidien.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-mes-petites-mains.webp",
+      "coverId": "ysl_jeunesse_mes_petites_mains",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La ronde des formes": {
+      "format": "litterature",
+      "age": "1–2 ans",
+      "genre": "Imagier et éveil",
+      "pages": 12,
+      "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
+      "prologue": "Un rond, un carré et leurs amis jouent ensemble : chacun a une forme à reconnaître.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-ronde-des-formes.webp",
+      "coverId": "ysl_jeunesse_la_ronde_des_formes",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Lila et la lune en papier": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Lila fabrique une lune de papier ; le soir venu, sa petite lumière lui fait découvrir le jardin autrement.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-lila-et-la-lune-en-papier.webp",
+      "coverId": "ysl_jeunesse_lila_et_la_lune_en_papier",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le dragon qui éternuait des fleurs": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Chaque éternuement de Nino fait pousser des fleurs. Une journée ordinaire se transforme en fête parfumée.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-dragon-qui-eternuait-des-fleurs.webp",
+      "coverId": "ysl_jeunesse_le_dragon_qui_eternuait_des_fleurs",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le lapin aux bottes rouges": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Après la pluie, Noé le lapin chausse ses bottes rouges pour une promenade pleine de petites surprises.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-lapin-aux-bottes-rouges.webp",
+      "coverId": "ysl_jeunesse_le_lapin_aux_bottes_rouges",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Mila et le jardin des bisous": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Mila découvre que l'affection pousse de mille façons : dans un geste, un sourire ou un moment partagé.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-mila-et-le-jardin-des-bisous.webp",
+      "coverId": "ysl_jeunesse_mila_et_le_jardin_des_bisous",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le petit dinosaure courageux": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Tim hésite à franchir un petit ruisseau. Avec patience et l'aide de ses amis, il apprend à essayer.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-petit-dinosaure-courageux.webp",
+      "coverId": "ysl_jeunesse_le_petit_dinosaure_courageux",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La forêt des lanternes": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Chaque lanterne indique le chemin d'une rencontre, et les enfants apprennent à écouter les habitants de la forêt.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-foret-des-lanternes.webp",
+      "coverId": "ysl_jeunesse_la_foret_des_lanternes",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le goûter des animaux": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Les animaux veulent préparer un goûter ensemble. Chacun apporte quelque chose, même un petit sourire.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-gouter-des-animaux.webp",
+      "coverId": "ysl_jeunesse_le_gouter_des_animaux",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le bateau de la baignoire": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Un bateau miniature transforme le bain en un grand voyage imaginaire, jusqu'au moment de sortir de l'eau.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-bateau-de-la-baignoire.webp",
+      "coverId": "ysl_jeunesse_le_bateau_de_la_baignoire",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Nora et le manteau arc-en-ciel": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Nora porte un manteau de toutes les couleurs et découvre les petites joies d'un jour de pluie.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-nora-et-le-manteau-arc-en-ciel.webp",
+      "coverId": "ysl_jeunesse_nora_et_le_manteau_arc_en_ciel",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le réveil de Monsieur Hérisson": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Monsieur Hérisson se réveille parmi les feuilles dorées. Il part saluer ses amis et découvrir les petites surprises de l’automne.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-reveil-de-monsieur-herisson.webp",
+      "coverId": "ysl_jeunesse_le_reveil_de_monsieur_herisson",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le message de la petite étoile": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Une étoile apprend à un enfant que de belles choses existent aussi après le coucher du soleil.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-message-de-la-petite-etoile.webp",
+      "coverId": "ysl_jeunesse_le_message_de_la_petite_etoile",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La cabane des petits secrets": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Dans leur cabane, trois amis inventent des histoires et apprennent à partager la parole.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-cabane-des-petits-secrets.webp",
+      "coverId": "ysl_jeunesse_la_cabane_des_petits_secrets",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le crocodile qui voulait sourire": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Coco croit que son sourire est étrange. Son ami l'oiseau lui rappelle que chacun sourit à sa manière.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-crocodile-qui-voulait-sourire.webp",
+      "coverId": "ysl_jeunesse_le_crocodile_qui_voulait_sourire",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La fête des chaussettes": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Deux chaussettes différentes se rencontrent et découvrent que leurs couleurs sont une raison de faire la fête.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-fete-des-chaussettes.webp",
+      "coverId": "ysl_jeunesse_la_fete_des_chaussettes",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le renard et le premier flocon": {
+      "format": "litterature",
+      "age": "3–5 ans",
+      "genre": "Album et conte illustré",
+      "pages": 24,
+      "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
+      "prologue": "Le premier flocon tombe. Renard cherche ce qui change dans la forêt quand vient l'hiver.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-renard-et-le-premier-flocon.webp",
+      "coverId": "ysl_jeunesse_le_renard_et_le_premier_flocon",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le mystère du coffre à jouets": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Un coffre oublié contient des objets sans mode d'emploi. Les enfants inventent des hypothèses et mènent leur petite enquête.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-mystere-du-coffre-a-jouets.webp",
+      "coverId": "ysl_jeunesse_le_mystere_du_coffre_a_jouets",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La fusée de Sami": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Sami rêve de l'espace. Une fusée en carton lui fait comprendre que les grandes aventures commencent parfois sur Terre.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-fusee-de-sami.webp",
+      "coverId": "ysl_jeunesse_la_fusee_de_sami",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Les gardiens du jardin secret": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Une porte mène à un jardin fragile. Les nouveaux gardiens découvrent comment s'occuper des plantes et des petites bêtes.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-les-gardiens-du-jardin-secret.webp",
+      "coverId": "ysl_jeunesse_les_gardiens_du_jardin_secret",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le train des animaux voyageurs": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Un train traverse des paysages étonnants : les passagers apprennent à s'entraider avant chaque nouvelle gare.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-train-des-animaux-voyageurs.webp",
+      "coverId": "ysl_jeunesse_le_train_des_animaux_voyageurs",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le jour où les crayons parlèrent": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Les crayons ne sont pas d'accord sur le dessin à réaliser. Les enfants apprennent à assembler des idées différentes.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-jour-ou-les-crayons-parlerent.webp",
+      "coverId": "ysl_jeunesse_le_jour_ou_les_crayons_parlerent",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Lina, chercheuse de coquillages": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Lina observe les coquillages et les êtres vivants du rivage, en laissant les animaux dans leur milieu naturel.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-lina-chercheuse-de-coquillages.webp",
+      "coverId": "ysl_jeunesse_lina_chercheuse_de_coquillages",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La carte aux mille chemins": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Une carte propose plusieurs routes. Les enfants choisissent d'explorer à leur rythme et découvrent que chaque détour compte.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-carte-aux-mille-chemins.webp",
+      "coverId": "ysl_jeunesse_la_carte_aux_mille_chemins",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le robot qui apprenait à rire": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Un petit robot découvre les blagues, les émotions et le plaisir de faire rire quelqu'un sans se moquer de lui.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-robot-qui-apprenait-a-rire.webp",
+      "coverId": "ysl_jeunesse_le_robot_qui_apprenait_a_rire",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le royaume sous les vagues": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Deux jeunes explorateurs découvrent la beauté du monde sous-marin et les bons gestes pour le respecter.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-royaume-sous-les-vagues.webp",
+      "coverId": "ysl_jeunesse_le_royaume_sous_les_vagues",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "L’énigme des horloges perdues": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Les horloges d'un village indiquent des heures différentes. Deux enfants cherchent des indices pour résoudre une drôle d'énigme.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-l-enigme-des-horloges-perdues.webp",
+      "coverId": "ysl_jeunesse_l_enigme_des_horloges_perdues",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Les champions de la cour": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "La cour se transforme en terrain de jeux. L'équipe comprend que la réussite tient aussi au fair-play.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-les-champions-de-la-cour.webp",
+      "coverId": "ysl_jeunesse_les_champions_de_la_cour",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La montgolfière de Zoé": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Zoé observe les paysages depuis le ciel et apprend à reconnaître les lieux familiers sous un autre angle.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-montgolfiere-de-zoe.webp",
+      "coverId": "ysl_jeunesse_la_montgolfiere_de_zoe",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le village des métiers magiques": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Dans un village, chaque métier possède une petite magie : de la farine devient du pain et de la terre devient un pot.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-village-des-metiers-magiques.webp",
+      "coverId": "ysl_jeunesse_le_village_des_metiers_magiques",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le cahier des petites expériences": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "Une série de petits défis d'observation aide les enfants à se poser des questions et à vérifier leurs idées avec un adulte.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-cahier-des-petites-experiences.webp",
+      "coverId": "ysl_jeunesse_le_cahier_des_petites_experiences",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le trésor du vieux phare": {
+      "format": "litterature",
+      "age": "6–8 ans",
+      "genre": "Première lecture et aventure",
+      "chapters": 6,
+      "wordTargetPerChapter": [
+        150,
+        350
+      ],
+      "reading": "Chapitres brefs, illustrations, vocabulaire accessible",
+      "prologue": "La bibliothèque du phare renferme une carte. Les enfants suivent des indices et découvrent l'histoire du lieu.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-tresor-du-vieux-phare.webp",
+      "coverId": "ysl_jeunesse_le_tresor_du_vieux_phare",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Les détectives de la rue des glycines": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Une enveloppe mystérieuse apparaît dans une boîte aux lettres. Trois amis rassemblent les indices et démêlent les malentendus.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-les-detectives-de-la-rue-des-glycines.webp",
+      "coverId": "ysl_jeunesse_les_detectives_de_la_rue_des_glycines",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le passage des nuages": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Un passage inattendu invite deux amis à un voyage où le courage consiste surtout à demander de l'aide et à choisir ensemble.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-passage-des-nuages.webp",
+      "coverId": "ysl_jeunesse_le_passage_des_nuages",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "La bibliothèque des livres vivants": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Des histoires s'échappent des rayonnages. Le jeune lecteur doit retrouver le bon livre pour chacune.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-la-bibliotheque-des-livres-vivants.webp",
+      "coverId": "ysl_jeunesse_la_bibliotheque_des_livres_vivants",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Mission : planète Azuria": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Une planète imaginaire présente des énigmes naturelles à de jeunes explorateurs. Leur curiosité et leur coopération seront leurs atouts.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-mission-planete-azuria.webp",
+      "coverId": "ysl_jeunesse_mission_planete_azuria",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le secret du médaillon d’ambre": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Un médaillon semble garder le souvenir d'un lieu disparu. Les enfants entreprennent une enquête qui relie passé et présent.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-secret-du-medaillon-d-ambre.webp",
+      "coverId": "ysl_jeunesse_le_secret_du_medaillon_d_ambre",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Les cartographes de l’île invisible": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Une île n'apparaît sur aucune carte ordinaire. Les jeunes cartographes apprennent à observer et à se repérer, accompagnés d'un équipage.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-les-cartographes-de-l-ile-invisible.webp",
+      "coverId": "ysl_jeunesse_les_cartographes_de_l_ile_invisible",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le club des inventeurs de demain": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Quatre jeunes inventeurs transforment leurs idées en prototypes et découvrent que les erreurs peuvent aider à progresser.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-club-des-inventeurs-de-demain.webp",
+      "coverId": "ysl_jeunesse_le_club_des_inventeurs_de_demain",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Les lettres du vent": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Le vent éparpille des lettres. Deux amis tentent de les rendre à leurs destinataires en découvrant les petites histoires du village.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-les-lettres-du-vent.webp",
+      "coverId": "ysl_jeunesse_les_lettres_du_vent",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "Le mystère de la montre bleue": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Une montre bleue ne marque pas les heures comme les autres. Une enquête logique permet de comprendre son étrange secret.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-le-mystere-de-la-montre-bleue.webp",
+      "coverId": "ysl_jeunesse_le_mystere_de_la_montre_bleue",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+    },
+    "L’équipe des grandes découvertes": {
+      "format": "litterature",
+      "age": "9–10 ans",
+      "genre": "Court roman jeunesse",
+      "chapters": 8,
+      "wordTargetPerChapter": [
+        350,
+        650
+      ],
+      "reading": "Intrigue accessible, personnages développés, illustration par chapitre",
+      "prologue": "Une équipe découvre qu'un musée est un réseau de questions. Chaque membre trouve une passion et la partage avec les autres.",
+      "productionStatus": "cover_ready",
+      "cover": "covers/jeunesse-l-equipe-des-grandes-decouvertes.webp",
+      "coverId": "ysl_jeunesse_l_equipe_des_grandes_decouvertes",
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
     }
   },
   "editorialFormats": {
@@ -1598,9 +2372,13 @@
         "Romans et histoires humaines",
         "Science-fiction et fantastique",
         "Jeunesse",
-        "YOU Space – Les Chroniques condensées"
+        "YOU Space – Les Chroniques condensées",
+        "Jeunesse · 0 à 2 ans",
+        "Jeunesse · 3 à 5 ans",
+        "Jeunesse · 6 à 8 ans",
+        "Jeunesse · 9 à 10 ans"
       ],
-      "policy": "Romans, nouvelles, contes et récits littéraires ; intrigue et personnages développés, progression narrative, dialogues naturels et continuité. Varier les formats : romans de 12 chapitres, quelques romans plus développés de 18 chapitres, et deux nouveaux romans courts de 6 chapitres. Maintenir les versions courtes existantes, ne pas les allonger sans raison ni remplacer les manuscrits. Les nouvelles de six sections déjà publiées restent intactes.",
+      "policy": "Romans, nouvelles, contes et récits littéraires ; intrigue et personnages développés, progression narrative, dialogues naturels et continuité. Varier les formats : romans de 12 chapitres, quelques romans plus développés de 18 chapitres, et deux nouveaux romans courts de 6 chapitres. Maintenir les versions courtes existantes, ne pas les allonger sans raison ni remplacer les manuscrits. Les nouvelles de six sections déjà publiées restent intactes. Les livres jeunesse de 0 à 10 ans suivent des formats propres à chaque tranche d’âge, avec vocabulaire et longueur adaptés ; lire à voix haute les albums destinés aux plus petits.",
       "chapterTargets": {
         "romanCourt": {
           "chapters": 6,
@@ -1664,7 +2442,7 @@
       }
     }
   },
-  "versionPolicy": "Deux familles de lecture, Littérature et Sciences, santé et découvertes, au sein du même catalogue. Les versions existantes sont conservées. Si un même ouvrage reçoit ultérieurement une adaptation littéraire et une adaptation documentaire, les réunir dans sa fiche d’origine : aucune variante ne doit augmenter le nombre d’ouvrages au-delà de 200.",
+  "versionPolicy": "Deux familles de lecture, Littérature et Sciences, santé et découvertes, au sein du même catalogue. Les versions existantes sont conservées. Si un même ouvrage reçoit ultérieurement une adaptation littéraire et une adaptation documentaire, les réunir dans sa fiche d’origine : aucune variante ne doit augmenter le nombre d’ouvrages au-delà de 250.",
   "shortNovels": [
     "Un dernier dimanche",
     "La Lettre sous la porte"
