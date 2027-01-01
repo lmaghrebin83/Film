@@ -1,6 +1,6 @@
 {
-  "target": 113,
-  "note": "Programme éditorial de 113 ouvrages : objectif initial de 100 + six ouvrages demandés le 31/12/2026 sur les Arabes et cinq religions + sept ouvrages sur les extinctions et l’avenir humain. Seuls les titres intégrés au catalogue sont disponibles ; les titres en projet ne sont pas publiés. Les éditions audio sont suivies séparément. Traiter les religions avec respect, dans leur diversité ; ne pas ajouter d’autres monographies individuelles de religions avant accord de Younes. Les Grandes religions du monde reste une introduction comparative. Distinguer les cinq grandes extinctions confirmées dans les archives géologiques de la crise contemporaine souvent appelée sixième extinction, et les scénarios prospectifs de l’avenir humain.",
+  "target": 200,
+  "note": "Objectif confirmé par Younes : 200 ouvrages, dont 12 volumes YOU Space – Les Chroniques condensées, fidèles aux sources des 12 saisons et distincts de l’œuvre originale. Les 113 titres du registre précédent et les 26 ajouts retrouvés dans les échanges du 31/12/2026 sont conservés. Les 61 intitulés restants doivent être récupérés depuis la liste initialement établie ; ne pas inventer de titres de remplacement. Priorité aux fiches avec couverture originale portrait (titre en haut, signature YS Library en bas), prologue et mention « À venir » tant que le manuscrit n’est pas terminé. Compléter les manuscrits et illustrations de chaque chapitre, puis les éditions audio officielles Lina/Adam selon disponibilité. Traiter les religions avec respect dans leur diversité ; ne pas ajouter d’autres monographies individuelles sans accord de Younes. Les Grandes religions du monde reste une introduction comparative. Distinguer les cinq grandes extinctions confirmées dans les archives géologiques de la crise contemporaine souvent appelée sixième extinction, et les scénarios prospectifs de l’avenir humain.",
   "collections": [
     {
       "title": "Sciences et découvertes",
@@ -60,7 +60,8 @@
       "published": [
         "YOU Space",
         "Univers Atlas",
-        "La Malédiction du Temps"
+        "La Malédiction du Temps",
+        "Le Signal silencieux"
       ],
       "planned": [
         "Les Mondes parallèles",
@@ -68,13 +69,18 @@
         "La Dernière civilisation",
         "L’Humanité en l’an 10 000",
         "Les Secrets de l’espace-temps",
-        "Le Signal silencieux",
         "La Ville sous les étoiles",
         "Le Dernier message de la Terre",
         "Le Monde de verre",
         "Les Archives de l’infini",
         "Le Jardin des planètes",
-        "La Porte de minuit"
+        "La Porte de minuit",
+        "Le Royaume des lunes oubliées",
+        "La Gardienne de l’éternité",
+        "La Planète sans soleil",
+        "Le Village qui n’existait plus",
+        "Le Secret des sept océans",
+        "Les Mémoires d’un immortel"
       ]
     },
     {
@@ -134,17 +140,25 @@
     {
       "title": "Romans et histoires humaines",
       "published": [
-        "Abdellah"
+        "Abdellah",
+        "Le Café des retrouvailles"
       ],
       "planned": [
-        "Le Café des retrouvailles",
         "Une Lettre à demain",
         "L’Enquête du vieux quai",
         "Le Mystère de la maison bleue",
         "Les chemins de l’exil",
         "La Lumière du retour",
         "Le Secret de la vallée",
-        "Un Été à Meknès"
+        "Un Été à Meknès",
+        "Les Amants de deux époques",
+        "Le Dernier Train pour Meknès",
+        "Mille nuits sans toi",
+        "Le Silence des disparus",
+        "La Treizième Porte",
+        "Le Témoin de minuit",
+        "Les Enfants du silence",
+        "Une vie à reconstruire"
       ]
     },
     {
@@ -172,6 +186,26 @@
         "L’avenir de l’humanité : extinction ou survie ?"
       ],
       "planned": []
+    },
+    {
+      "title": "YOU Space – Les Chroniques condensées",
+      "published": [],
+      "planned": [
+        "YOU Space – Les Chroniques condensées – Saison 1",
+        "YOU Space – Les Chroniques condensées – Saison 2",
+        "YOU Space – Les Chroniques condensées – Saison 3",
+        "YOU Space – Les Chroniques condensées – Saison 4",
+        "YOU Space – Les Chroniques condensées – Saison 5",
+        "YOU Space – Les Chroniques condensées – Saison 6",
+        "YOU Space – Les Chroniques condensées – Saison 7",
+        "YOU Space – Les Chroniques condensées – Saison 8",
+        "YOU Space – Les Chroniques condensées – Saison 9",
+        "YOU Space – Les Chroniques condensées – Saison 10",
+        "YOU Space – Les Chroniques condensées – Saison 11",
+        "YOU Space – Les Chroniques condensées – Saison 12"
+      ]
     }
-  ]
+  ],
+  "knownTitles": 139,
+  "pendingTitleRecovery": 61
 }
