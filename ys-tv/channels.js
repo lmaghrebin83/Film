@@ -172,9 +172,43 @@ const zapNext=el('button','','P+'),zapPrev=el('button','','P−');
 zapNext.type=zapPrev.type='button';zapNext.setAttribute('aria-label','Chaîne suivante');zapPrev.setAttribute('aria-label','Chaîne précédente');
 zapControls.append(zapNext,zapPrev);zapControls.hidden=true;channelMenu.before(zapControls);
 let activeChannel=channels.find(c=>c.id==='general'),activeBouquet=null,channelTimer;
-// Cartouche permanente, discrète et accessible.
-const viewerFrame=$('viewer-frame');
-function revealChannelBadge(){viewerFrame.classList.remove('ystv-badge-idle');}
+// Mode visionnage : aucun habillage de navigation permanent sur l'image.
+const viewerFrame=$('viewer-frame'),viewerIdleMs=3500;
+let viewerIdleTimer;
+const wakeArea=el('div','ystv-wake-area');wakeArea.setAttribute('aria-hidden','true');viewerFrame.append(wakeArea);
+const cleanViewStyle=el('style');cleanViewStyle.textContent=`
+#viewer-frame.ystv-badge-idle .viewer-screen-actions{opacity:0!important;pointer-events:none!important}
+#viewer-frame.ystv-badge-idle #viewer-channels{pointer-events:none!important}
+#viewer-frame.ystv-badge-idle #channel-tuned,#viewer-frame.ystv-badge-idle .tv-remote-hint,#viewer-frame.ystv-badge-idle .viewer-zap-controls{opacity:0!important;pointer-events:none!important}
+#viewer-frame .ystv-wake-area{display:none;position:absolute;inset:0;z-index:18;background:transparent;touch-action:manipulation;cursor:default}
+#viewer-frame.ystv-badge-idle .ystv-wake-area{display:block}
+html.ystv-smart-tv #viewer-frame .ystv-wake-area{display:none!important}
+`;document.head.append(cleanViewStyle);
+function syncCleanView(clean){
+ viewerFrame.classList.toggle('ystv-badge-idle',clean);
+ // Le lecteur est de même origine ; masquer uniquement les cartouches événementielles décoratives,
+ // jamais les émissions, la signalétique, les alertes, ni les bandeaux éditoriaux temporaires.
+ try{
+  const d=live.contentDocument;
+  if(!d?.head||!d.documentElement)return;
+  if(!d.getElementById('ystv-clean-view-style')){
+   const style=d.createElement('style');style.id='ystv-clean-view-style';
+   style.textContent='html.ystv-clean-view .ysfest:not(.ysfest-full),html.ystv-clean-view .ysny-panel:not(.ysny-full),html.ystv-clean-view .festive-garland{display:none!important}';
+   d.head.append(style);
+  }
+  d.documentElement.classList.toggle('ystv-clean-view',clean);
+ }catch{}
+}
+function hideViewerControls(){
+ clearTimeout(viewerIdleTimer);
+ if(!channelMenu.hidden||viewerFrame.querySelector('#ystv-mini-guide:not([hidden]),#ystv-weekly-guide:not([hidden]),#ystv-games-view:not([hidden])')||document.documentElement.dataset.ysUpdateActive==='true'){
+  viewerIdleTimer=setTimeout(hideViewerControls,viewerIdleMs);return;
+ }
+ syncCleanView(true);
+}
+function revealChannelBadge(){
+ syncCleanView(false);clearTimeout(viewerIdleTimer);viewerIdleTimer=setTimeout(hideViewerControls,viewerIdleMs);
+}
 for(const type of ['pointerdown','touchstart','keydown','pointermove','wheel','focusin'])
  document.addEventListener(type,revealChannelBadge,{capture:true,passive:true});
 live.addEventListener('load',revealChannelBadge);
@@ -459,7 +493,7 @@ function setChannelMenu(open,focus=false){
  if(focus&&document.documentElement.dataset.ysUpdateActive!=='true'){if(open){const selected=channelButtons.get(activeChannel.id);selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});}else channelToggle.focus({preventScroll:true})}
 }
 /* Le canal guide utilise un lecteur de données sans lecture vidéo. */
-const gamesRoot=el('section');gamesRoot.hidden=true;viewerFrame.append(gamesRoot);const gameUI=window.YSTVGames?.mount(gamesRoot);
+const gamesRoot=el('section');gamesRoot.id='ystv-games-view';gamesRoot.hidden=true;viewerFrame.append(gamesRoot);const gameUI=window.YSTVGames?.mount(gamesRoot);
 const weekly=el('section');weekly.id='ystv-weekly-guide';weekly.hidden=true;weekly.setAttribute('aria-label','YS Télé 7 Jours');viewerFrame.append(weekly);
 const weeklyStyle=el('style');weeklyStyle.textContent=`
 #ystv-weekly-guide[hidden]{display:none!important}
