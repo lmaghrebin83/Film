@@ -1,6 +1,6 @@
 {
   "target": 200,
-  "note": "Objectif confirmé par Younes : 200 ouvrages, dont 12 volumes YOU Space – Les Chroniques condensées, fidèles aux sources des 12 saisons et distincts de l’œuvre originale. Les 113 titres du registre précédent et les 26 ajouts retrouvés dans les échanges du 31/12/2026 sont conservés. Les 61 intitulés restants doivent être récupérés depuis la liste initialement établie ; ne pas inventer de titres de remplacement. Priorité aux fiches avec couverture originale portrait (titre en haut, signature YS Library en bas), prologue et mention « À venir » tant que le manuscrit n’est pas terminé. Compléter les manuscrits et illustrations de chaque chapitre, puis les éditions audio officielles Lina/Adam selon disponibilité. Traiter les religions avec respect dans leur diversité ; ne pas ajouter d’autres monographies individuelles sans accord de Younes. Les Grandes religions du monde reste une introduction comparative. Distinguer les cinq grandes extinctions confirmées dans les archives géologiques de la crise contemporaine souvent appelée sixième extinction, et les scénarios prospectifs de l’avenir humain.",
+  "note": "Objectif confirmé et rééquilibré au 01/01/2027 : exactement 200 ouvrages, dont 12 volumes YOU Space – Les Chroniques condensées, distincts et fidèles aux sources. Les 139 titres précédemment retrouvés sont conservés ; les 61 places non renseignées sont consacrées à 24 œuvres littéraires, 10 ouvrages de psychologie, 10 de médecine et 17 de culture et découverte. Les titres de ce lot sont des choix éditoriaux proposés dans ces places, sans créer de 201e titre. Priorité aux fiches avec couverture originale portrait (titre en haut, signature YS Library en bas), prologue et mention « À venir » tant que le manuscrit n’est pas terminé. Compléter le texte et une illustration originale par chapitre, puis les éditions audio officielles Lina/Adam selon disponibilité. Maintenir les anciens formats courts. La littérature doit inclure romans de 12 et de 18 chapitres riches, et deux nouveaux romans courts. Les contenus scientifiques, médicaux et psychologiques doivent s’appuyer sur des sources fiables et actualisées, avec une distinction claire entre vulgarisation, fiction et conseil médical personnel. Traiter les religions avec respect dans leur diversité ; ne pas ajouter d’autres monographies individuelles sans accord de Younes. Les Grandes religions du monde reste une introduction comparative. Distinguer les cinq grandes extinctions confirmées dans les archives géologiques de la crise contemporaine souvent appelée sixième extinction, et les scénarios prospectifs de l’avenir humain. Priorité confirmée : terminer et mettre en place les couvertures des 200 titres avant de produire d’autres manuscrits. Les titres sont affichés en haut sur chaque couverture ; signature YS Library et mention YSL · LIBRAIRIE en bas. Les cartes des ouvrages sans manuscrit sont marquées « À venir ».",
   "collections": [
     {
       "title": "Sciences et découvertes",
@@ -158,7 +158,31 @@
         "La Treizième Porte",
         "Le Témoin de minuit",
         "Les Enfants du silence",
-        "Une vie à reconstruire"
+        "Une vie à reconstruire",
+        "Le Passage des jasmins",
+        "Les Ombres de la médina",
+        "La Maison aux volets verts",
+        "Les Jours que nous gardons",
+        "Le Carnet de l’oubli",
+        "Les Deux Rives",
+        "L’Horloger de la rue des Tanneurs",
+        "Un dernier dimanche",
+        "La Lettre sous la porte",
+        "Le Bal des souvenirs",
+        "L’Enfant des collines",
+        "Les Nuits de Tanger",
+        "Les Quatre Saisons de Leïla",
+        "L’Héritage des oliviers",
+        "Les Mots que l’on tait",
+        "Le Tribunal des apparences",
+        "La Petite Librairie du port",
+        "Le Chant des exilés",
+        "Un hiver sans lumière",
+        "L’Autre Visage",
+        "La Route de l’aube",
+        "Les Heures de papier",
+        "La Promesse de l’océan",
+        "Les Jardins de la mémoire"
       ]
     },
     {
@@ -204,8 +228,1445 @@
         "YOU Space – Les Chroniques condensées – Saison 11",
         "YOU Space – Les Chroniques condensées – Saison 12"
       ]
+    },
+    {
+      "title": "Psychologie et vie quotidienne",
+      "published": [],
+      "planned": [
+        "Comprendre ses émotions",
+        "Les liens qui nous construisent",
+        "La confiance et l’estime de soi",
+        "Le deuil et les souvenirs",
+        "L’art d’écouter",
+        "Le stress et la vie quotidienne",
+        "Les habitudes et le changement",
+        "Les conflits et la réconciliation",
+        "L’adolescence et l’identité",
+        "Vieillir et transmettre"
+      ]
+    },
+    {
+      "title": "Médecine et santé",
+      "published": [],
+      "planned": [
+        "L’Histoire de la médecine",
+        "Le Corps humain au quotidien",
+        "Le Cœur et la circulation",
+        "Respirer : les poumons et l’air",
+        "Le Sommeil et ses mystères",
+        "Les Défenses de l’organisme",
+        "Les Maladies infectieuses : comprendre la prévention",
+        "L’Hôpital : des métiers et des histoires",
+        "Santé des femmes : comprendre le corps",
+        "Prendre soin de sa santé : les grands repères"
+      ]
+    },
+    {
+      "title": "Culture, arts et découvertes",
+      "published": [],
+      "planned": [
+        "Les Cuisines du monde",
+        "L’Art de raconter des histoires",
+        "La Musique à travers les cultures",
+        "Les Arts du monde",
+        "Les Secrets de l’artisanat",
+        "Les Jardins du monde",
+        "Les Grandes fêtes populaires",
+        "Les Métiers d’autrefois",
+        "Les Marchés et leurs histoires",
+        "La Vie des ports",
+        "Les Trains et les grandes routes",
+        "Les Langues du monde",
+        "L’Histoire du vêtement",
+        "Les Médias et la naissance du reportage",
+        "L’Histoire de la photographie",
+        "L’Histoire du cinéma",
+        "Le Monde des parfums"
+      ]
     }
   ],
-  "knownTitles": 139,
-  "pendingTitleRecovery": 61
+  "knownTitles": 200,
+  "pendingTitleRecovery": 0,
+  "bookSpecifications": {
+    "Le Passage des jasmins": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman sentimental et historique",
+      "prologue": "À la veille de quitter la maison de son enfance, Salma trouve un cahier couvert de pétales séchés. Une autre femme y a raconté les années où tout semblait possible, mais a laissé une page blanche au moment décisif.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-passage-des-jasmins.webp",
+      "coverId": "ysl_le_passage_des_jasmins"
+    },
+    "Les Ombres de la médina": {
+      "format": "litterature",
+      "chapters": 18,
+      "genre": "Thriller psychologique",
+      "prologue": "Dans les ruelles encore humides de la médina, un antiquaire trouve chaque matin le même objet déplacé devant sa boutique. Lorsqu’une cliente reconnaît sur une photographie un visage qui ne devrait pas s’y trouver, une ancienne histoire se réveille.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-ombres-de-la-medina.webp",
+      "coverId": "ysl_les_ombres_de_la_medina"
+    },
+    "La Maison aux volets verts": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Saga familiale",
+      "prologue": "Une maison fermée depuis trente ans revient à trois cousins qui ne se parlent plus. En ouvrant les volets, ils découvrent que leur héritage est moins fait de murs que de souvenirs contradictoires.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-maison-aux-volets-verts.webp",
+      "coverId": "ysl_la_maison_aux_volets_verts"
+    },
+    "Les Jours que nous gardons": {
+      "format": "litterature",
+      "chapters": 10,
+      "genre": "Romance contemporaine",
+      "prologue": "À quarante ans, Naïma tient un agenda où elle note soigneusement les jours heureux. Une rencontre imprévue au marché l’oblige à s’interroger sur les moments qu’elle n’a jamais osé y inscrire.",
+      "wordTargetPerChapter": [
+        900,
+        1500
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-jours-que-nous-gardons.webp",
+      "coverId": "ysl_les_jours_que_nous_gardons"
+    },
+    "Le Carnet de l’oubli": {
+      "format": "litterature",
+      "chapters": 18,
+      "genre": "Mystère et drame humain",
+      "prologue": "Un cahier anonyme arrive au bureau d’une archiviste. Chaque récit qu’il contient s’arrête au seuil d’un souvenir douloureux. Elle ne tarde pas à reconnaître des lieux de sa propre enfance.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-carnet-de-l-oubli.webp",
+      "coverId": "ysl_le_carnet_de_l_oubli"
+    },
+    "Les Deux Rives": {
+      "format": "litterature",
+      "chapters": 18,
+      "genre": "Roman social et familial",
+      "prologue": "Un père et ses enfants vivent de part et d’autre de la Méditerranée. Pendant des années, leurs lettres portent des projets de retrouvailles. Un événement familial les oblige enfin à confronter le pays de leurs souvenirs à celui qu’ils connaissent aujourd’hui.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-deux-rives.webp",
+      "coverId": "ysl_les_deux_rives"
+    },
+    "L’Horloger de la rue des Tanneurs": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman historique",
+      "prologue": "Dans un atelier où chaque pendule bat un rythme différent, un jeune apprenti reçoit la mission de remettre en état une montre sans propriétaire. Il découvre bientôt que réparer le passé ne consiste pas toujours à le faire repartir.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-horloger-de-la-rue-des-tanneurs.webp",
+      "coverId": "ysl_l_horloger_de_la_rue_des_tanneurs"
+    },
+    "Un dernier dimanche": {
+      "format": "litterature",
+      "chapters": 6,
+      "genre": "Roman court intimiste",
+      "prologue": "Une famille se réunit pour le dernier repas dans l’appartement des grands-parents. Toutes les pièces seront vidées le lendemain. Autour de la table, un simple gâteau ravive des souvenirs qui devaient rester silencieux.",
+      "wordTargetPerChapter": [
+        700,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/un-dernier-dimanche.webp",
+      "coverId": "ysl_un_dernier_dimanche"
+    },
+    "La Lettre sous la porte": {
+      "format": "litterature",
+      "chapters": 6,
+      "genre": "Roman court sentimental",
+      "prologue": "Une lettre glissée sous une porte ne porte ni nom ni adresse. La destinataire croit reconnaître une main qu’elle n’a pas revue depuis longtemps, mais le véritable auteur ne demande qu’une chose : qu’on lui réponde.",
+      "wordTargetPerChapter": [
+        700,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-lettre-sous-la-porte.webp",
+      "coverId": "ysl_la_lettre_sous_la_porte"
+    },
+    "Le Bal des souvenirs": {
+      "format": "litterature",
+      "chapters": 10,
+      "genre": "Romance et nostalgie",
+      "prologue": "Une ancienne salle de danse doit rouvrir le temps d’une soirée. Parmi les invités, deux personnes autrefois inséparables découvrent que le temps a changé leurs rêves, mais pas toutes leurs questions.",
+      "wordTargetPerChapter": [
+        900,
+        1500
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-bal-des-souvenirs.webp",
+      "coverId": "ysl_le_bal_des_souvenirs"
+    },
+    "L’Enfant des collines": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman d’apprentissage",
+      "prologue": "Dans un village entouré de collines, un enfant décide de dessiner tout ce qu’il craint d’oublier. Son cahier devient le compagnon inattendu d’un voyage vers une ville et une vie nouvelles.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-enfant-des-collines.webp",
+      "coverId": "ysl_l_enfant_des_collines"
+    },
+    "Les Nuits de Tanger": {
+      "format": "litterature",
+      "chapters": 18,
+      "genre": "Roman noir",
+      "prologue": "Au bord du détroit, un journaliste reçoit un témoignage qu’il ne parvient pas à corroborer. Ses recherches l’amènent à rencontrer des personnes dont les récits de la ville se contredisent.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-nuits-de-tanger.webp",
+      "coverId": "ysl_les_nuits_de_tanger"
+    },
+    "Les Quatre Saisons de Leïla": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman de reconstruction",
+      "prologue": "Leïla décide de consacrer une année à faire de petites choses qu’elle avait toujours remises au lendemain. Au fil des saisons, elle découvre que changer de vie ne signifie pas nécessairement tout abandonner.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-quatre-saisons-de-leila.webp",
+      "coverId": "ysl_les_quatre_saisons_de_leila"
+    },
+    "L’Héritage des oliviers": {
+      "format": "litterature",
+      "chapters": 18,
+      "genre": "Saga familiale",
+      "prologue": "Lorsque leur grand-mère disparaît, deux sœurs héritent d’une oliveraie et d’un désaccord ancien. Le retour sur les terres familiales fait émerger des histoires que la génération précédente avait choisi de taire.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-heritage-des-oliviers.webp",
+      "coverId": "ysl_l_heritage_des_oliviers"
+    },
+    "Les Mots que l’on tait": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Drame psychologique",
+      "prologue": "Un traducteur habitué à trouver le mot juste se révèle incapable d’exprimer ce qu’il ressent auprès de ses proches. Un cahier rouge devient le début d’un dialogue qui ne ressemble à aucun de ceux qu’il a traduits.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-mots-que-l-on-tait.webp",
+      "coverId": "ysl_les_mots_que_l_on_tait"
+    },
+    "Le Tribunal des apparences": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman judiciaire de fiction",
+      "prologue": "Une jeune greffière observe combien les apparences peuvent façonner le regard des autres. Une affaire fictive aux témoignages divergents lui révèle la nécessité de former son jugement sans préjugés.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-tribunal-des-apparences.webp",
+      "coverId": "ysl_le_tribunal_des_apparences"
+    },
+    "La Petite Librairie du port": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman feel-good",
+      "prologue": "Près des bateaux, une libraire tient une boutique dont les rayons racontent autant l’histoire des lecteurs que celle des livres. À l’annonce de sa fermeture, les habitants décident d’écrire chacun une page pour son avenir.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-petite-librairie-du-port.webp",
+      "coverId": "ysl_la_petite_librairie_du_port"
+    },
+    "Le Chant des exilés": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman choral et social",
+      "prologue": "Une chorale réunit des habitants venus de différents pays. Lors des répétitions, leurs histoires se dévoilent peu à peu : certains cherchent un foyer, d’autres un souvenir, et tous une place parmi les autres.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-chant-des-exiles.webp",
+      "coverId": "ysl_le_chant_des_exiles"
+    },
+    "Un hiver sans lumière": {
+      "format": "litterature",
+      "chapters": 10,
+      "genre": "Drame familial",
+      "prologue": "Une tempête prive une petite commune de ses repères habituels. Dans la maison où trois générations se retrouvent, ce sont les relations longtemps négligées qui donnent une dimension nouvelle à l’hiver.",
+      "wordTargetPerChapter": [
+        900,
+        1500
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/un-hiver-sans-lumiere.webp",
+      "coverId": "ysl_un_hiver_sans_lumiere"
+    },
+    "L’Autre Visage": {
+      "format": "litterature",
+      "chapters": 18,
+      "genre": "Suspense psychologique",
+      "prologue": "Dans un portrait restauré, une artiste remarque une ressemblance troublante avec quelqu’un qu’elle connaît. Sa recherche l’amène à questionner l’écart entre l’identité intime et celle que l’on présente au monde.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-autre-visage.webp",
+      "coverId": "ysl_l_autre_visage"
+    },
+    "La Route de l’aube": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Roman initiatique",
+      "prologue": "Un conducteur de bus quitte son métier à la fin d’une carrière. Pour son dernier trajet, il décide de revoir plusieurs voyageurs dont les destins ont marqué le sien, sans savoir ce qu’il retrouvera.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-route-de-l-aube.webp",
+      "coverId": "ysl_la_route_de_l_aube"
+    },
+    "Les Heures de papier": {
+      "format": "litterature",
+      "chapters": 10,
+      "genre": "Roman littéraire",
+      "prologue": "À la fermeture d’une imprimerie, une relieuse récupère des manuscrits jamais parvenus à leurs auteurs. Chaque page devient une rencontre avec une voix inconnue et une invitation à terminer son propre récit.",
+      "wordTargetPerChapter": [
+        900,
+        1500
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-heures-de-papier.webp",
+      "coverId": "ysl_les_heures_de_papier"
+    },
+    "La Promesse de l’océan": {
+      "format": "litterature",
+      "chapters": 12,
+      "genre": "Romance d’aventure",
+      "prologue": "Deux jeunes gens avaient promis de se retrouver face à l’océan, mais leurs chemins se sont séparés. Des années plus tard, une tempête rapporte un objet qui leur rappelle l’engagement qu’ils avaient oublié.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-promesse-de-l-ocean.webp",
+      "coverId": "ysl_la_promesse_de_l_ocean"
+    },
+    "Les Jardins de la mémoire": {
+      "format": "litterature",
+      "chapters": 18,
+      "genre": "Saga romanesque",
+      "prologue": "Une paysagiste reçoit la mission de restaurer un jardin public menacé de disparition. Derrière ses allées effacées, elle retrouve l’histoire de plusieurs générations, dont un amour auquel sa propre famille avait renoncé.",
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-jardins-de-la-memoire.webp",
+      "coverId": "ysl_les_jardins_de_la_memoire"
+    },
+    "Comprendre ses émotions": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Psychologie accessible",
+      "prologue": "Une contrariété, un élan de joie, une vague de tristesse : nos émotions colorent la même journée de manières très différentes. Ce livre invite à les reconnaître, les nommer et comprendre leur rôle sans les réduire à des étiquettes.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/comprendre-ses-emotions.webp",
+      "coverId": "ysl_comprendre_ses_emotions"
+    },
+    "Les liens qui nous construisent": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Relations humaines",
+      "prologue": "De nos premières amitiés aux relations de l’âge adulte, les liens façonnent la manière dont nous nous percevons. Nous explorerons comment l’attachement, la confiance et les limites peuvent se construire.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-liens-qui-nous-construisent.webp",
+      "coverId": "ysl_les_liens_qui_nous_construisent"
+    },
+    "La confiance et l’estime de soi": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Psychologie et réflexion",
+      "prologue": "Le regard que nous portons sur nous-mêmes change selon les expériences et les contextes. Plutôt que des recettes miracles, ce livre propose des repères nuancés pour réfléchir au rapport à soi.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-confiance-et-l-estime-de-soi.webp",
+      "coverId": "ysl_la_confiance_et_l_estime_de_soi"
+    },
+    "Le deuil et les souvenirs": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Psychologie humaine",
+      "prologue": "Nous ne vivons pas tous la perte de la même façon, ni selon un calendrier unique. Ce récit documentaire et humain explore le rôle des souvenirs, du temps et du soutien lorsque l’absence transforme la vie.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-deuil-et-les-souvenirs.webp",
+      "coverId": "ysl_le_deuil_et_les_souvenirs"
+    },
+    "L’art d’écouter": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Communication",
+      "prologue": "Une conversation peut changer lorsqu’on laisse véritablement de la place à l’autre. Ce livre observe les formes d’écoute, les malentendus et les gestes simples qui favorisent un dialogue respectueux.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-art-d-ecouter.webp",
+      "coverId": "ysl_l_art_d_ecouter"
+    },
+    "Le stress et la vie quotidienne": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Psychologie et bien-être",
+      "prologue": "Les journées difficiles n’ont pas toutes les mêmes causes, et les ressources varient d’une personne à l’autre. Nous examinerons les mécanismes du stress et des pistes générales de soutien, sans prétendre remplacer une consultation.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-stress-et-la-vie-quotidienne.webp",
+      "coverId": "ysl_le_stress_et_la_vie_quotidienne"
+    },
+    "Les habitudes et le changement": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Psychologie du comportement",
+      "prologue": "Nous répétons bien des gestes sans y penser. Que se passe-t-il lorsque nous voulons changer une habitude ? Ce livre suit les expériences ordinaires de l’apprentissage, de la motivation et de l’environnement.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-habitudes-et-le-changement.webp",
+      "coverId": "ysl_les_habitudes_et_le_changement"
+    },
+    "Les conflits et la réconciliation": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Relations humaines",
+      "prologue": "Deux personnes peuvent se souvenir du même événement de façons très différentes. Nous explorerons les incompréhensions, les limites, la réparation et les situations où une réconciliation n’est ni possible ni nécessaire.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-conflits-et-la-reconciliation.webp",
+      "coverId": "ysl_les_conflits_et_la_reconciliation"
+    },
+    "L’adolescence et l’identité": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Développement humain",
+      "prologue": "Grandir, c’est parfois se reconnaître, parfois s’interroger. À travers des situations quotidiennes, ce livre évoque l’identité, les amitiés, la place de la famille et la diversité des parcours adolescents.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-adolescence-et-l-identite.webp",
+      "coverId": "ysl_l_adolescence_et_l_identite"
+    },
+    "Vieillir et transmettre": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Psychologie et générations",
+      "prologue": "Les années modifient les rôles, les projets et les souvenirs. Ce livre s’intéresse aux personnes qui avancent en âge, à la transmission entre générations et aux différentes manières de rester en lien.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/vieillir-et-transmettre.webp",
+      "coverId": "ysl_vieillir_et_transmettre"
+    },
+    "L’Histoire de la médecine": {
+      "format": "savoirs",
+      "chapters": 8,
+      "genre": "Histoire et médecine",
+      "prologue": "Soigner a longtemps mêlé gestes d’entraide, croyances et observations. Partons à la rencontre de pratiques qui ont évolué au fil des siècles, en distinguant les traditions historiques des connaissances établies aujourd’hui.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-histoire-de-la-medecine.webp",
+      "coverId": "ysl_l_histoire_de_la_medecine"
+    },
+    "Le Corps humain au quotidien": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Anatomie et santé générale",
+      "prologue": "Derrière les gestes les plus simples, se coordonnent des organes et des systèmes. Ce livre présente leur fonctionnement de façon accessible, sans transformer un ouvrage général en outil d’autodiagnostic.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-corps-humain-au-quotidien.webp",
+      "coverId": "ysl_le_corps_humain_au_quotidien"
+    },
+    "Le Cœur et la circulation": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Médecine vulgarisée",
+      "prologue": "À chaque battement, le cœur participe à une circulation qui relie l’ensemble du corps. Découvrons ce système, ses principaux mécanismes et le rôle des professionnels de santé lorsqu’il faut l’examiner.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-c-ur-et-la-circulation.webp",
+      "coverId": "ysl_le_c_ur_et_la_circulation"
+    },
+    "Respirer : les poumons et l’air": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Médecine vulgarisée",
+      "prologue": "Nous respirons souvent sans y penser. De l’air inspiré aux échanges qui s’effectuent dans les poumons, ce livre raconte le fonctionnement de la respiration et les questions que se posent les soignants.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/respirer-les-poumons-et-l-air.webp",
+      "coverId": "ysl_respirer_les_poumons_et_l_air"
+    },
+    "Le Sommeil et ses mystères": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Santé et découverte",
+      "prologue": "Une nuit ordinaire est traversée par des changements que nous percevons peu. Ce livre nous fait découvrir le sommeil, ses rythmes et sa place dans la santé, en respectant les différences individuelles.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-sommeil-et-ses-mysteres.webp",
+      "coverId": "ysl_le_sommeil_et_ses_mysteres"
+    },
+    "Les Défenses de l’organisme": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Immunologie accessible",
+      "prologue": "Le corps interagit constamment avec son environnement. Ses mécanismes de défense sont nombreux et coordonnés. Nous en découvrirons la diversité et les limites à travers des exemples simples et vérifiés.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-defenses-de-l-organisme.webp",
+      "coverId": "ysl_les_defenses_de_l_organisme"
+    },
+    "Les Maladies infectieuses : comprendre la prévention": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Santé publique",
+      "prologue": "Certaines infections circulent entre les êtres vivants, d’autres dépendent du milieu. À partir de connaissances médicales vérifiées, ce livre présentera les principes de prévention et la manière dont ils évoluent.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-maladies-infectieuses-comprendre-la-prevention.webp",
+      "coverId": "ysl_les_maladies_infectieuses_comprendre_la_prevention"
+    },
+    "L’Hôpital : des métiers et des histoires": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Découverte des métiers de santé",
+      "prologue": "Derrière les portes d’un hôpital travaillent des équipes aux compétences très diverses. À travers des situations fictives, découvrons leur coordination, leurs responsabilités et la place de la personne soignée.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-hopital-des-metiers-et-des-histoires.webp",
+      "coverId": "ysl_l_hopital_des_metiers_et_des_histoires"
+    },
+    "Santé des femmes : comprendre le corps": {
+      "format": "savoirs",
+      "chapters": 8,
+      "genre": "Médecine et information générale",
+      "prologue": "Les parcours de santé des femmes sont divers, de l’adolescence au vieillissement. Ce livre explique des repères généraux avec respect, sans supposer que toutes vivent les mêmes expériences.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/sante-des-femmes-comprendre-le-corps.webp",
+      "coverId": "ysl_sante_des_femmes_comprendre_le_corps"
+    },
+    "Prendre soin de sa santé : les grands repères": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Prévention et littératie en santé",
+      "prologue": "Les informations sur la santé sont nombreuses et parfois contradictoires. Nous apprendrons à reconnaître des sources fiables, à comprendre la prévention et à préparer un échange avec un professionnel, sans remplacer son avis.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/prendre-soin-de-sa-sante-les-grands-reperes.webp",
+      "coverId": "ysl_prendre_soin_de_sa_sante_les_grands_reperes"
+    },
+    "Les Cuisines du monde": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Cultures et traditions",
+      "prologue": "Un repas raconte parfois l’histoire d’un voyage, d’une famille ou d’un paysage. Entrons dans plusieurs cuisines du monde pour découvrir les gestes et les traditions qui donnent un sens aux aliments.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-cuisines-du-monde.webp",
+      "coverId": "ysl_les_cuisines_du_monde"
+    },
+    "L’Art de raconter des histoires": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Littérature et culture",
+      "prologue": "Avant les bibliothèques, les histoires vivaient dans les voix. Des récits transmis auprès d’un feu aux romans contemporains, découvrons comment les êtres humains partagent des expériences par le récit.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-art-de-raconter-des-histoires.webp",
+      "coverId": "ysl_l_art_de_raconter_des_histoires"
+    },
+    "La Musique à travers les cultures": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Culture musicale",
+      "prologue": "Les façons de chanter, de danser et de fabriquer des instruments varient à travers le monde. Ce voyage présente les usages, les contextes et les traditions, sans reproduire d’œuvres musicales protégées.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-musique-a-travers-les-cultures.webp",
+      "coverId": "ysl_la_musique_a_travers_les_cultures"
+    },
+    "Les Arts du monde": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Arts visuels",
+      "prologue": "Un motif peint, une sculpture ou un textile peut porter l’empreinte d’un lieu et d’une époque. Ce livre propose une promenade à travers des formes artistiques et leurs significations.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-arts-du-monde.webp",
+      "coverId": "ysl_les_arts_du_monde"
+    },
+    "Les Secrets de l’artisanat": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Patrimoine et métiers",
+      "prologue": "Un objet du quotidien peut cacher des heures de savoir-faire. Rencontrons les gestes de celles et ceux qui travaillent la terre, le bois, les fibres et d’autres matières, et leur transmettent une valeur durable.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-secrets-de-l-artisanat.webp",
+      "coverId": "ysl_les_secrets_de_l_artisanat"
+    },
+    "Les Jardins du monde": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Culture et paysages",
+      "prologue": "Les jardins racontent différentes façons de vivre avec le paysage. De la cour intérieure aux promenades publiques, découvrons les imaginaires et les usages qui les façonnent.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-jardins-du-monde.webp",
+      "coverId": "ysl_les_jardins_du_monde"
+    },
+    "Les Grandes fêtes populaires": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Vie collective",
+      "prologue": "Pendant quelques jours, une rue ou un village peut se transformer en lieu de rencontre et de célébration. Nous explorerons la diversité des fêtes civiles, locales et saisonnières, ainsi que leur histoire.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-grandes-fetes-populaires.webp",
+      "coverId": "ysl_les_grandes_fetes_populaires"
+    },
+    "Les Métiers d’autrefois": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Histoire sociale",
+      "prologue": "Des artisans, des commerçants itinérants et des travailleurs dont nous avons oublié les métiers ont contribué à façonner la vie quotidienne. Leurs outils et leurs gestes racontent des sociétés en transformation.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-metiers-d-autrefois.webp",
+      "coverId": "ysl_les_metiers_d_autrefois"
+    },
+    "Les Marchés et leurs histoires": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Culture et vie quotidienne",
+      "prologue": "Au marché, les voix, les couleurs et les habitudes se croisent. Ce livre nous invite à découvrir la place de ces lieux dans les villes, les échanges et les liens sociaux.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-marches-et-leurs-histoires.webp",
+      "coverId": "ysl_les_marches_et_leurs_histoires"
+    },
+    "La Vie des ports": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Voyage et patrimoine",
+      "prologue": "Un port est à la fois un lieu de départ et de retour. À travers différentes villes, découvrons les métiers, les traditions et les histoires qui se sont tissés autour des quais.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/la-vie-des-ports.webp",
+      "coverId": "ysl_la_vie_des_ports"
+    },
+    "Les Trains et les grandes routes": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Voyage et histoire",
+      "prologue": "Partir par la route ou par le train ne signifie pas seulement se déplacer. Du voyage familial aux longues traversées, ce livre explore les transformations des paysages et des façons d’habiter le monde.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-trains-et-les-grandes-routes.webp",
+      "coverId": "ysl_les_trains_et_les_grandes_routes"
+    },
+    "Les Langues du monde": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Culture et linguistique accessible",
+      "prologue": "Une langue porte des façons de nommer, de plaisanter, de raconter et de se rencontrer. Découvrons la diversité des langues, de l’oral à l’écrit, et les personnes qui les transmettent.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-langues-du-monde.webp",
+      "coverId": "ysl_les_langues_du_monde"
+    },
+    "L’Histoire du vêtement": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Mode et société",
+      "prologue": "Les vêtements protègent, distinguent et racontent. Coupes, matières et usages ont changé selon les lieux, les époques et les conditions de vie. Ce livre explore ces histoires sans réduire les cultures à des costumes.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-histoire-du-vetement.webp",
+      "coverId": "ysl_l_histoire_du_vetement"
+    },
+    "Les Médias et la naissance du reportage": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Médias et société",
+      "prologue": "Raconter ce qui se passe ailleurs exige des méthodes et des choix. Des imprimés aux reportages audiovisuels, découvrons comment les médias se sont développés et comment distinguer récit et information vérifiée.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-medias-et-la-naissance-du-reportage.webp",
+      "coverId": "ysl_les_medias_et_la_naissance_du_reportage"
+    },
+    "L’Histoire de la photographie": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Arts et mémoire",
+      "prologue": "Lorsque des images purent être fixées sur un support, les souvenirs prirent une forme nouvelle. Ce livre suit les usages de la photographie, de l’atelier au reportage et aux albums de famille.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-histoire-de-la-photographie.webp",
+      "coverId": "ysl_l_histoire_de_la_photographie"
+    },
+    "L’Histoire du cinéma": {
+      "format": "savoirs",
+      "chapters": 8,
+      "genre": "Septième art",
+      "prologue": "Des premières images animées aux récits projetés dans de grandes salles, le cinéma est devenu un langage. Explorons les métiers, les inventions et les formes de narration qui ont construit cet art.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-histoire-du-cinema.webp",
+      "coverId": "ysl_l_histoire_du_cinema"
+    },
+    "Le Monde des parfums": {
+      "format": "savoirs",
+      "chapters": 6,
+      "genre": "Culture et savoir-faire",
+      "prologue": "Une odeur suffit parfois à ramener un souvenir entier. Des plantes aux ateliers de parfumerie, découvrons les traditions, les métiers et les histoires culturelles associés aux fragrances.",
+      "wordTargetPerChapter": [
+        650,
+        1100
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-monde-des-parfums.webp",
+      "coverId": "ysl_le_monde_des_parfums"
+    },
+    "Le Dernier Train pour Meknès": {
+      "format": "litterature",
+      "chapters": 18,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-dernier-train-pour-meknes.webp",
+      "coverId": "ysl_le_dernier_train_pour_meknes"
+    },
+    "Les chemins de l’exil": {
+      "format": "litterature",
+      "chapters": 18,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-chemins-de-l-exil.webp",
+      "coverId": "ysl_les_chemins_de_l_exil"
+    },
+    "Le Silence des disparus": {
+      "format": "litterature",
+      "chapters": 18,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-silence-des-disparus.webp",
+      "coverId": "ysl_le_silence_des_disparus"
+    },
+    "Mille nuits sans toi": {
+      "format": "litterature",
+      "chapters": 12,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/mille-nuits-sans-toi.webp",
+      "coverId": "ysl_mille_nuits_sans_toi"
+    },
+    "Le Témoin de minuit": {
+      "format": "litterature",
+      "chapters": 12,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-temoin-de-minuit.webp",
+      "coverId": "ysl_le_temoin_de_minuit"
+    },
+    "Une vie à reconstruire": {
+      "format": "litterature",
+      "chapters": 12,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/une-vie-a-reconstruire.webp",
+      "coverId": "ysl_une_vie_a_reconstruire"
+    },
+    "Les Amants de deux époques": {
+      "format": "litterature",
+      "chapters": 12,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/les-amants-de-deux-epoques.webp",
+      "coverId": "ysl_les_amants_de_deux_epoques"
+    },
+    "Le Secret de la vallée": {
+      "format": "litterature",
+      "chapters": 12,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/le-secret-de-la-vallee.webp",
+      "coverId": "ysl_le_secret_de_la_vallee"
+    },
+    "L’Enquête du vieux quai": {
+      "format": "litterature",
+      "chapters": 12,
+      "wordTargetPerChapter": [
+        1200,
+        2000
+      ],
+      "productionStatus": "cover_ready",
+      "cover": "covers/l-enquete-du-vieux-quai.webp",
+      "coverId": "ysl_l_enquete_du_vieux_quai"
+    },
+    "Les civilisations mayas": {
+      "cover": "covers/les-civilisations-mayas.webp",
+      "coverId": "ysl_les_civilisations_mayas",
+      "productionStatus": "cover_ready"
+    },
+    "Les Incas": {
+      "cover": "covers/les-incas.webp",
+      "coverId": "ysl_les_incas",
+      "productionStatus": "cover_ready"
+    },
+    "L’histoire du Maroc": {
+      "cover": "covers/l-histoire-du-maroc.webp",
+      "coverId": "ysl_l_histoire_du_maroc",
+      "productionStatus": "cover_ready"
+    },
+    "L’histoire de France": {
+      "cover": "covers/l-histoire-de-france.webp",
+      "coverId": "ysl_l_histoire_de_france",
+      "productionStatus": "cover_ready"
+    },
+    "Les grandes civilisations musulmanes": {
+      "cover": "covers/les-grandes-civilisations-musulmanes.webp",
+      "coverId": "ysl_les_grandes_civilisations_musulmanes",
+      "productionStatus": "cover_ready"
+    },
+    "Les routes de la soie": {
+      "cover": "covers/les-routes-de-la-soie.webp",
+      "coverId": "ysl_les_routes_de_la_soie",
+      "productionStatus": "cover_ready"
+    },
+    "Les royaumes d’Afrique": {
+      "cover": "covers/les-royaumes-d-afrique.webp",
+      "coverId": "ysl_les_royaumes_d_afrique",
+      "productionStatus": "cover_ready"
+    },
+    "Les Vikings": {
+      "cover": "covers/les-vikings.webp",
+      "coverId": "ysl_les_vikings",
+      "productionStatus": "cover_ready"
+    },
+    "Les grands explorateurs": {
+      "cover": "covers/les-grands-explorateurs.webp",
+      "coverId": "ysl_les_grands_explorateurs",
+      "productionStatus": "cover_ready"
+    },
+    "La naissance des villes": {
+      "cover": "covers/la-naissance-des-villes.webp",
+      "coverId": "ysl_la_naissance_des_villes",
+      "productionStatus": "cover_ready"
+    },
+    "La révolution industrielle": {
+      "cover": "covers/la-revolution-industrielle.webp",
+      "coverId": "ysl_la_revolution_industrielle",
+      "productionStatus": "cover_ready"
+    },
+    "Les Mondes parallèles": {
+      "cover": "covers/les-mondes-paralleles.webp",
+      "coverId": "ysl_les_mondes_paralleles",
+      "productionStatus": "cover_ready"
+    },
+    "Les Voyageurs du temps": {
+      "cover": "covers/les-voyageurs-du-temps.webp",
+      "coverId": "ysl_les_voyageurs_du_temps",
+      "productionStatus": "cover_ready"
+    },
+    "La Dernière civilisation": {
+      "cover": "covers/la-derniere-civilisation.webp",
+      "coverId": "ysl_la_derniere_civilisation",
+      "productionStatus": "cover_ready"
+    },
+    "L’Humanité en l’an 10 000": {
+      "cover": "covers/l-humanite-en-l-an-10-000.webp",
+      "coverId": "ysl_l_humanite_en_l_an_10_000",
+      "productionStatus": "cover_ready"
+    },
+    "Les Secrets de l’espace-temps": {
+      "cover": "covers/les-secrets-de-l-espace-temps.webp",
+      "coverId": "ysl_les_secrets_de_l_espace_temps",
+      "productionStatus": "cover_ready"
+    },
+    "La Ville sous les étoiles": {
+      "cover": "covers/la-ville-sous-les-etoiles.webp",
+      "coverId": "ysl_la_ville_sous_les_etoiles",
+      "productionStatus": "cover_ready"
+    },
+    "Le Dernier message de la Terre": {
+      "cover": "covers/le-dernier-message-de-la-terre.webp",
+      "coverId": "ysl_le_dernier_message_de_la_terre",
+      "productionStatus": "cover_ready"
+    },
+    "Le Monde de verre": {
+      "cover": "covers/le-monde-de-verre.webp",
+      "coverId": "ysl_le_monde_de_verre",
+      "productionStatus": "cover_ready"
+    },
+    "Les Archives de l’infini": {
+      "cover": "covers/les-archives-de-l-infini.webp",
+      "coverId": "ysl_les_archives_de_l_infini",
+      "productionStatus": "cover_ready"
+    },
+    "Le Jardin des planètes": {
+      "cover": "covers/le-jardin-des-planetes.webp",
+      "coverId": "ysl_le_jardin_des_planetes",
+      "productionStatus": "cover_ready"
+    },
+    "La Porte de minuit": {
+      "cover": "covers/la-porte-de-minuit.webp",
+      "coverId": "ysl_la_porte_de_minuit",
+      "productionStatus": "cover_ready"
+    },
+    "Le Royaume des lunes oubliées": {
+      "cover": "covers/le-royaume-des-lunes-oubliees.webp",
+      "coverId": "ysl_le_royaume_des_lunes_oubliees",
+      "productionStatus": "cover_ready"
+    },
+    "La Gardienne de l’éternité": {
+      "cover": "covers/la-gardienne-de-l-eternite.webp",
+      "coverId": "ysl_la_gardienne_de_l_eternite",
+      "productionStatus": "cover_ready"
+    },
+    "La Planète sans soleil": {
+      "cover": "covers/la-planete-sans-soleil.webp",
+      "coverId": "ysl_la_planete_sans_soleil",
+      "productionStatus": "cover_ready"
+    },
+    "Le Village qui n’existait plus": {
+      "cover": "covers/le-village-qui-n-existait-plus.webp",
+      "coverId": "ysl_le_village_qui_n_existait_plus",
+      "productionStatus": "cover_ready"
+    },
+    "Le Secret des sept océans": {
+      "cover": "covers/le-secret-des-sept-oceans.webp",
+      "coverId": "ysl_le_secret_des_sept_oceans",
+      "productionStatus": "cover_ready"
+    },
+    "Les Mémoires d’un immortel": {
+      "cover": "covers/les-memoires-d-un-immortel.webp",
+      "coverId": "ysl_les_memoires_d_un_immortel",
+      "productionStatus": "cover_ready"
+    },
+    "L’Histoire des prophètes": {
+      "cover": "covers/l-histoire-des-prophetes.webp",
+      "coverId": "ysl_l_histoire_des_prophetes",
+      "productionStatus": "cover_ready"
+    },
+    "Les Grandes religions du monde": {
+      "cover": "covers/les-grandes-religions-du-monde.webp",
+      "coverId": "ysl_les_grandes_religions_du_monde",
+      "productionStatus": "cover_ready"
+    },
+    "La Philosophie": {
+      "cover": "covers/la-philosophie.webp",
+      "coverId": "ysl_la_philosophie",
+      "productionStatus": "cover_ready"
+    },
+    "La Sagesse à travers les siècles": {
+      "cover": "covers/la-sagesse-a-travers-les-siecles.webp",
+      "coverId": "ysl_la_sagesse_a_travers_les_siecles",
+      "productionStatus": "cover_ready"
+    },
+    "Les Mystères de l’existence": {
+      "cover": "covers/les-mysteres-de-l-existence.webp",
+      "coverId": "ysl_les_mysteres_de_l_existence",
+      "productionStatus": "cover_ready"
+    },
+    "L’Héritage des manuscrits": {
+      "cover": "covers/l-heritage-des-manuscrits.webp",
+      "coverId": "ysl_l_heritage_des_manuscrits",
+      "productionStatus": "cover_ready"
+    },
+    "Les Chemins de la paix": {
+      "cover": "covers/les-chemins-de-la-paix.webp",
+      "coverId": "ysl_les_chemins_de_la_paix",
+      "productionStatus": "cover_ready"
+    },
+    "Les Traditions et fêtes religieuses": {
+      "cover": "covers/les-traditions-et-fetes-religieuses.webp",
+      "coverId": "ysl_les_traditions_et_fetes_religieuses",
+      "productionStatus": "cover_ready"
+    },
+    "Le Voyage intérieur": {
+      "cover": "covers/le-voyage-interieur.webp",
+      "coverId": "ysl_le_voyage_interieur",
+      "productionStatus": "cover_ready"
+    },
+    "La Foi et les questions du monde": {
+      "cover": "covers/la-foi-et-les-questions-du-monde.webp",
+      "coverId": "ysl_la_foi_et_les_questions_du_monde",
+      "productionStatus": "cover_ready"
+    },
+    "Les Continents": {
+      "cover": "covers/les-continents.webp",
+      "coverId": "ysl_les_continents",
+      "productionStatus": "cover_ready"
+    },
+    "Les Pays du monde": {
+      "cover": "covers/les-pays-du-monde.webp",
+      "coverId": "ysl_les_pays_du_monde",
+      "productionStatus": "cover_ready"
+    },
+    "Les Merveilles naturelles": {
+      "cover": "covers/les-merveilles-naturelles.webp",
+      "coverId": "ysl_les_merveilles_naturelles",
+      "productionStatus": "cover_ready"
+    },
+    "Les Peuples et leurs traditions": {
+      "cover": "covers/les-peuples-et-leurs-traditions.webp",
+      "coverId": "ysl_les_peuples_et_leurs_traditions",
+      "productionStatus": "cover_ready"
+    },
+    "Les Déserts": {
+      "cover": "covers/les-deserts.webp",
+      "coverId": "ysl_les_deserts",
+      "productionStatus": "cover_ready"
+    },
+    "Les Grandes forêts": {
+      "cover": "covers/les-grandes-forets.webp",
+      "coverId": "ysl_les_grandes_forets",
+      "productionStatus": "cover_ready"
+    },
+    "Les Fleuves du monde": {
+      "cover": "covers/les-fleuves-du-monde.webp",
+      "coverId": "ysl_les_fleuves_du_monde",
+      "productionStatus": "cover_ready"
+    },
+    "La Méditerranée": {
+      "cover": "covers/la-mediterranee.webp",
+      "coverId": "ysl_la_mediterranee",
+      "productionStatus": "cover_ready"
+    },
+    "Les Îles et archipels": {
+      "cover": "covers/les-iles-et-archipels.webp",
+      "coverId": "ysl_les_iles_et_archipels",
+      "productionStatus": "cover_ready"
+    },
+    "Les Contes du monde": {
+      "cover": "covers/les-contes-du-monde.webp",
+      "coverId": "ysl_les_contes_du_monde",
+      "productionStatus": "cover_ready"
+    },
+    "Les Aventures extraordinaires": {
+      "cover": "covers/les-aventures-extraordinaires.webp",
+      "coverId": "ysl_les_aventures_extraordinaires",
+      "productionStatus": "cover_ready"
+    },
+    "Les Petites découvertes scientifiques": {
+      "cover": "covers/les-petites-decouvertes-scientifiques.webp",
+      "coverId": "ysl_les_petites_decouvertes_scientifiques",
+      "productionStatus": "cover_ready"
+    },
+    "Les Histoires du soir": {
+      "cover": "covers/les-histoires-du-soir.webp",
+      "coverId": "ysl_les_histoires_du_soir",
+      "productionStatus": "cover_ready"
+    },
+    "Les Fables et leurs morales": {
+      "cover": "covers/les-fables-et-leurs-morales.webp",
+      "coverId": "ysl_les_fables_et_leurs_morales",
+      "productionStatus": "cover_ready"
+    },
+    "Le Petit explorateur du ciel": {
+      "cover": "covers/le-petit-explorateur-du-ciel.webp",
+      "coverId": "ysl_le_petit_explorateur_du_ciel",
+      "productionStatus": "cover_ready"
+    },
+    "Le Voyage d’une goutte d’eau": {
+      "cover": "covers/le-voyage-d-une-goutte-d-eau.webp",
+      "coverId": "ysl_le_voyage_d_une_goutte_d_eau",
+      "productionStatus": "cover_ready"
+    },
+    "Le Royaume des animaux": {
+      "cover": "covers/le-royaume-des-animaux.webp",
+      "coverId": "ysl_le_royaume_des_animaux",
+      "productionStatus": "cover_ready"
+    },
+    "L’École des inventeurs": {
+      "cover": "covers/l-ecole-des-inventeurs.webp",
+      "coverId": "ysl_l_ecole_des_inventeurs",
+      "productionStatus": "cover_ready"
+    },
+    "Les Amis de la forêt": {
+      "cover": "covers/les-amis-de-la-foret.webp",
+      "coverId": "ysl_les_amis_de_la_foret",
+      "productionStatus": "cover_ready"
+    },
+    "Une Lettre à demain": {
+      "cover": "covers/une-lettre-a-demain.webp",
+      "coverId": "ysl_une_lettre_a_demain",
+      "productionStatus": "cover_ready"
+    },
+    "Le Mystère de la maison bleue": {
+      "cover": "covers/le-mystere-de-la-maison-bleue.webp",
+      "coverId": "ysl_le_mystere_de_la_maison_bleue",
+      "productionStatus": "cover_ready"
+    },
+    "La Lumière du retour": {
+      "cover": "covers/la-lumiere-du-retour.webp",
+      "coverId": "ysl_la_lumiere_du_retour",
+      "productionStatus": "cover_ready"
+    },
+    "Un Été à Meknès": {
+      "cover": "covers/un-ete-a-meknes.webp",
+      "coverId": "ysl_un_ete_a_meknes",
+      "productionStatus": "cover_ready"
+    },
+    "La Treizième Porte": {
+      "cover": "covers/la-treizieme-porte.webp",
+      "coverId": "ysl_la_treizieme_porte",
+      "productionStatus": "cover_ready"
+    },
+    "Les Enfants du silence": {
+      "cover": "covers/les-enfants-du-silence.webp",
+      "coverId": "ysl_les_enfants_du_silence",
+      "productionStatus": "cover_ready"
+    },
+    "Les Grandes inventions": {
+      "cover": "covers/les-grandes-inventions.webp",
+      "coverId": "ysl_les_grandes_inventions",
+      "productionStatus": "cover_ready"
+    },
+    "L’Informatique": {
+      "cover": "covers/l-informatique.webp",
+      "coverId": "ysl_l_informatique",
+      "productionStatus": "cover_ready"
+    },
+    "L’Intelligence artificielle": {
+      "cover": "covers/l-intelligence-artificielle.webp",
+      "coverId": "ysl_l_intelligence_artificielle",
+      "productionStatus": "cover_ready"
+    },
+    "La Robotique": {
+      "cover": "covers/la-robotique.webp",
+      "coverId": "ysl_la_robotique",
+      "productionStatus": "cover_ready"
+    },
+    "La Mécanique": {
+      "cover": "covers/la-mecanique.webp",
+      "coverId": "ysl_la_mecanique",
+      "productionStatus": "cover_ready"
+    },
+    "L’Énergie": {
+      "cover": "covers/l-energie.webp",
+      "coverId": "ysl_l_energie",
+      "productionStatus": "cover_ready"
+    },
+    "L’Architecture": {
+      "cover": "covers/l-architecture.webp",
+      "coverId": "ysl_l_architecture",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 1": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-1.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_1",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 2": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-2.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_2",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 3": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-3.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_3",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 4": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-4.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_4",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 5": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-5.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_5",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 6": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-6.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_6",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 7": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-7.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_7",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 8": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-8.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_8",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 9": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-9.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_9",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 10": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-10.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_10",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 11": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-11.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_11",
+      "productionStatus": "cover_ready"
+    },
+    "YOU Space – Les Chroniques condensées – Saison 12": {
+      "cover": "covers/you-space-les-chroniques-condensees-saison-12.webp",
+      "coverId": "ysl_you_space_les_chroniques_condensees_saison_12",
+      "productionStatus": "cover_ready"
+    }
+  },
+  "editorialFormats": {
+    "litterature": {
+      "label": "Littérature",
+      "collections": [
+        "Romans et histoires humaines",
+        "Science-fiction et fantastique",
+        "Jeunesse",
+        "YOU Space – Les Chroniques condensées"
+      ],
+      "policy": "Romans, nouvelles, contes et récits littéraires ; intrigue et personnages développés, progression narrative, dialogues naturels et continuité. Varier les formats : romans de 12 chapitres, quelques romans plus développés de 18 chapitres, et deux nouveaux romans courts de 6 chapitres. Maintenir les versions courtes existantes, ne pas les allonger sans raison ni remplacer les manuscrits. Les nouvelles de six sections déjà publiées restent intactes.",
+      "chapterTargets": {
+        "romanCourt": {
+          "chapters": 6,
+          "wordsPerChapter": [
+            700,
+            1100
+          ]
+        },
+        "romanStandard": {
+          "chapters": 10,
+          "wordsPerChapter": [
+            900,
+            1500
+          ]
+        },
+        "roman12": {
+          "chapters": 12,
+          "wordsPerChapter": [
+            1200,
+            2000
+          ]
+        },
+        "roman18": {
+          "chapters": 18,
+          "wordsPerChapter": [
+            1200,
+            2000
+          ]
+        }
+      }
+    },
+    "savoirs": {
+      "label": "Sciences, santé et découvertes",
+      "collections": [
+        "Sciences et découvertes",
+        "Histoire et civilisations",
+        "Spiritualité et religions",
+        "Géographie et voyages",
+        "Technologies et savoir-faire",
+        "Extinctions et avenir du vivant",
+        "Psychologie et vie quotidienne",
+        "Médecine et santé",
+        "Culture, arts et découvertes"
+      ],
+      "policy": "Ouvrages documentaires, scientifiques, de psychologie, de médecine, d’histoire, de culture et de découverte. Conserver la forme accessible des ouvrages existants, typiquement six chapitres, avec des chapitres supplémentaires selon le sujet. Vérifier les contenus spécialisés, distinguer faits établis, hypothèses et fiction. Pour la psychologie et la médecine : références fiables à jour, pas de diagnostic ni de prescription personnalisée ; privilégier l’information générale et l’accompagnement vers des professionnels lorsque nécessaire.",
+      "chapterTargets": {
+        "documentaire": {
+          "chapters": 6,
+          "wordsPerChapter": [
+            650,
+            1100
+          ]
+        },
+        "documentaireApprofondi": {
+          "chapters": 8,
+          "wordsPerChapter": [
+            650,
+            1100
+          ]
+        }
+      }
+    }
+  },
+  "versionPolicy": "Deux familles de lecture, Littérature et Sciences, santé et découvertes, au sein du même catalogue. Les versions existantes sont conservées. Si un même ouvrage reçoit ultérieurement une adaptation littéraire et une adaptation documentaire, les réunir dans sa fiche d’origine : aucune variante ne doit augmenter le nombre d’ouvrages au-delà de 200.",
+  "shortNovels": [
+    "Un dernier dimanche",
+    "La Lettre sous la porte"
+  ]
 }
