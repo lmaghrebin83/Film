@@ -61,7 +61,7 @@ const publicChannels=Object.freeze([
   },
   {
     "id": "jeunesse_education",
-    "title": "YS Jeunesse",
+    "title": "YS Anime & Jeunesse",
     "number": 6,
     "family": "jeunesse-education"
   },
