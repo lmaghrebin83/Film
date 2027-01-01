@@ -142,7 +142,7 @@ const tvMark=channelToggle.querySelector('.viewer-brand-mark'),tvMarkOriginal=tv
 function updateTVName(config){const name=ysService?.appName?.(config,'tv','YST')||'YST';document.title=name+' · Télévision';if(tvMark){if(name==='YST'){if(tvMark.innerHTML!==tvMarkOriginal)tvMark.innerHTML=tvMarkOriginal}else if(tvMark.textContent!==name)tvMark.textContent=name;}}
 updateTVName(ysConfig);ysService?.watchRegistry?.(updateTVName);
 const channelLabel=c=>String(c.number).padStart(2,'0');
-const channelName=el('span','current-channel-name',channels[0].title);channelName.hidden=false;channelToggle.append(channelName);
+const channelName=el('span','current-channel-name',channels.find(c=>c.id==='general').title);channelName.hidden=false;channelToggle.append(channelName);
 const zapStyle=el('style');zapStyle.textContent=`
 #viewer-channels{max-width:min(65vw,330px)}
 #viewer-channels .current-channel-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -166,7 +166,7 @@ const zapControls=el('div','viewer-zap-controls');zapControls.setAttribute('role
 const zapNext=el('button','','P+'),zapPrev=el('button','','P−');
 zapNext.type=zapPrev.type='button';zapNext.setAttribute('aria-label','Chaîne suivante');zapPrev.setAttribute('aria-label','Chaîne précédente');
 zapControls.append(zapNext,zapPrev);zapControls.hidden=true;channelMenu.before(zapControls);
-let activeChannel=channels[0],activeBouquet=null,channelTimer;
+let activeChannel=channels.find(c=>c.id==='general'),activeBouquet=null,channelTimer;
 // Cartouche permanente, discrète et accessible.
 const viewerFrame=$('viewer-frame');
 function revealChannelBadge(){viewerFrame.classList.remove('ystv-badge-idle');}
@@ -264,7 +264,7 @@ function bouquetsFor(channel){
  if(channel.id==='musique')return window.YSTVMusicGenres.genres.map(g=>({id:g.category,title:'YS Music · '+g.name,description:'YS Music · '+g.name}));
  if(channel.id==='religion_coran')return religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id));
  if(channel.id==='info')return groups.publicSubchannels.info.map(id=>({id,title:cats.find(c=>c[0]===id)?.[1]||id,description:descriptions[id]||id}));
- if(channel.id==='religion')return selectedReligiousGroup==='religion_coran'?religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id)):religion.thematicChannels.filter(b=>!['religion_coran','religion_coran_images'].includes(b.id));
+ if(channel.id==='religion')return selectedReligiousGroup==='religion_coran'?religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id)):religion.thematicChannels;
  const ids=groups.byId(channel.id)?.categories||[channel.id];
  return ids.map(id=>({id,title:cats.find(c=>c[0]===id)?.[1]||channel.title,description:descriptions[id]||'Programmes de cette rubrique'}));
 }
@@ -474,7 +474,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  const isGames=channel.id==='jeux_interactifs';if(isGames&&changed)gameUI?.open();else if(!isGames&&!gamesRoot.hidden)gameUI?.close();
  weekly.hidden=channel.id!=='tele7jours';live.style.visibility=weekly.hidden&&!isGames?'':'hidden';if(weekly.hidden){clearInterval(weeklyTimer);weeklyTimer=null;weeklyRun++;}else if(changed){weeklyDay=0;weeklySelected=null;drawWeekly();clearInterval(weeklyTimer);weeklyTimer=setInterval(()=>drawWeekly(true),60000);}
  if(changed&&isGames){live.src='about:blank';}else if(changed){
-  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'79');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',(['religion','religion_coran','musique'].includes(channel.id)||groups.publicSubchannels[channel.id]?.includes(bouquet?.id))?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id)&&!groups.publicSubchannels[channel.id]?.includes(bouquet.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'80');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',(['religion','religion_coran','musique'].includes(channel.id)||groups.publicSubchannels[channel.id]?.includes(bouquet?.id))?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id)&&!groups.publicSubchannels[channel.id]?.includes(bouquet.id))url.searchParams.set('bouquet',bouquet.id);}
   if(channel.id!=='general'&&channel.id!=='tele7jours'&&!station)url.searchParams.set('label',bouquet?.title||channel.title);live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
@@ -613,6 +613,6 @@ const favoritesCSS=el('style');favoritesCSS.textContent=`
 `;document.head.append(favoritesCSS);
 channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);channelToggle.title='YST — Liste des chaînes';
 ysService?.start(new URLSearchParams(location.search).get('app')==='yst_android'?'yst_android':'yst_web',()=>activeChannel.id,()=>!document.hidden);
-{const raw=new URLSearchParams(location.search).get('channel');const id=groups.publicRoute(raw);const c=groups.publicChannels.find(x=>x.id===id);if(c&&c.id!=='general'){const target=c.premium?c:channels.find(x=>x.id===id);const bouquet=raw!==id?(groups.publicSubchannels[id]?.includes(raw)?bouquetsFor(target).find(b=>b.id===raw):id==='religion'?religion.buckets.find(b=>b.id===raw):null):null;tuneChannel(target,bouquet||null,false)}}
+{const raw=new URLSearchParams(location.search).get('channel');const id=groups.publicRoute(raw);const c=groups.publicChannels.find(x=>x.id===id);if(c&&c.id!=='general'){const target=c.premium?c:channels.find(x=>x.id===id);const bouquet=raw!==id?(groups.publicSubchannels[id]?.includes(raw)?(bouquetsFor(target).find(b=>b.id===raw)||(id==='religion'?religion.buckets.find(b=>b.id===raw):null)):null):null;tuneChannel(target,bouquet||null,false)}}
 })();
 

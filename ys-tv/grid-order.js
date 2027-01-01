@@ -12,7 +12,7 @@ if(!radioCatalog.some(x=>x.id==='coran'))radioCatalog.push({id:'coran',title:'YS
 const genres=window.YSTVMusicGenres;
 const catalog=(radioMode?radioCatalog.filter(x=>genres?.publicRadio(x.id)??true).map((x,i)=>({...x,number:i+1})):(window.YSTVGroups?.publicChannels||[]).filter(x=>!x.premium).map(x=>({...x})));
 const key=radioMode?'ystv-personal-radio-grid-v1':'ystv-personal-grid-v1',same=(a,b)=>a.length===b.length&&a.every((id,i)=>id===b[i]);
-function normalize(value,defaults){const allowed=new Set(defaults),seen=new Set(),out=[];if(Array.isArray(value))for(const oldId of value){const id=radioMode?oldId:(window.YSTVGroups?.publicRoute(oldId)??oldId);if(allowed.has(id)&&!seen.has(id)){seen.add(id);out.push(id)}}for(const id of defaults){if(!seen.has(id)){seen.add(id);out.push(id)}}return out;}
+function normalize(value,defaults){const allowed=new Set(defaults),seen=new Set(),out=[];if(Array.isArray(value))for(const oldId of value){const id=radioMode?oldId:(window.YSTVGroups?.publicRoute(oldId)??oldId);if(allowed.has(id)&&!seen.has(id)){seen.add(id);out.push(id)}}for(const id of defaults){if(!seen.has(id)){seen.add(id);out.push(id)}}if(!radioMode&&allowed.has('religion'))return [...out.filter(id=>id!=='religion'),'religion'];return out;}
 function personal(defaults){try{const raw=localStorage.getItem(key);if(!raw)return null;const val=JSON.parse(raw);return Array.isArray(val)?normalize(val,defaults):null}catch{return null}}
 function save(order,defaults){try{localStorage.setItem(key,JSON.stringify(normalize(order,defaults)));return true}catch{return false}}
 function reset(){try{localStorage.removeItem(key);return true}catch{return false}}
