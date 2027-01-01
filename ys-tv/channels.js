@@ -138,6 +138,11 @@ const channelToggle=$('viewer-channels'),channelMenu=$('channel-picker'),channel
 // La grille publique ne se reconstruit plus à partir des catégories historiques.
 // Les contenus et liens des sous-services restent accessibles ; seuls les numéros officiels sont exposés.
 let channels=groups.publicChannels.filter(c=>!c.premium).map(c=>({...c}));
+// Option individuelle et gratuite : aucun paiement, aucun compte, aucun changement des flux.
+const religionOptionKey='ystv-religion-option-v1';
+function readReligionOption(){try{return localStorage.getItem(religionOptionKey)==='1'}catch{return false}}
+let religionEnabled=readReligionOption();
+const availableInBouquet=c=>c.id!=='religion'||religionEnabled;
 const tvMark=channelToggle.querySelector('.viewer-brand-mark'),tvMarkOriginal=tvMark?.innerHTML;
 function updateTVName(config){const name=ysService?.appName?.(config,'tv','YST')||'YST';document.title=name+' · Télévision';if(tvMark){if(name==='YST'){if(tvMark.innerHTML!==tvMarkOriginal)tvMark.innerHTML=tvMarkOriginal}else if(tvMark.textContent!==name)tvMark.textContent=name;}}
 updateTVName(ysConfig);ysService?.watchRegistry?.(updateTVName);
@@ -337,7 +342,7 @@ const favoritesHeader=el('div','channel-head'),favoritesBack=el('button','replay
 favoritesBack.type=favoritesEdit.type='button';favoritesHeader.append(favoritesBack,favoritesEdit);
 const favoritesMessage=el('p','ystv-favorites-message'),favoritesGrid=el('div','channel-grid');favoritesPanel.append(favoritesHeader,favoritesMessage,favoritesGrid);
 let editingFavorites=false;
-function refreshFavoriteCount(){favoriteCount.textContent=favoriteIds.size+' / '+channels.length;favoriteEntry.setAttribute('aria-label','Mes favoris, '+favoriteIds.size+' chaînes sélectionnées')}
+function refreshFavoriteCount(){const available=channels.filter(availableInBouquet),count=available.filter(c=>favoriteIds.has(c.id)).length;favoriteCount.textContent=count+' / '+available.length;favoriteEntry.setAttribute('aria-label','Mes favoris, '+count+' chaînes sélectionnées')}
 function saveFavorites(){try{localStorage.setItem(favoriteKey,JSON.stringify([...favoriteIds]))}catch{}refreshFavoriteCount()}
 function showFavorites(edit=false,focus=true){
  closeGuide();editingFavorites=edit;channelGrid.hidden=true;bouquetMenu.hidden=true;favoritesPanel.hidden=false;channelHeading.textContent='Mes favoris';
@@ -352,7 +357,7 @@ function showFavorites(edit=false,focus=true){
   function paint(){const selected=favoriteIds.has(channel.id);choice.setAttribute('aria-pressed',String(selected));choice.setAttribute('aria-label',(selected?'Retirer ':'Ajouter ')+channel.title+' des favoris');star.textContent=selected?'★':'☆';}
   paint();choice.addEventListener('click',()=>{if(favoriteIds.has(channel.id))favoriteIds.delete(channel.id);else favoriteIds.add(channel.id);saveFavorites();paint()});favoritesGrid.append(choice);
  }
- if(!edit&&!favoriteIds.size)favoritesMessage.textContent='Aucun favori pour le moment. Choisissez vos chaînes avec « Modifier mes favoris ».';
+ if(!edit&&!effectiveChannels.some(c=>favoriteIds.has(c.id)))favoritesMessage.textContent='Aucun favori pour le moment. Choisissez vos chaînes avec « Modifier mes favoris ».';
  favoritesPanel.scrollTop=0;channelMenu.scrollTop=0;if(focus){favoritesEdit.focus({preventScroll:true});favoritesEdit.scrollIntoView({block:'nearest',inline:'nearest'})}
 }
 favoriteEntry.addEventListener('click',()=>showFavorites());
@@ -383,7 +388,12 @@ const premiumStyle=el('style');premiumStyle.textContent=`
 .ystv-smart-tv #channel-picker .ystv-illustrated-channel .ystv-art-title{display:none}
 .ystv-smart-tv #channel-picker .ystv-illustrated-channel .replay-card-name{position:static;clip-path:none;width:auto;height:auto;overflow:visible;padding:0 5px;color:white;font-style:italic;font-weight:800;text-shadow:0 2px 4px #000}
 #channel-picker .ystv-premium-card:focus-visible{outline:3px solid #65e8ff;outline-offset:2px}
-.ystv-smart-tv #channel-picker .ystv-premium-section{padding:7px}
+.ystv-smart-tv #channel-picker .ystv-religion-option{border:1px solid #65c5a5;border-radius:10px;padding:10px;margin:6px 0 12px;background:linear-gradient(145deg,#11362d,#101723 75%);min-width:0}
+ #channel-picker .ystv-religion-option h3{display:block;color:#a6f2d0;font:800 clamp(13px,1.35vw,22px)/1.3 system-ui;margin:0 0 6px}
+ #channel-picker .ystv-religion-option p{color:#dbe8e4;font:500 clamp(12px,1.15vw,19px)/1.35 system-ui;margin:0 0 8px}
+ #channel-picker .ystv-religion-option button{width:100%;min-height:44px;color:#e3fff1;border:1px solid #65c5a5;background:#154235;font:700 clamp(13px,1.35vw,22px)/1.2 system-ui}
+ #channel-picker .ystv-religion-option button:focus-visible{outline:3px solid #65e8ff;outline-offset:2px}
+ #channel-picker .ystv-premium-section{padding:7px}
 .ystv-smart-tv #channel-picker .ystv-premium-grid{display:flex;flex-direction:column;gap:6px}
 .ystv-smart-tv #channel-picker .ystv-premium-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:clamp(54px,8vh,84px);height:auto;padding:5px 8px;isolation:isolate}
 .ystv-smart-tv #channel-picker .ystv-premium-card .replay-card-art{position:absolute;inset:0 0 0 auto;width:55%;height:100%;aspect-ratio:auto;z-index:-1;opacity:.72}
@@ -400,7 +410,23 @@ for(const c of premiumBouquet){
  card.append(art,el('span','channel-num',channelLabel(c)),el('span','replay-card-name',c.title),el('span','ystv-premium-status','Bientôt'));
  card.addEventListener('click',()=>openGuide(c,null,card,true));bindGuideCard(card,c);premiumGrid.append(card);
 }
-const orderContent=el('div','ystv-order-content');channelGrid.append(orderContent,premiumSection);
+const religionOptionSection=el('section','channel-family ystv-religion-option');
+religionOptionSection.setAttribute('aria-label','Option gratuite Religion & Coran');
+const religionOptionTitle=el('h3','','Option Religion & Coran · Gratuite'),religionOptionStatus=el('p'),religionOptionToggle=el('button','replay-action');
+religionOptionToggle.type='button';religionOptionStatus.setAttribute('aria-live','polite');
+religionOptionSection.append(religionOptionTitle,religionOptionStatus,religionOptionToggle);
+const orderContent=el('div','ystv-order-content');channelGrid.append(orderContent,religionOptionSection,premiumSection);
+function paintReligionOption(saved=true){
+ religionOptionToggle.textContent=religionEnabled?'Retirer de mon bouquet':'Ajouter à mon bouquet';
+ religionOptionToggle.setAttribute('aria-pressed',String(religionEnabled));
+ religionOptionStatus.textContent=(religionEnabled?'Ajouté à votre bouquet personnel.':'Non inclus dans votre bouquet personnel.')+(saved?'':' Choix valable pour cette session seulement.');
+}
+religionOptionToggle.addEventListener('click',()=>{
+ religionEnabled=!religionEnabled;let saved=true;
+ try{localStorage.setItem(religionOptionKey,religionEnabled?'1':'0')}catch{saved=false}
+ if(!religionEnabled&&activeChannel.id==='religion'){tuneChannel(channels.find(c=>c.id==='general'),null,false);setChannelMenu(true,false)}
+ renderChannelGrid();paintReligionOption(saved);religionOptionToggle.focus({preventScroll:true});
+});
 const gridOrder=window.YSTVGridOrder,defaultOrder=channels.map(ch=>ch.id);let publicOrder=defaultOrder.slice(),effectiveChannels=channels.slice();
 window.YSTVChannelNumber=id=>groups.publicChannels.find(c=>c.id===groups.publicRoute(id))?.number;
 function renderChannelGrid(){
@@ -408,7 +434,8 @@ function renderChannelGrid(){
  const focused=document.activeElement,wasFocused=orderContent.contains(focused),focusId=wasFocused?focused?._guideSelection?.channel?.id:null;
  channelButtons.clear();orderContent.replaceChildren();
  const byId=new Map(channels.map(ch=>[ch.id,ch]));
- effectiveChannels=order.map(id=>byId.get(id)).filter(Boolean);
+ effectiveChannels=order.map(id=>byId.get(id)).filter(c=>c&&availableInBouquet(c));
+  paintReligionOption();refreshFavoriteCount();
  channelNumber.textContent=channelLabel(activeChannel);channelToggle.setAttribute('aria-label','Changer de chaîne — actuellement '+channelLabel(activeChannel)+' '+activeChannel.title);
  const grid=el('div','channel-grid');for(const channel of effectiveChannels)grid.append(makeChannelCard(channel));orderContent.append(grid);
  if(wasFocused)channelButtons.get(focusId||activeChannel.id)?.focus({preventScroll:true});
@@ -417,7 +444,7 @@ function renderChannelGrid(){
 renderChannelGrid();
 if(gridOrder)gridOrder.official(defaultOrder).then(result=>{if(result.ok){publicOrder=result.order;renderChannelGrid()}});
 window.addEventListener('pageshow',()=>renderChannelGrid());
-window.addEventListener('storage',e=>{if(e.key===gridOrder?.key)renderChannelGrid()});
+window.addEventListener('storage',e=>{if(e.key===religionOptionKey){religionEnabled=readReligionOption();if(!religionEnabled&&activeChannel.id==='religion')tuneChannel(channels.find(c=>c.id==='general'),null,false);renderChannelGrid()}else if(e.key===gridOrder?.key)renderChannelGrid()});
 function setChannelMenu(open,focus=false){
  if(!open)closeGuide();
  if(open){channelToast.hidden=true;showChannelList()}
@@ -488,7 +515,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
 }
-function zap(step,focus=true){const i=channels.indexOf(activeChannel);tuneChannel(channels[(i+step+channels.length)%channels.length],null,focus);}
+function zap(step,focus=true){const list=channels.filter(availableInBouquet),i=list.indexOf(activeChannel);tuneChannel(list[i<0?(step<0?list.length-1:0):(i+step+list.length)%list.length],null,focus);}
 zapNext.addEventListener('click',()=>zap(1,false));zapPrev.addEventListener('click',()=>zap(-1,false));
 channelToggle.addEventListener('click',()=>setChannelMenu(channelMenu.hidden,true));
 $('channel-close').addEventListener('click',()=>setChannelMenu(false,true));
@@ -519,6 +546,7 @@ if(smartTV){
  .ystv-smart-tv #channel-picker .channel-grid{display:flex;flex-direction:column;gap:1vh}
  .ystv-smart-tv #channel-picker .channel-family{margin-top:1vh}
  .ystv-smart-tv #channel-picker .channel-family h3{display:none}
+ .ystv-smart-tv #channel-picker .ystv-religion-option h3{display:block}
  .ystv-smart-tv #channel-picker .channel-card{display:flex;flex:none;align-items:center;min-height:clamp(44px,7.5vh,80px);height:clamp(44px,7.5vh,80px);padding:0 7px;isolation:isolate;border:1px solid #9a8159;border-radius:8px;background:#07101c;overflow:hidden}
  .ystv-smart-tv #channel-picker .channel-card .replay-card-art{position:absolute;inset:0 0 0 auto;width:56%;height:100%;aspect-ratio:auto;opacity:.78;z-index:-1}
  .ystv-smart-tv #channel-picker .channel-card:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08121f 22%,#08121feb 44%,#08121f30 100%)}
@@ -554,7 +582,7 @@ if(smartTV){
  live.addEventListener('load',retainFocus);
  new MutationObserver(resetIdle).observe(channelMenu,{attributes:true,attributeFilter:['hidden']});
  channelMenu.addEventListener('focusin',resetIdle);channelMenu.addEventListener('click',resetIdle);
- function jumpNumber(){const n=Number(digits);digits='';clearTimeout(digitTimer);const ch=groups.publicChannels.find(c=>c.number===n);if(ch){tuneChannel(ch.premium?ch:channels.find(c=>c.id===ch.id));resetIdle();showInfo()}else showInfo('Chaîne non disponible');}
+ function jumpNumber(){const n=Number(digits);digits='';clearTimeout(digitTimer);const ch=groups.publicChannels.find(c=>c.number===n);if(ch&&ch.id==='religion'&&!religionEnabled){setChannelMenu(true,false);religionOptionToggle.focus({preventScroll:true});religionOptionToggle.scrollIntoView({block:'nearest'});resetIdle();showInfo('Religion & Coran : option gratuite à ajouter')}else if(ch){tuneChannel(ch.premium?ch:channels.find(c=>c.id===ch.id));resetIdle();showInfo()}else showInfo('Chaîne non disponible');}
  document.addEventListener('keydown',e=>{
   
   let key=normalRemoteKey(e);const code=e.keyCode||e.which||0;

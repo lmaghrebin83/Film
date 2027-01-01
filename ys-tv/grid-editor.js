@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const api=window.YSTVGridOrder,$=id=>document.getElementById(id),catalog=api.catalog,defaults=catalog.map(c=>c.id),byId=new Map(catalog.map(c=>[c.id,c]));
+const api=window.YSTVGridOrder,$=id=>document.getElementById(id),catalog=api.catalog.filter(c=>api.radioMode||new URLSearchParams(location.search).get('mode')==='officiel'||c.id!=='religion'||(()=>{try{return localStorage.getItem('ystv-religion-option-v1')==='1'}catch{return false}})()),defaults=catalog.map(c=>c.id),byId=new Map(catalog.map(c=>[c.id,c]));
 const owner=new URLSearchParams(location.search).get('mode')==='officiel';
 let official=defaults.slice(),order=defaults.slice(),selected=defaults[0],ready=false,officialOk=false;
 if(owner){$('page-title').textContent='Organiser la grille officielle';$('description').textContent='Prépare l’ordre de présentation commun à tous les téléspectateurs. Les numéros officiels restent fixes.';$('back').href='regie.html';$('back').textContent='‹ Retour à la régie';$('return').href='regie.html';$('return').textContent='Retour à la régie';$('owner-panel').hidden=false;$('save').hidden=true;$('reset').textContent=api.radioMode?'Rétablir la grille publiée':'Réinitialiser la grille d’origine'}
