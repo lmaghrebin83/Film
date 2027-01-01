@@ -48,85 +48,91 @@ const publicChannels=Object.freeze([
     "family": "info-direct"
   },
   {
+    "id": "reportage",
+    "title": "YS Reportage",
+    "family": "info-direct",
+    "number": 4
+  },
+  {
     "id": "histoire_civilisations",
     "title": "YS Hist. & Civ.",
-    "number": 4,
+    "number": 5,
     "family": "thematiques"
   },
   {
     "id": "sciences",
     "title": "YS Sci. & Déc.",
-    "number": 5,
+    "number": 6,
     "family": "decouverte"
   },
   {
     "id": "jeunesse_education",
     "title": "YS Anime & Jeunesse",
-    "number": 6,
+    "number": 7,
     "family": "jeunesse-education"
   },
   {
     "id": "musique",
     "title": "YS Musique",
-    "number": 7,
+    "number": 8,
     "family": "cinetech"
   },
   {
     "id": "sports",
     "title": "YS Sport",
-    "number": 8,
+    "number": 9,
     "family": "divertissement"
   },
   {
     "id": "bricolage",
     "title": "Brico & Mécanique",
     "family": "atelier",
-    "number": 9
+    "number": 10
   },
   {
     "id": "voyages",
     "title": "YS Voyage",
     "family": "thematiques",
-    "number": 10
+    "number": 11
   },
   {
     "id": "religion",
     "title": "YS Religion & Coran",
-    "number": 11,
+    "number": 12,
     "family": "religion"
   },
   {
     "id": "premium_cinema",
     "title": "YS Ciné+",
-    "number": 12,
+    "number": 13,
     "premium": true,
     "description": "Films et grands rendez-vous cinéma."
   },
   {
     "id": "premium_music",
     "title": "YS Musique+",
-    "number": 13,
+    "number": 14,
     "premium": true,
     "description": "Concerts, clips et programmes musicaux exclusifs."
   },
   {
     "id": "premium_science",
     "title": "YS Découverte+",
-    "number": 14,
+    "number": 15,
     "premium": true,
     "description": "Sciences, espace, technologies et documentaires de découverte."
   }
 ].map(Object.freeze));
 const publicAliases=Object.freeze({
  serie:'film',telefilm:'film',shortcom:'film',science_fiction:'film',
- flash_info:'info',edition_speciale:'info',reportage:'info',live:'info',infotainment:'info',information:'info',meteo:'info',
+ flash_info:'info',edition_speciale:'info',live:'info',infotainment:'info',information:'info',meteo:'info',
  archives:'histoire_civilisations',documentaires:'sciences',docufiction:'sciences',espace_astronomie:'sciences',technologie_ia:'sciences',nature_animaux:'sciences',environnement:'sciences',mediterranee:'sciences',culture_arts:'sciences',metiers_entreprises:'sciences',
  animation:'jeunesse_education',jeunesse:'jeunesse_education',soutien_scolaire:'jeunesse_education',
  mecanique:'bricolage',religion_coran:'religion',religion_coran_audio:'religion',religion_coran_images:'religion',religion_histoires:'religion',religion_mangas:'religion',religion_fetes:'religion'
 });
 function publicRoute(id){if(musicCategories.includes(id))return 'musique';return publicAliases[id]||publicAliases[canonical(id)]||canonical(id);}
-const publicSubchannels=Object.freeze({info:['info','flash_info','edition_speciale','reportage','live','infotainment','meteo'],religion:['religion_coran','religion_coran_audio','religion_coran_images','religion_histoires','religion_mangas','religion_fetes'],religion_coran:['religion_coran_audio','religion_coran_images']});
-const publicPools=Object.freeze({bricolage:['bricolage','mecanique'],film:['film','serie','telefilm','shortcom','science_fiction'],info:['info','flash_info','edition_speciale','reportage','live','infotainment'],sciences:['sciences','documentaires','docufiction','espace_astronomie','technologie_ia','nature_animaux','environnement','mediterranee','culture_arts','metiers_entreprises']});
+const publicSubchannels=Object.freeze({religion:['religion_coran','religion_coran_audio','religion_coran_images','religion_histoires','religion_mangas','religion_fetes'],religion_coran:['religion_coran_audio','religion_coran_images']});
+const publicPools=Object.freeze({bricolage:['bricolage','mecanique'],film:['film','serie','telefilm','shortcom','science_fiction'],info:['info','flash_info','edition_speciale','live','infotainment','meteo'],sciences:['sciences','documentaires','docufiction','espace_astronomie','technologie_ia','nature_animaux','environnement','mediterranee','culture_arts','metiers_entreprises']});
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
 function themeAccepts(channel,category,item){
  if(channel===category)return true;

@@ -207,7 +207,7 @@ const continuityCards=preferredCampaigns.map(c=>({id:'ystv-continuity-'+c.id,cat
 // Les antennes journalistiques ne basculent jamais sur les clips ou autopromotions.
 const newsCategories=new Set(['info','flash_info','edition_speciale','reportage','live','infotainment']);
 const currentNewsCategories=new Set(['info','flash_info','edition_speciale']);
-const newsChannels=new Set(['information',...newsCategories]);
+const newsChannels=new Set(['information',...Array.from(newsCategories).filter(c=>c!=='reportage')]);
 function newsContext(channel,base){return channel?newsChannels.has(channel):!!base?.slot?.row?.[2]?.some(c=>currentNewsCategories.has(c));}
 function editorialItem(i,t){return !!i&&newsCategories.has(i.category)&&publicSafe(i)&&!isAdvertising(i)&&!isMusic(i)&&(!i.expiresAt||Date.parse(i.expiresAt)>t);}
 const officialNewsLive={id:'ystv-info-france24-direct',category:'info',source:'youtube',youtubeId:'a47ckXKZjxI',title:'France 24 — information en direct',sourceName:'France 24',sourceUrl:'https://www.youtube.com/watch?v=a47ckXKZjxI',directMode:'real',noSponsor:true};
@@ -759,7 +759,22 @@ function regiePlanAt(t,all,channel,preview){
  return {...plan,end:nextStart};
 }
 function planAt(t,all,preview=false){return ensureContinuity(t,regiePlanAt(t,all,null,preview),null,all)}
-function themePlanAt(t,all,channel=channelCategory,preview=false){return ensureContinuity(t,regiePlanAt(t,all,channel,preview),channel,all)}
+// YS Info : véritable antenne unique, météo aux créneaux existants de Paris (pas de sous-chaîne).
+function infoWeatherPlan(t,all,preview=false){
+ const slot=timeSlot(t);
+ if(!slot.row[2].includes('meteo'))return null;
+ const candidates=[...all,...regieItemsFor(all).filter(i=>i.category==='meteo'&&(!i.scheduledAt||Date.parse(i.scheduledAt)<=t))];
+ const p=basePlanAt(t,candidates,preview);
+ if(p?.item?.category==='meteo')return {...p,infoWeather:true};
+ // En l'absence de vidéo ou cartes, le texte vérifié du jour reste diffusable ; aucune date ancienne.
+ const date=weatherDate(weatherTargetDay(slot)),bulletin=window.YSTVWeatherBulletin?.(date,weatherPart(slot));
+ if(!bulletin)return null;
+ return {item:{id:'ystv-info-meteo-'+date+'-'+weatherPart(slot),category:'meteo',source:'weather-text',title:slot.row[1],bulletin},start:slot.start,end:slot.end,slot,label:slot.row[1],repeat:true,infoWeather:true};
+}
+function themePlanAt(t,all,channel=channelCategory,preview=false){
+ if(channel==='info'){const weather=infoWeatherPlan(t,all,preview);if(weather)return weather;}
+ return ensureContinuity(t,regiePlanAt(t,all,channel,preview),channel,all)
+}
 
 /* Guide en lecture seule : aucune lecture en arrière-plan, aucun changement de chaîne. */
 function programmeGuide(channelId){
@@ -860,6 +875,7 @@ function scheduledNow(){
 function localWeatherAvailable(){
  const now=broadcastNow();
  if(channelCategory==='meteo'){const s=themeSlot(now,true);return weatherVideos.some(i=>[weatherDate(s.day),weatherDate(s.day+1)].includes(i.forecastDate))||!!weatherFallbackFor(s)}
+ if(channelCategory==='info')return !!infoWeatherPlan(now,playlist,true);
  if(channelCategory)return false;
  const s=timeSlot(now);return !!(weatherFallbackFor(s)||publishedWeatherFor(s));
 }
@@ -890,7 +906,7 @@ function youtubePosition(player,id,expected=0){
  }catch{return null}
 }
 function holdYoutubeTransition(plan,key,force){
- if(force||plan.animationContinuity||activeSegment?.animationContinuity||plan.newsContinuity||activeSegment?.newsContinuity||plan.regieTimed||activeSegment?.regieTimed||plan.item?.regieMode||activeSegment?.item?.regieMode||!youtubeSession||youtubeSession.ended||!activeSegment||!activeId||key===segmentKey(activeSegment))return false;
+ if(force||plan.infoWeather||activeSegment?.infoWeather||plan.animationContinuity||activeSegment?.animationContinuity||plan.newsContinuity||activeSegment?.newsContinuity||plan.regieTimed||activeSegment?.regieTimed||plan.item?.regieMode||activeSegment?.item?.regieMode||!youtubeSession||youtubeSession.ended||!activeSegment||!activeId||key===segmentKey(activeSegment))return false;
  // Les horaires fixes de YS1 restent prioritaires. À l'intérieur d'une tranche (ou d'une
  // chaîne thématique), laisser jusqu'à deux minutes de marge aux transitions du lecteur.
  if((!channelCategory||channelCategory==='religion_mangas')&&plan.slot?.start!==activeSegment.slot?.start)return false;
@@ -978,6 +994,21 @@ async function play(item){if(!playerBox||!item)return;playerBox.classList.remove
  if(item.source==='ystv-promo'){renderPriorityPromo(item,token);return}
  if(item.source==='ystv-channel-promo'||item.source==='ystv-group-promo'){renderChannelPromo(item,token);return}
  if(isAdvertising(item)&&item.id!==groupPromo.id){const label=el('span','','PUBLICITÉ');label.style.cssText='position:absolute;left:12px;top:12px;z-index:4;padding:6px 10px;background:#06101de8;border:1px solid #65e8ff80;border-radius:6px;color:white;font:700 12px system-ui;letter-spacing:.08em;pointer-events:none';playerBox.append(label)}
+ if(item.source==='weather-text'){
+   playBlocked=false;const b=item.bulletin,rows=Array.isArray(b.rows)?b.rows:[],frame=el('section');
+   frame.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,1.3vh,14px);padding:4%;box-sizing:border-box;background:linear-gradient(130deg,#08182b,#174369);color:white;font-family:system-ui;overflow:auto';
+   const header=el('strong','','YS INFO · MÉTÉO PACA');header.style.cssText='color:#a5eaff;font:800 clamp(16px,3vw,34px)/1.1 system-ui';
+   const date=el('p','',b.label+' · '+b.title);date.style.cssText='margin:0;font:600 clamp(12px,1.8vw,22px)/1.2 system-ui';
+   const body=el('div'),footer=el('small','','');footer.style.cssText='color:#cae4f7;font-size:clamp(10px,1.2vw,15px)';
+   if(typeof b.source==='string'&&/^https?:\/\//.test(b.source)){const link=el('a','','Source des prévisions');link.href=b.source;link.target='_blank';link.rel='noopener noreferrer';link.style.color='inherit';footer.append(link);}else footer.textContent='Prévisions vérifiées · YS.TV';
+   frame.append(header,date,body,footer);playerBox.append(frame);
+   const pages=[['Synthèse',b.summary||b.title],...rows].filter(row=>Array.isArray(row)&&row.length>=2);
+   function render(){if(token!==serial)return;const elapsed=Math.max(0,broadcastNow()-(activeSegment?.slot?.start??broadcastNow())),page=pages[Math.floor(elapsed/24000)%pages.length];
+    const h=el('h2','',String(page[0]));h.style.cssText='margin:3px 0 8px;font:800 clamp(14px,2.4vw,27px)/1.2 system-ui';body.replaceChildren(h);
+    const list=el('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:5px 17px;font:500 clamp(11px,1.35vw,18px)/1.25 system-ui';
+    for(const entry of String(page[1]).split(/\s*;\s*/)){const p=el('div','',entry);p.style.cssText='border-top:1px solid #ffffff36;padding:3px 0';list.append(p);}body.append(list);timer=setTimeout(render,24000-elapsed%24000);
+   }render();return;
+ }
  if(item.source==='weather-slides'){
    playBlocked=false;
    const picture=el('img');picture.alt=item.title;picture.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#071527';playerBox.append(picture);

@@ -263,7 +263,6 @@ function bouquetsFor(channel){
  if(channel.id==='musique'&&window.YSTVMusicGenres.consolidated)return [];
  if(channel.id==='musique')return window.YSTVMusicGenres.genres.map(g=>({id:g.category,title:'YS Music · '+g.name,description:'YS Music · '+g.name}));
  if(channel.id==='religion_coran')return religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id));
- if(channel.id==='info')return groups.publicSubchannels.info.map(id=>({id,title:cats.find(c=>c[0]===id)?.[1]||id,description:descriptions[id]||id}));
  if(channel.id==='religion')return selectedReligiousGroup==='religion_coran'?religion.buckets.filter(b=>['religion_coran_audio','religion_coran_images'].includes(b.id)):religion.thematicChannels;
  const ids=groups.byId(channel.id)?.categories||[channel.id];
  return ids.map(id=>({id,title:cats.find(c=>c[0]===id)?.[1]||channel.title,description:descriptions[id]||'Programmes de cette rubrique'}));
@@ -311,10 +310,10 @@ function showBouquetChoices(channel,subgroup=null){
  channelMenu.scrollTop=0;bouquetBack.focus({preventScroll:true})
 }
 function makeChannelCard(channel,register=true){
- const b=el('button','channel-card');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
+ const b=el('button','channel-card ystv-illustrated-channel');b.type='button';b.setAttribute('aria-pressed',String(channel.id===activeChannel.id));b.setAttribute('aria-label','Chaîne '+channelLabel(channel)+' — '+channel.title);
  const picture=channel.family==='religion'&&channel.id!=='religion'?bouquetArt(channel,channel,0):categoryArt(channel.id);
- picture.setAttribute('aria-hidden','true');b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
- b.addEventListener('click',()=>{if(['info','religion','religion_coran'].includes(channel.id)){showBouquetChoices(channel);return}tuneChannel(channel);const station=world?.byId(channel.id);if(station&&!station.embed)window.open(station.url,'_blank','noopener,noreferrer')});if(register)channelButtons.set(channel.id,b);bindGuideCard(b,channel);return b
+ picture.setAttribute('aria-hidden','true');picture.append(el('span','ystv-art-title',channel.title));b.append(picture,el('span','channel-num',channelLabel(channel)),el('span','replay-card-name',channel.title));
+ b.addEventListener('click',()=>{if(['religion','religion_coran'].includes(channel.id)){showBouquetChoices(channel);return}tuneChannel(channel);const station=world?.byId(channel.id);if(station&&!station.embed)window.open(station.url,'_blank','noopener,noreferrer')});if(register)channelButtons.set(channel.id,b);bindGuideCard(b,channel);return b
 }
 // Favoris: uniquement sur cet appareil, sans compte ni transmission réseau.
 const favoriteKey='ystv-favorite-channels-v1';
@@ -365,7 +364,7 @@ const premiumStyle=el('style');premiumStyle.textContent=`
 #channel-picker .ystv-custom-art{background:radial-gradient(ellipse at 66% 32%,#24597b,#132a47 48%,#08152a 74%)}
 #channel-picker .ystv-premium-section{border:1px solid #b69149;border-radius:10px;padding:8px;margin:6px 0 12px;background:linear-gradient(145deg,#2c2118,#101723 70%);min-width:0}
 #channel-picker .ystv-premium-section h3{display:block;color:#f6dfa3;font:800 clamp(13px,1.35vw,22px)/1.3 system-ui;margin:0 0 7px;letter-spacing:.025em}
-#channel-picker .ystv-premium-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#channel-picker .ystv-premium-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px}
 #channel-picker .ystv-premium-card{border:1px solid #c9a35a;background:#131b2b;box-shadow:inset 0 0 0 1px #7f5d2555;text-align:left;min-width:0}
 #channel-picker .ystv-premium-card .replay-card-art{position:relative;display:block;width:100%;aspect-ratio:2.55/1;filter:saturate(.85)}
 #channel-picker [data-premium="premium_cinema"] .replay-card-art{background:url("promos/02-film.webp") 50% 59%/131% 279% no-repeat}
@@ -373,6 +372,16 @@ const premiumStyle=el('style');premiumStyle.textContent=`
 #channel-picker [data-premium="premium_science"] .replay-card-art{background:url("promos/17-sciences.webp") 50% 58%/124% 295% no-repeat}
 #channel-picker .ystv-premium-card .replay-card-name{color:#fff3d3;font-weight:750;min-height:0;padding:5px 6px 2px}
 #channel-picker .ystv-premium-status{display:block;color:#f4d18c;font:650 clamp(10px,1.05vw,16px)/1.2 system-ui;padding:0 6px 6px;white-space:nowrap}
+/* Cartouches illustrées : même langage visuel que Coran et Mangas islamiques.
+   Titres écrits dans l'image, numéros conservés, pas de libellé redondant sur mobile/web. */
+#channel-picker .ystv-illustrated-channel{overflow:hidden;position:relative}
+#channel-picker .ystv-illustrated-channel .replay-card-art{position:relative;display:block;width:100%;aspect-ratio:2.55/1;min-height:54px}
+#channel-picker .ystv-art-title{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;text-align:center;padding:5px 5px 0 25px;box-sizing:border-box;font:italic 850 clamp(10px,1.05vw,15px)/1.08 system-ui,sans-serif;letter-spacing:.015em;text-transform:uppercase;color:#fff4d8;text-shadow:0 2px 3px #000,0 0 5px #000;background:linear-gradient(180deg,#071527db 0%,#07152770 33%,transparent 77%);overflow:hidden;pointer-events:none}
+#channel-picker .ystv-illustrated-channel .replay-card-name{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+#channel-picker .ystv-illustrated-channel .channel-num{z-index:2}
+.ystv-smart-tv #channel-picker .ystv-illustrated-channel .replay-card-art{position:absolute;inset:0 0 0 auto;width:56%;height:100%;aspect-ratio:auto;min-height:0;z-index:-1}
+.ystv-smart-tv #channel-picker .ystv-illustrated-channel .ystv-art-title{display:none}
+.ystv-smart-tv #channel-picker .ystv-illustrated-channel .replay-card-name{position:static;clip-path:none;width:auto;height:auto;overflow:visible;padding:0 5px;color:white;font-style:italic;font-weight:800;text-shadow:0 2px 4px #000}
 #channel-picker .ystv-premium-card:focus-visible{outline:3px solid #65e8ff;outline-offset:2px}
 .ystv-smart-tv #channel-picker .ystv-premium-section{padding:7px}
 .ystv-smart-tv #channel-picker .ystv-premium-grid{display:flex;flex-direction:column;gap:6px}
@@ -385,9 +394,9 @@ const premiumStyle=el('style');premiumStyle.textContent=`
 const premiumSection=el('section','channel-family ystv-premium-section');premiumSection.setAttribute('aria-label','Bouquet Premium');
 const premiumTitle=el('h3','','Bouquet Premium'),premiumGrid=el('div','channel-grid ystv-premium-grid');premiumSection.append(premiumTitle,premiumGrid);
 for(const c of premiumBouquet){
- const card=el('button','channel-card ystv-premium-card');card.type='button';card.dataset.premium=c.id;
+ const card=el('button','channel-card ystv-premium-card ystv-illustrated-channel');card.type='button';card.dataset.premium=c.id;
  card.setAttribute('aria-label','Chaîne '+channelLabel(c)+' — '+c.title+' · Bientôt');
- const art=el('span','replay-card-art');art.setAttribute('aria-hidden','true');
+ const art=el('span','replay-card-art');art.setAttribute('aria-hidden','true');art.append(el('span','ystv-art-title',c.title));
  card.append(art,el('span','channel-num',channelLabel(c)),el('span','replay-card-name',c.title),el('span','ystv-premium-status','Bientôt'));
  card.addEventListener('click',()=>openGuide(c,null,card,true));bindGuideCard(card,c);premiumGrid.append(card);
 }
@@ -474,7 +483,7 @@ function tuneChannel(channel,bouquet=null,focus=true){
  const isGames=channel.id==='jeux_interactifs';if(isGames&&changed)gameUI?.open();else if(!isGames&&!gamesRoot.hidden)gameUI?.close();
  weekly.hidden=channel.id!=='tele7jours';live.style.visibility=weekly.hidden&&!isGames?'':'hidden';if(weekly.hidden){clearInterval(weeklyTimer);weeklyTimer=null;weeklyRun++;}else if(changed){weeklyDay=0;weeklySelected=null;drawWeekly();clearInterval(weeklyTimer);weeklyTimer=setInterval(()=>drawWeekly(true),60000);}
  if(changed&&isGames){live.src='about:blank';}else if(changed){
-  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'82');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',(['religion','religion_coran','musique'].includes(channel.id)||groups.publicSubchannels[channel.id]?.includes(bouquet?.id))?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id)&&!groups.publicSubchannels[channel.id]?.includes(bouquet.id))url.searchParams.set('bouquet',bouquet.id);}
+  const url=new URL(station?'monde.html':'embed.html',location.href);url.searchParams.set('v',station?'1':'83');if(channel.id==='tele7jours')url.searchParams.set('guide','1');if(station){url.searchParams.set('station',station.id)}else if(channel.id!=='general'&&channel.id!=='tele7jours'){url.searchParams.set('channel',(['religion','religion_coran','musique'].includes(channel.id)||groups.publicSubchannels[channel.id]?.includes(bouquet?.id))?(bouquet?.id||channel.id):channel.id);if(bouquet&&!['religion','religion_coran','musique'].includes(channel.id)&&!groups.publicSubchannels[channel.id]?.includes(bouquet.id))url.searchParams.set('bouquet',bouquet.id);}
   if(channel.id!=='general'&&channel.id!=='tele7jours'&&!station)url.searchParams.set('label',bouquet?.title||channel.title);live.src=url.href;
  }
  clearTimeout(channelTimer);channelToast.textContent=channelLabel(channel)+' · '+title;channelToast.hidden=false;channelTimer=setTimeout(()=>{channelToast.hidden=true},3500);
