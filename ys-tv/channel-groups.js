@@ -27,6 +27,32 @@ const themeRules={
  espace_astronomie:[['sciences','documentaires','reportage','magazines','formats_courts'],/\b(astronomie|astrophysique|espace|planetes?|univers|galaxies?|trous? noirs?|trous? blancs?|gravite quantique|systeme solaire|nasa|esa)\b/],
  environnement:[['sciences','documentaires','reportage','magazines','formats_courts'],/\b(environnement|ecologie|climat|rechauffement|pollution|recyclage|transition energetique|energies renouvelables|biodiversite)\b/]
 };
+// Grille publique RTY validée le 01/01/2027. Les identifiants historiques et leurs médias restent intacts.
+const publicChannels=Object.freeze([
+ {id:'general',title:'YS1',number:1,family:null},
+ {id:'film',title:'YS Ciné',number:2,family:'cinetech'},
+ {id:'info',title:'YS Info',number:3,family:'info-direct'},
+ {id:'histoire_civilisations',title:'YS Hist. & Civ.',number:4,family:'thematiques'},
+ {id:'sciences',title:'YS Sci. & Déc.',number:5,family:'decouverte'},
+ {id:'jeunesse_education',title:'YS Anime & Jeunesse',number:6,family:'jeunesse-education'},
+ {id:'musique',title:'YS Musique',number:7,family:'cinetech'},
+ {id:'sports',title:'YS Sport',number:8,family:'divertissement'},
+ {id:'religion',title:'YS Religion',number:9,family:'religion'},
+ {id:'religion_coran',title:'YS Coran',number:10,family:'religion'},
+ {id:'premium_cinema',title:'YS Ciné+',number:11,premium:true,description:'Films et grands rendez-vous cinéma.'},
+ {id:'premium_music',title:'YS Musique+',number:12,premium:true,description:'Concerts, clips et programmes musicaux exclusifs.'},
+ {id:'premium_science',title:'YS Découverte+',number:13,premium:true,description:'Sciences, espace, technologies et documentaires de découverte.'}
+].map(Object.freeze));
+const publicAliases=Object.freeze({
+ serie:'film',telefilm:'film',shortcom:'film',science_fiction:'film',
+ flash_info:'info',edition_speciale:'info',reportage:'info',live:'info',infotainment:'info',information:'info',meteo:'info',
+ archives:'histoire_civilisations',documentaires:'sciences',docufiction:'sciences',espace_astronomie:'sciences',technologie_ia:'sciences',nature_animaux:'sciences',environnement:'sciences',voyages:'sciences',mediterranee:'sciences',culture_arts:'sciences',metiers_entreprises:'sciences',
+ animation:'jeunesse_education',jeunesse:'jeunesse_education',soutien_scolaire:'jeunesse_education',
+ religion_coran_audio:'religion_coran',religion_coran_images:'religion_coran',religion_histoires:'religion',religion_mangas:'religion',religion_fetes:'religion'
+});
+function publicRoute(id){if(musicCategories.includes(id))return 'musique';return publicAliases[id]||publicAliases[canonical(id)]||canonical(id);}
+const publicSubchannels=Object.freeze({info:['info','flash_info','edition_speciale','reportage','live','infotainment','meteo'],religion_coran:['religion_coran_audio','religion_coran_images']});
+const publicPools=Object.freeze({film:['film','serie','telefilm','shortcom','science_fiction'],info:['info','flash_info','edition_speciale','reportage','live','infotainment'],sciences:['sciences','documentaires','docufiction','espace_astronomie','technologie_ia','nature_animaux','environnement','voyages','mediterranee','culture_arts','metiers_entreprises']});
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
 function themeAccepts(channel,category,item){
  if(channel===category)return true;
@@ -36,7 +62,7 @@ function themeAccepts(channel,category,item){
 }
 function accepts(channel,category,item){
  channel=canonical(channel);
- if(mergedSources[channel]?.includes(category))return true;
+ if(publicPools[channel]?.includes(category)||mergedSources[channel]?.includes(category))return true;
  if(channel==='sciences'&&themeAccepts('espace_astronomie',category,item))return true;
  if(/^custom_[a-z0-9]{12}$/.test(channel||''))return channel===category;
  if(musicCategories.includes(channel)){const candidate={...item,category};return window.YSTVMusicRotation?.matchesChannel(channel,candidate)??(channel==='musique'?musicCategories.includes(category):channel==='musique_original'?musicCategories.includes(category)&&(item?.ownerOriginal===true||item?.isOriginal===true):channel===category);}
@@ -49,5 +75,5 @@ function collapse(channels){
  for(const ch of channels){const id=canonical(ch.id);if(seen.has(id))continue;seen.add(id);const target=originals.get(id)||ch;out.push({...target,...(ch.family?{family:ch.family}:{}),id,title:publicTitle(id,target.title),number:out.length+1});}
  return out;
 }
-window.YSTVGroups=Object.freeze({groups:Object.freeze(groups),byId,forCategory,canonical,publicTitle,mergedCategories,aliases,mergedTitles,accepts,collapse});
+window.YSTVGroups=Object.freeze({groups:Object.freeze(groups),byId,forCategory,canonical,publicTitle,mergedCategories,aliases,mergedTitles,accepts,collapse,publicChannels,publicRoute,publicSubchannels});
 })();
