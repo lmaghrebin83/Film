@@ -79,7 +79,7 @@ const publicChannels=Object.freeze([
   },
   {
     "id": "bricolage",
-    "title": "Brico and Meka",
+    "title": "Brico & Mécanique",
     "family": "atelier",
     "number": 9
   },
