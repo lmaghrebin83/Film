@@ -286,18 +286,19 @@
     },
     {
       "title": "Jeunesse · 0 à 2 ans",
-      "published": [],
-      "planned": [
+      "published": [
         "Coucou, petit chat !",
-        "Mon premier soleil",
         "Mes premières couleurs",
+        "La ronde des formes"
+      ],
+      "planned": [
+        "Mon premier soleil",
         "Tout doux, bébé panda",
         "Bonne nuit, petit nuage",
         "Où est mon doudou ?",
         "Les petits bruits de la ferme",
         "Un, deux, trois petits canards",
-        "Mes petites mains",
-        "La ronde des formes"
+        "Mes petites mains"
       ]
     },
     {
@@ -1671,10 +1672,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Coucou ! Un petit chat découvre son monde, une image et un mot à la fois.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-coucou-petit-chat.webp",
       "coverId": "ysl_jeunesse_coucou_petit_chat",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-coucou-petit-chat.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Mon premier soleil": {
       "format": "litterature",
@@ -1695,10 +1699,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Rouge, bleu, jaune : un imagier invite bébé à observer les couleurs et à les retrouver autour de lui.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-mes-premieres-couleurs.webp",
       "coverId": "ysl_jeunesse_mes_premieres_couleurs",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-mes-premieres-couleurs.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Tout doux, bébé panda": {
       "format": "litterature",
@@ -1779,10 +1786,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Un rond, un carré et leurs amis jouent ensemble : chacun a une forme à reconnaître.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-la-ronde-des-formes.webp",
       "coverId": "ysl_jeunesse_la_ronde_des_formes",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-la-ronde-des-formes.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Lila et la lune en papier": {
       "format": "litterature",

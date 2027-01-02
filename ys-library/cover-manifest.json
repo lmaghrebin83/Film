@@ -1067,17 +1067,6 @@
       "status": "coming_soon"
     },
     {
-      "title": "Coucou, petit chat !",
-      "id": "ysl_jeunesse_coucou_petit_chat",
-      "collection": "Jeunesse · 0 à 2 ans",
-      "cover": "covers/jeunesse-coucou-petit-chat.webp",
-      "status": "coming_soon",
-      "age": "0–12 mois",
-      "ageMin": 0,
-      "ageMax": 2,
-      "prologue": "Coucou ! Un petit chat découvre son monde, une image et un mot à la fois."
-    },
-    {
       "title": "Mon premier soleil",
       "id": "ysl_jeunesse_mon_premier_soleil",
       "collection": "Jeunesse · 0 à 2 ans",
@@ -1087,17 +1076,6 @@
       "ageMin": 0,
       "ageMax": 2,
       "prologue": "Le soleil se lève et la journée commence, dans un petit monde fait de lumière et de douceur."
-    },
-    {
-      "title": "Mes premières couleurs",
-      "id": "ysl_jeunesse_mes_premieres_couleurs",
-      "collection": "Jeunesse · 0 à 2 ans",
-      "cover": "covers/jeunesse-mes-premieres-couleurs.webp",
-      "status": "coming_soon",
-      "age": "0–12 mois",
-      "ageMin": 0,
-      "ageMax": 2,
-      "prologue": "Rouge, bleu, jaune : un imagier invite bébé à observer les couleurs et à les retrouver autour de lui."
     },
     {
       "title": "Tout doux, bébé panda",
@@ -1164,17 +1142,6 @@
       "ageMin": 0,
       "ageMax": 2,
       "prologue": "Deux petites mains tapent, attrapent, saluent et découvrent les gestes du quotidien."
-    },
-    {
-      "title": "La ronde des formes",
-      "id": "ysl_jeunesse_la_ronde_des_formes",
-      "collection": "Jeunesse · 0 à 2 ans",
-      "cover": "covers/jeunesse-la-ronde-des-formes.webp",
-      "status": "coming_soon",
-      "age": "1–2 ans",
-      "ageMin": 0,
-      "ageMax": 2,
-      "prologue": "Un rond, un carré et leurs amis jouent ensemble : chacun a une forme à reconnaître."
     },
     {
       "title": "Lila et la lune en papier",
