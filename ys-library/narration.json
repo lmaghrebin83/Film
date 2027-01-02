@@ -2274,6 +2274,272 @@
           "status": "to_prepare"
         }
       ]
+    },
+    {
+      "id": "ysl_jeunesse_mon_premier_soleil",
+      "title": "Mon premier soleil",
+      "status": "to_prepare",
+      "reader": "jeunesse-mon-premier-soleil.html?audio=1",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "ysl_jeunesse_tout_doux_bebe_panda",
+      "title": "Tout doux, bébé panda",
+      "status": "to_prepare",
+      "reader": "jeunesse-tout-doux-bebe-panda.html?audio=1",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "ysl_jeunesse_bonne_nuit_petit_nuage",
+      "title": "Bonne nuit, petit nuage",
+      "status": "to_prepare",
+      "reader": "jeunesse-bonne-nuit-petit-nuage.html?audio=1",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "ysl_jeunesse_ou_est_mon_doudou",
+      "title": "Où est mon doudou ?",
+      "status": "to_prepare",
+      "reader": "jeunesse-ou-est-mon-doudou.html?audio=1",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "ysl_jeunesse_les_petits_bruits_de_la_ferme",
+      "title": "Les petits bruits de la ferme",
+      "status": "to_prepare",
+      "reader": "jeunesse-les-petits-bruits-de-la-ferme.html?audio=1",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "ysl_jeunesse_un_deux_trois_petits_canards",
+      "title": "Un, deux, trois petits canards",
+      "status": "to_prepare",
+      "reader": "jeunesse-un-deux-trois-petits-canards.html?audio=1",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
+    },
+    {
+      "id": "ysl_jeunesse_mes_petites_mains",
+      "title": "Mes petites mains",
+      "status": "to_prepare",
+      "reader": "jeunesse-mes-petites-mains.html?audio=1",
+      "audioVariants": [
+        {
+          "narrator": "lina",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "lina",
+          "language": "ar",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "fr-FR",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "en",
+          "status": "to_prepare"
+        },
+        {
+          "narrator": "adam",
+          "language": "ar",
+          "status": "to_prepare"
+        }
+      ]
     }
   ],
   "languages": [

@@ -289,9 +289,7 @@
       "published": [
         "Coucou, petit chat !",
         "Mes premières couleurs",
-        "La ronde des formes"
-      ],
-      "planned": [
+        "La ronde des formes",
         "Mon premier soleil",
         "Tout doux, bébé panda",
         "Bonne nuit, petit nuage",
@@ -299,7 +297,8 @@
         "Les petits bruits de la ferme",
         "Un, deux, trois petits canards",
         "Mes petites mains"
-      ]
+      ],
+      "planned": []
     },
     {
       "title": "Jeunesse · 3 à 5 ans",
@@ -1687,10 +1686,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Le soleil se lève et la journée commence, dans un petit monde fait de lumière et de douceur.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-mon-premier-soleil.webp",
       "coverId": "ysl_jeunesse_mon_premier_soleil",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-mon-premier-soleil.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Mes premières couleurs": {
       "format": "litterature",
@@ -1714,10 +1716,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Un bébé panda partage une journée de câlins, de feuilles et de découvertes.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-tout-doux-bebe-panda.webp",
       "coverId": "ysl_jeunesse_tout_doux_bebe_panda",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-tout-doux-bebe-panda.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Bonne nuit, petit nuage": {
       "format": "litterature",
@@ -1726,10 +1731,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Un petit nuage regarde le soir arriver et souhaite bonne nuit à ses amis.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-bonne-nuit-petit-nuage.webp",
       "coverId": "ysl_jeunesse_bonne_nuit_petit_nuage",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-bonne-nuit-petit-nuage.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Où est mon doudou ?": {
       "format": "litterature",
@@ -1738,10 +1746,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Un enfant cherche son doudou préféré, et chaque page offre un petit indice à montrer du doigt.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-ou-est-mon-doudou.webp",
       "coverId": "ysl_jeunesse_ou_est_mon_doudou",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-ou-est-mon-doudou.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Les petits bruits de la ferme": {
       "format": "litterature",
@@ -1750,10 +1761,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Meuh, coin-coin, cocorico : les bruits de la ferme deviennent un jeu à écouter et à imiter.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-les-petits-bruits-de-la-ferme.webp",
       "coverId": "ysl_jeunesse_les_petits_bruits_de_la_ferme",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-les-petits-bruits-de-la-ferme.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Un, deux, trois petits canards": {
       "format": "litterature",
@@ -1762,10 +1776,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Trois petits canards nagent ensemble ; on les compte et on les retrouve au fil des pages.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-un-deux-trois-petits-canards.webp",
       "coverId": "ysl_jeunesse_un_deux_trois_petits_canards",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-un-deux-trois-petits-canards.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "Mes petites mains": {
       "format": "litterature",
@@ -1774,10 +1791,13 @@
       "pages": 12,
       "reading": "Lecture avec un adulte, illustration dominante, mots simples et répétitions",
       "prologue": "Deux petites mains tapent, attrapent, saluent et découvrent les gestes du quotidien.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "manuscript_published",
       "cover": "covers/jeunesse-mes-petites-mains.webp",
       "coverId": "ysl_jeunesse_mes_petites_mains",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-mes-petites-mains.html",
+      "illustrations": 12,
+      "audioStatus": "to_prepare"
     },
     "La ronde des formes": {
       "format": "litterature",
