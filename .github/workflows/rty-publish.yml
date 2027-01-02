@@ -1,0 +1,57 @@
+name: RTY — Publication sécurisée
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+concurrency:
+  group: rty-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'lmaghrebin83/Film' && github.event.issue.user.id == 372467841 && github.event.sender.id == 372467841 && (github.event.issue.title == 'RTY — Publication TV' || github.event.issue.title == 'RTY — Test de connexion')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Valider la demande propriétaire
+        run: python3 tools/rty-publish.py
+      - name: Enregistrer le catalogue sans écraser d'autres modifications
+        if: github.event.issue.title == 'RTY — Publication TV'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ys-tv/regie-programmes.json
+          if ! git diff --cached --quiet; then
+            git commit -m "RTY: publication TV approuvée"
+            git push origin HEAD:main
+          fi
+      - name: Demander la mise à jour de GitHub Pages
+        if: github.event.issue.title == 'RTY — Publication TV'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/lmaghrebin83/Film/pages/builds --silent
+      - name: Confirmer le résultat
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          KIND: ${{ github.event.issue.title }}
+        run: |
+          if [ "$KIND" = "RTY — Test de connexion" ]; then
+            gh issue comment "$ISSUE" --repo lmaghrebin83/Film --body "Test réussi. Compte propriétaire reconnu, aucune publication ni modification de catalogue."
+          else
+            gh issue comment "$ISSUE" --repo lmaghrebin83/Film --body "Catalogue enregistré, mise à jour GitHub Pages demandée. Vérifiez la diffusion après déploiement."
+          fi
+          gh issue close "$ISSUE" --repo lmaghrebin83/Film
+      - name: Signaler une erreur
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE" --repo lmaghrebin83/Film --body "Échec de validation ou de déploiement. Consultez Actions ; le catalogue peut avoir été enregistré avant une erreur de déploiement. Ne créez pas de doublon."
