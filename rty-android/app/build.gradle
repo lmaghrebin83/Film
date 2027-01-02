@@ -6,7 +6,7 @@ android {
         applicationId 'fr.younivers.regierty'
         minSdk 23
         targetSdk 35
-        versionCode (System.getenv('RTY_VERSION_CODE') ?: '1').toInteger()
+        versionCode 1
         versionName '1.0'
     }
 }
