@@ -1,0 +1,86 @@
+name: Régie RTY — APK Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'rty-android/**'
+      - '.github/workflows/rty-regie-apk.yml'
+permissions:
+  contents: write
+concurrency:
+  group: rty-regie-apk
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: rty-android
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
+      - name: Compiler et signer l’APK
+        env:
+          KS: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          STORE: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          KEY: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          CERT: ${{ secrets.ANDROID_RELEASE_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ -n "$KS" && -n "$STORE" && -n "$KEY" && -n "$ALIAS" && "$CERT" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            env -u KS -u STORE -u KEY -u ALIAS -u CERT gradle --no-daemon -p rty-android :app:assembleRelease
+            umask 077
+            keyfile="$(mktemp)"
+            trap 'rm -f "$keyfile"' EXIT
+            printf '%s' "$KS" | base64 --decode > "$keyfile"
+            "$bt/apksigner" sign --ks "$keyfile" --ks-key-alias "$ALIAS" --ks-pass env:STORE --key-pass env:KEY --out dist/Regie-RTY.apk rty-android/app/build/outputs/apk/release/app-release-unsigned.apk
+            actual="$("$bt/apksigner" verify --print-certs dist/Regie-RTY.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+            [[ "${actual,,}" == "${CERT,,}" ]]
+            echo stable > dist/signature.txt
+          else
+            env -u KS -u STORE -u KEY -u ALIAS -u CERT gradle --no-daemon -p rty-android :app:assembleDebug
+            cp rty-android/app/build/outputs/apk/debug/app-debug.apk dist/Regie-RTY.apk
+            echo test > dist/signature.txt
+          fi
+      - name: Vérifier l’APK et son identité
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --verbose dist/Regie-RTY.apk
+          "$bt/aapt" dump badging dist/Regie-RTY.apk | tee dist/badging.txt
+          grep -F "package: name='fr.younivers.regierty'" dist/badging.txt
+          grep -F "launchable-activity: name='fr.younivers.regierty.MainActivity'" dist/badging.txt
+          (cd dist && sha256sum Regie-RTY.apk > Regie-RTY.apk.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Regie-RTY
+          path: dist/
+      - name: Publier le fichier installable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=rty-regie-v1.0
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice::La version 1.0 existe déjà; elle reste intacte pour conserver son APK."
+            exit 0
+          fi
+          flags=(--latest=false)
+          if [[ "$(cat dist/signature.txt)" == test ]]; then flags+=(--prerelease); fi
+          gh release create "$tag" dist/Regie-RTY.apk dist/Regie-RTY.apk.sha256 dist/signature.txt --target "$GITHUB_SHA" --title "Régie RTY — Android 1.0" --notes "Application indépendante : ouverture directe de la régie GitHub Pages et confirmation de publication via GitHub. Aucun jeton personnel dans l’application. Une signature de test, le cas échéant, ne garantit pas les futures mises à jour de l’APK." "${flags[@]}"
