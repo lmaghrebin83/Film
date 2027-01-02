@@ -302,9 +302,10 @@
     },
     {
       "title": "Jeunesse · 3 à 5 ans",
-      "published": [],
+      "published": [
+        "Lila et la lune en papier"
+      ],
       "planned": [
-        "Lila et la lune en papier",
         "Le dragon qui éternuait des fleurs",
         "Le lapin aux bottes rouges",
         "Mila et le jardin des bisous",
@@ -1821,10 +1822,12 @@
       "pages": 24,
       "reading": "Lecture à voix haute, phrases courtes, récit rassurant",
       "prologue": "Lila fabrique une lune de papier ; le soir venu, sa petite lumière lui fait découvrir le jardin autrement.",
-      "productionStatus": "cover_ready",
+      "productionStatus": "published_illustrated",
       "cover": "covers/jeunesse-lila-et-la-lune-en-papier.webp",
       "coverId": "ysl_jeunesse_lila_et_la_lune_en_papier",
-      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge."
+      "adaptation": "Adaptation audiovisuelle originale éventuelle, destinée à la même tranche d’âge.",
+      "reader": "jeunesse-lila-et-la-lune-en-papier.html",
+      "audioStatus": "to_prepare"
     },
     "Le dragon qui éternuait des fleurs": {
       "format": "litterature",
